@@ -10,6 +10,7 @@ use App\Models\JadwalKaryawan;
 use App\Models\JamKerja;
 use App\Models\Karyawan;
 use App\Models\PengajuanIzin;
+use App\Models\Pengaturan;
 use App\Models\PresensiTahan;
 use App\Models\Presensi;
 use Carbon\CarbonInterface;
@@ -157,7 +158,7 @@ class RekapService
                 'status' => $menit > 0 ? StatusHarian::Terlambat : StatusHarian::Hadir,
                 'terlambat_menit' => $menit,
                 // Pulang cepat yang disetujui Direksi tidak dihitung (tidak kena penalti KPI).
-                'pulang_cepat' => ($jam?->pulangCepat($presensi->jam_out) ?? false)
+                'pulang_cepat' => ($jam?->pulangCepat($presensi->jam_out, (int) Pengaturan::ambil('pulang.toleransi_menit')) ?? false)
                     && $presensi->pulang_cepat_status !== StatusPengajuan::Disetujui,
             ];
         }
