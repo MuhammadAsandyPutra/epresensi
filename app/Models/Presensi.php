@@ -24,6 +24,7 @@ class Presensi extends Model
         'pulang_cepat_diputuskan_oleh', 'pulang_cepat_diputuskan_pada', 'pulang_cepat_diketahui_oleh', 'pulang_cepat_diketahui_pada',
         'koreksi_oleh', 'koreksi_pada', 'koreksi_alasan', 'koreksi_jam_in_asli', 'koreksi_jam_out_asli',
         'luar_kantor', 'metode',
+        'pulang_dibuka_oleh', 'pulang_dibuka_pada', 'pulang_dibuka_catatan',
     ];
 
     protected function casts(): array
@@ -41,6 +42,7 @@ class Presensi extends Model
             'pulang_cepat_diketahui_pada' => 'datetime',
             'koreksi_pada' => 'datetime',
             'luar_kantor' => 'boolean',
+            'pulang_dibuka_pada' => 'datetime',
         ];
     }
 
@@ -99,6 +101,6 @@ class Presensi extends Model
 
     public function pulangCepat(): bool
     {
-        return $this->jamKerja?->pulangCepat($this->jam_out) ?? false;
+        return $this->jamKerja?->pulangCepat($this->jam_out, (int) Pengaturan::ambil('pulang.toleransi_menit')) ?? false;
     }
 }

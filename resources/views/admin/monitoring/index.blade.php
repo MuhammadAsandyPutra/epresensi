@@ -40,6 +40,7 @@
                         @if ($p->perlu_review)<span class="badge bg-red-lt" title="Akurasi GPS rendah atau koordinat berulang">Perlu review</span>@endif
                         @if ($p->metode === 'qr')<span class="badge bg-azure-lt" title="Presensi dengan QR kantor + GPS, tanpa foto">QR</span>@elseif ($p->metode === 'campuran')<span class="badge bg-azure-lt" title="Masuk dan pulang memakai metode berbeda (foto dan QR)">QR + foto</span>@endif
                         @if ($p->luar_kantor)<span class="badge bg-purple-lt" title="Presensi dari luar kantor, disetujui Direksi">Luar kantor</span>@endif
+                        @if ($p->pulang_dibuka_pada)<span class="badge bg-azure-lt" title="{{ $p->pulang_dibuka_catatan }}">{{ $p->jam_out ? 'Pulang diulang' : 'Pulang dibuka kembali' }}</span>@endif
                         @if ($p->dikoreksi())<span class="badge bg-blue-lt" title="{{ $p->koreksi_alasan }}">Dikoreksi HR</span>@endif
                         @if ($p->tugas_luar)<span class="badge bg-purple-lt" title="Presensi dari lokasi tugas luar yang disetujui">Tugas luar</span>@endif
                         @if ($p->adaPulangCepat())<span class="badge bg-{{ $p->pulang_cepat_status->warna() }}-lt" title="{{ $p->alasan_pulang_cepat }}">Pulang awal {{ $p->pulang_cepat_menit }} mnt · {{ $p->pulang_cepat_status->label() }}</span>@endif

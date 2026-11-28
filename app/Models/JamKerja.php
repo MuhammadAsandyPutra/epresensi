@@ -39,8 +39,12 @@ class JamKerja extends Model
         return $tiba <= $batas ? 0 : intdiv($tiba - $masuk, 60);
     }
 
-    public function pulangCepat(?string $jamOut): bool
+    /**
+     * Pulang cepat bila jam pulang lebih awal dari (jam pulang jadwal - toleransi). Tepat di batas toleransi masih normal.
+     * Contoh: jam pulang 17:00, toleransi 5 => 16:55:00 normal, 16:54:59 pulang cepat.
+     */
+    public function pulangCepat(?string $jamOut, int $toleransiMenit = 0): bool
     {
-        return $jamOut !== null && Waktu::detik($jamOut) < Waktu::detik($this->jam_pulang);
+        return $jamOut !== null && Waktu::detik($jamOut) < Waktu::detik($this->jam_pulang) - max(0, $toleransiMenit) * 60;
     }
 }

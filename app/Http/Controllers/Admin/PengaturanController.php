@@ -19,7 +19,7 @@ class PengaturanController extends Controller
         'kpi_batas_sangat_baik', 'kpi_batas_baik', 'kpi_batas_cukup',
         'izin_sakit_mundur_hari', 'cuti_jatah_tahunan',
         'gps_akurasi_maks', 'gps_review_akurasi',
-        'lembur_minimal_menit',
+        'lembur_minimal_menit', 'pulang_toleransi_menit',
         'qr_aktif', 'qr_mode', 'qr_berlaku_detik',
     ];
 

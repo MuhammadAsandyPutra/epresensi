@@ -60,14 +60,21 @@ class PulangCepatController extends Controller
                 $setuju ? StatusPengajuan::Disetujui : StatusPengajuan::Ditolak,
                 Auth::guard('user')->user(),
                 $request->input('catatan'),
+                ! $setuju && $request->boolean('buka_kembali'),
             );
         } catch (AturanBisnisException $e) {
             return back()->with('galat', $e->getMessage());
         }
 
-        LogAktivitas::catat($setuju ? 'pulang_cepat.setuju' : 'pulang_cepat.tolak', "Pulang cepat {$presensi->nik} #{$presensi->id}");
+        $buka = ! $setuju && $request->boolean('buka_kembali');
+        LogAktivitas::catat(
+            $buka ? 'pulang_cepat.buka_kembali' : ($setuju ? 'pulang_cepat.setuju' : 'pulang_cepat.tolak'),
+            "Pulang cepat {$presensi->nik} #{$presensi->id}".($buka ? ' ditolak: presensi pulang dibuka kembali (karyawan batal pulang). Catatan: '.$request->input('catatan') : ''),
+        );
 
-        return back()->with('sukses', 'Pulang cepat '.($setuju ? 'disetujui.' : 'ditolak.'));
+        return back()->with('sukses', $buka
+            ? 'Ditolak dan presensi pulang dibuka kembali. Karyawan dapat presensi pulang lagi pada waktu sebenarnya.'
+            : 'Pulang cepat '.($setuju ? 'disetujui.' : 'ditolak.'));
     }
 
     public function kembalikan(Presensi $presensi): RedirectResponse
