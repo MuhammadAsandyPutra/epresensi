@@ -47,7 +47,7 @@ class PresensiService
      *
      * Saat tugas luar yang DISETUJUI berlaku pada hari ini, radius kantor tidak dicek (selfie, GPS,
      * dan jam tetap divalidasi). Pulang melewati jam pulang + batas lembur wajib disertai keterangan lembur;
-     * pulang SEBELUM jam pulang (di luar toleransi `pulang.toleransi_menit`) wajib disertai alasan (menunggu keputusan Direksi, tetap tercatat).
+     * pulang SEBELUM jam pulang wajib disertai alasan (menunggu keputusan Direksi, tetap tercatat).
      *
      * Karyawan yang ditandai HR (`boleh_presensi_luar`) boleh presensi di luar radius: presensinya tidak
      * ditolak melainkan DITAHAN (tabel presensi_tahan) dengan tujuan wajib diisi, dan baru tercatat di
@@ -205,9 +205,7 @@ class PresensiService
             // keputusannya menyusul di Direksi. Dicek SEBELUM foto disimpan: tanpa alasan tidak ada berkas tertinggal.
             $detikSekarang = Waktu::detik($jam);
             $detikPulang = Waktu::detik($jamKerja->jam_pulang);
-            // Dalam batas toleransi (mis. 5 menit sebelum jam pulang) dianggap pulang normal: tanpa alasan dan tanpa antrean Direksi.
-            $toleransi = max(0, (int) Pengaturan::ambil('pulang.toleransi_menit')) * 60;
-            $cepat = $detikSekarang < $detikPulang - $toleransi ? max(1, (int) ceil(($detikPulang - $detikSekarang) / 60)) : 0;
+            $cepat = $detikSekarang < $detikPulang ? max(1, (int) ceil(($detikPulang - $detikSekarang) / 60)) : 0;
             $alasan = trim((string) $alasanPulangCepat);
             if ($cepat > 0) {
                 if ($alasan === '') {

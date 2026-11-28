@@ -49,7 +49,7 @@
                         @if ($user->isDireksi())
                             @if ($p->pulang_cepat_status === \App\Enums\StatusPengajuan::Menunggu)
                                 <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#modalPutus" data-url="{{ route('panel.pulang-cepat.putuskan', $p) }}" data-keputusan="setuju" data-nama="{{ $p->karyawan?->nama_lengkap }}">Setujui</button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalPutus" data-url="{{ route('panel.pulang-cepat.putuskan', $p) }}" data-keputusan="tolak" data-hari-ini="{{ $p->tanggal_presensi->isToday() ? '1' : '0' }}" data-nama="{{ $p->karyawan?->nama_lengkap }}">Tolak</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalPutus" data-url="{{ route('panel.pulang-cepat.putuskan', $p) }}" data-keputusan="tolak" data-nama="{{ $p->karyawan?->nama_lengkap }}">Tolak</button>
                             @else
                                 <form method="POST" action="{{ route('panel.pulang-cepat.kembalikan', $p) }}" class="d-inline" onsubmit="return confirm('Kembalikan pulang cepat ini ke status Menunggu?')">
                                     @csrf <button class="btn btn-sm btn-outline-secondary">Batalkan keputusan</button>
@@ -78,13 +78,6 @@
         <input type="hidden" name="keputusan" id="inputKeputusan">
         <div class="modal-header"><h5 class="modal-title" id="judulPutus"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
         <div class="modal-body">
-            <div id="blokBuka" class="mb-3" style="display:none">
-                <label class="form-check">
-                    <input type="checkbox" name="buka_kembali" value="1" id="inputBuka" class="form-check-input">
-                    <span class="form-check-label"><strong>Karyawan batal pulang:</strong> buka kembali presensi pulang</span>
-                </label>
-                <div class="form-hint">Jam pulang yang sudah tercatat dihapus dan karyawan dapat presensi pulang lagi pada waktu sebenarnya (hari ini saja). Pakai hanya bila karyawan masih berada di kantor dan bekerja. Tanpa centang, jam pulang tetap tercatat sebagai pulang cepat.</div>
-            </div>
             <label class="form-label" id="labelCatatan">Catatan (opsional)</label>
             <textarea name="catatan" id="inputCatatan" class="form-control" rows="3" maxlength="255"></textarea>
         </div>
@@ -105,9 +98,6 @@
         document.getElementById('labelCatatan').textContent = setuju ? 'Catatan (opsional)' : 'Alasan penolakan (wajib)';
         document.getElementById('inputCatatan').required = !setuju;
         document.getElementById('inputCatatan').value = '';
-        // Opsi "batal pulang" hanya muncul saat menolak presensi HARI INI.
-        document.getElementById('blokBuka').style.display = (!setuju && d.hariIni === '1') ? '' : 'none';
-        document.getElementById('inputBuka').checked = false;
         const t = document.getElementById('tombolPutus'); t.textContent = setuju ? 'Setujui' : 'Tolak'; t.className = 'btn ' + (setuju ? 'btn-success' : 'btn-danger');
     });
 </script>

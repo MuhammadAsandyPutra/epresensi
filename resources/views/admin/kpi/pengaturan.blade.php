@@ -47,7 +47,6 @@
             {!! $f('gps_akurasi_maks', 'Akurasi GPS maksimal (meter)', 'Lebih buruk dari ini → presensi ditolak') !!}
             {!! $f('gps_review_akurasi', 'Tandai "perlu review" bila akurasi > (meter)') !!}
             {!! $f('lembur_minimal_menit', 'Lembur dihitung setelah jam pulang + (menit)', 'Pulang melewati batas ini wajib mengisi keterangan lembur') !!}
-            {!! $f('pulang_toleransi_menit', 'Toleransi pulang lebih awal (menit)', 'Pulang paling lama sekian menit sebelum jam pulang dianggap normal: tanpa alasan, tanpa antrean Direksi, tanpa penalti KPI. 0 = tanpa toleransi') !!}
         </div></div>
     </div>
 

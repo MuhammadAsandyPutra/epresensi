@@ -43,12 +43,6 @@ return [
         'berlaku_detik' => 60, // hanya mode 'berganti': QR berganti tiap sekian detik; token berlaku 1x-2x nilai ini
     ],
 
-    'pulang' => [
-        // Pulang paling lama sekian menit SEBELUM jam pulang dianggap normal: tanpa kotak alasan, tanpa antrean Direksi, tanpa
-        // penalti KPI. Menutup selisih jam ponsel/jalan keluar kantor. 0 = tanpa toleransi.
-        'toleransi_menit' => 5,
-    ],
-
     'lembur' => [
         // Pulang setelah jam pulang + sekian menit dianggap lembur dan wajib diberi keterangan.
         'minimal_menit' => 30,

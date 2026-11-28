@@ -34,15 +34,4 @@ class JamKerjaTest extends TestCase
         $this->assertFalse($this->jam()->pulangCepat('17:00:00'));
         $this->assertFalse($this->jam()->pulangCepat(null));
     }
-
-    public function test_pulang_cepat_dengan_toleransi(): void
-    {
-        $this->assertFalse($this->jam()->pulangCepat('16:55:00', 5), 'tepat di batas toleransi masih normal');
-        $this->assertFalse($this->jam()->pulangCepat('16:58:00', 5));
-        $this->assertTrue($this->jam()->pulangCepat('16:54:59', 5), 'sedetik melewati batas toleransi');
-        $this->assertTrue($this->jam()->pulangCepat('16:30:00', 5));
-        $this->assertTrue($this->jam()->pulangCepat('16:59:59', 0), 'tanpa toleransi: sedetik lebih awal pun pulang cepat');
-        $this->assertFalse($this->jam()->pulangCepat('17:00:00', 5));
-        $this->assertFalse($this->jam()->pulangCepat(null, 5));
-    }
 }

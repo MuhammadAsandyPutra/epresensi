@@ -133,9 +133,7 @@ Direksi menyetujui, menolak (alasan wajib), atau membatalkan keputusan. **Tugas 
 <details>
 <summary><b>Pulang lebih awal dan lembur</b></summary>
 
-* **Sebelum jam pulang** (lebih awal dari jam pulang dikurangi toleransi, default 5 menit): presensi tetap diterima, alasan wajib. Pulang dalam batas toleransi dianggap normal. Status *Menunggu*; Direksi memutuskan sesudahnya. Yang **disetujui** tidak dihitung pulang cepat di KPI; yang ditolak/belum diputuskan tetap dihitung.
-  **Karyawan batal pulang?** Saat menolak presensi **hari ini**, Direksi dapat mencentang *buka kembali presensi pulang*: jam pulang yang tercatat dihapus dan karyawan presensi pulang lagi
-  pada waktu sebenarnya (GPS/foto/QR tetap berlaku), tanpa HR mengetik jam. Pakai hanya bila karyawan masih di kantor. Untuk hari sebelumnya, pakai Koreksi Presensi.
+* **Sebelum jam pulang:** presensi tetap diterima, alasan wajib. Status *Menunggu*; Direksi memutuskan sesudahnya. Yang **disetujui** tidak dihitung pulang cepat di KPI; yang ditolak/belum diputuskan tetap dihitung.
 * **Setelah jam pulang + batas lembur** (default 30 menit): keterangan lembur wajib. Status *Menunggu* → Direksi memutuskan, HR menandai diketahui.
 </details>
 
@@ -317,7 +315,6 @@ Default ada di `config/presensi.php`; sebagian dapat diubah HR/Admin dari menu *
 | `foto.maks_kb` / `retensi_bulan` | 1500 / 12 | Ukuran foto dan masa simpan |
 | `izin.sakit_mundur_hari` | 7 | Sakit boleh diajukan mundur |
 | `izin.maks_rentang_hari` | 366 | Rentang satu pengajuan |
-| `pulang.toleransi_menit` | 5 | Pulang paling lama sekian menit sebelum jam pulang tetap normal (tanpa alasan, tanpa penalti KPI); 0 = tanpa toleransi |
 | `lembur.minimal_menit` | 30 | Batas setelah jam pulang sebelum wajib keterangan lembur |
 | `qr.aktif` | nonaktif | Menyalakan presensi QR tanpa foto |
 | `qr.mode` | tetap | `tetap` (dicetak, diganti manual) atau `berganti` (otomatis di layar) |
@@ -373,7 +370,6 @@ Migrasi aman untuk database yang sudah berisi tabel (`hasTable`/`hasColumn`): ta
 | `2026_11_26_000005` | Aturan cuti: `potong_cuti` dan `hari_pinjam` pada pengajuan |
 | `2026_11_27_000006` | Metode presensi (`presensi.metode`: foto/qr/campuran) |
 | `2026_11_28_000007` | Versi QR per cabang (`cabang.qr_versi`) untuk QR tetap |
-| `2026_11_28_000008` | Jejak pulang dibuka kembali oleh Direksi (`presensi.pulang_dibuka_*`) |
 
 * `pengajuan_izin.status` = **jenis** (1 izin, 2 sakit, 3 cuti, 4 tugas luar); `status_approved` = keputusan (0 menunggu, 1 setuju, 2 tolak, 3 dibatalkan).
 * Pengajuan lama otomatis dianggap sudah diketahui HR agar lencana menu tidak penuh.

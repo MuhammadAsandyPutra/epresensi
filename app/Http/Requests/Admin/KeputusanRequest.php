@@ -16,8 +16,6 @@ class KeputusanRequest extends FormRequest
         return [
             'keputusan' => ['required', 'in:setuju,tolak'],
             'catatan' => ['nullable', 'string', 'max:255', 'required_if:keputusan,tolak'],
-            // Hanya dipakai pada penolakan pulang lebih awal: karyawan batal pulang: buka kembali presensi pulang (diperiksa di service)
-            'buka_kembali' => ['nullable', 'boolean'],
         ];
     }
 
