@@ -42,6 +42,9 @@
             <div class="flex-fill"><div class="jam">Masuk</div><div class="waktu">{{ \App\Support\Waktu::hm($jamMasuk) }}</div>@if (! $presensi?->jam_in && $tahan?->jam_in)<div style="font-size:11px;color:#b3660d">ditahan</div>@endif</div>
             <div class="flex-fill"><div class="jam">Pulang</div><div class="waktu">{{ \App\Support\Waktu::hm($jamPulang) }}</div>@if (! $presensi?->jam_out && $tahan?->jam_out)<div style="font-size:11px;color:#b3660d">ditahan</div>@endif</div>
         </div>
+        @if ($presensi?->pulang_dibuka_pada && ! $jamPulang && $presensi->pulang_dibuka_pada->isToday())
+            <div class="text-center mt-2" style="font-size:12px;background:#eef3fb;color:#2d5a9e;border-radius:10px;padding:8px 10px">Direksi membuka kembali presensi pulang Anda{{ $presensi->pulang_dibuka_catatan ? ': '.$presensi->pulang_dibuka_catatan : '' }}. Silakan presensi pulang pada waktu pulang sebenarnya.</div>
+        @endif
         @if ($tahan)
             <div class="text-center mt-2" style="font-size:12px;background:#fff6e5;color:#8a5a00;border-radius:10px;padding:8px 10px">Presensi dari luar kantor ditahan, menunggu review Direksi. Setelah disetujui, jam presensi Anda tercatat apa adanya.</div>
         @endif
