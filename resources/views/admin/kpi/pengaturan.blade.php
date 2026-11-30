@@ -59,7 +59,7 @@
                     <option value="0" @selected((string) (int) old('qr_aktif', $nilai['qr_aktif']) === '0')>Nonaktif</option>
                     <option value="1" @selected((string) (int) old('qr_aktif', $nilai['qr_aktif']) === '1')>Aktif</option>
                 </select>
-                <div class="form-hint">Karyawan memindai QR di layar kantor, tanpa selfie. GPS tetap divalidasi. Nyalakan setelah QR kantor dicetak (menu QR Kantor).</div></div>
+                <div class="form-hint">Karyawan biasa memindai QR kantor tanpa selfie (tombol selfie disembunyikan); karyawan yang ditandai boleh presensi luar kantor atau sedang tugas luar tetap memakai selfie. GPS tetap divalidasi. Nyalakan setelah QR kantor dicetak (menu QR Kantor).</div></div>
             <div class="col-md-4"><label class="form-label required">Jenis QR</label>
                 <select name="qr_mode" class="form-select" required>
                     <option value="tetap" @selected(old('qr_mode', $nilai['qr_mode']) !== 'berganti')>Tetap (dicetak, diganti manual)</option>

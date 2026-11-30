@@ -25,9 +25,11 @@
         @endunless
     </div>
 
-    <div class="text-center" style="margin-top:14px;font-size:13px">
-        <a href="{{ route('presensi.create') }}">Gunakan presensi dengan foto</a>
-    </div>
+    @if ($tombol['selfie'])
+        <div class="text-center" style="margin-top:14px;font-size:13px">
+            <a href="{{ route('presensi.create') }}">Gunakan presensi dengan foto</a>
+        </div>
+    @endif
 </div>
 @endsection
 

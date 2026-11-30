@@ -27,6 +27,7 @@ class PresensiQrController extends Controller
 
         return view('karyawan.presensi.qr', [
             'sesi' => $presensi->sesiHariIni($karyawan, now()->toDateString()),
+            'tombol' => $presensi->tombolPresensi($karyawan),
             'akurasiMaks' => (int) Pengaturan::ambil('gps.akurasi_maks'),
             'tokenAwal' => (string) $request->query('t', ''), // QR dipindai dengan kamera ponsel => token ada di URL
         ]);

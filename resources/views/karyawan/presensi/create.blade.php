@@ -8,9 +8,9 @@
 @endpush
 
 @section('content')
-@inject('qrPresensi', 'App\Services\QrPresensiService')
-@if ($qrPresensi->aktif() && ! $sesi['selesai'])
-    <div class="px-3 pt-2 text-center" style="font-size:13px"><a href="{{ route('presensi.qr') }}"><ion-icon name="qr-code-outline"></ion-icon> Presensi tanpa foto dengan memindai QR kantor</a></div>
+{{-- Karyawan biasa (QR aktif) dianjurkan memindai QR kantor; karyawan lapangan tidak melihat tautan ini. --}}
+@if ($tombol['qr'] && ! $sesi['selesai'])
+    <div class="px-3 pt-2 text-center" style="font-size:13px">Presensi harian di kantor dilakukan dengan memindai QR kantor.<br><a href="{{ route('presensi.qr') }}"><ion-icon name="qr-code-outline"></ion-icon> Presensi dengan QR (tanpa foto)</a></div>
 @endif
 @php
     $kantor = $cabang?->koordinat();

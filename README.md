@@ -160,6 +160,9 @@ Dua jenis QR (Pengaturan → *Jenis QR*):
   presensi luar kantor tidak melonggarkannya, dan presensi QR tidak pernah ditahan. Pesan galat radius tidak menyebut jarak.
 * **Saran untuk QR tetap:** tempel di tempat yang tidak terlihat dari luar kantor, ganti berkala (mis. tiap bulan) atau segera bila fotonya tersebar,
   dan pantau tanda *perlu review* serta koordinat yang berulang di Monitoring.
+* **Tombol yang tampil mengikuti jenis karyawan** (saat presensi QR aktif): karyawan biasa (datang ke kantor) hanya melihat tombol **scan QR**;
+  karyawan yang ditandai boleh presensi luar kantor atau punya tugas luar hari itu hanya melihat tombol **selfie** (QR hanya berfungsi di dalam radius kantor).
+  Ini pengaturan tampilan di beranda dan menu bawah; server tetap memvalidasi setiap presensi. Bila QR nonaktif, semua karyawan memakai selfie.
 * Lembur dan pulang lebih awal tetap berlaku (keterangan diminta). Kolom `presensi.metode` mencatat `foto`, `qr`, atau `campuran`; tampil di Monitoring, Laporan, dan CSV.
 </details>
 
