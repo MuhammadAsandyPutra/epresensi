@@ -26,6 +26,7 @@ class PresensiController extends Controller
 
         return view('karyawan.presensi.create', [
             'karyawan' => $karyawan,
+            'tombol' => $service->tombolPresensi($karyawan),
             'cabang' => $karyawan->cabang,
             'jamKerja' => $jadwal->untukTanggal($karyawan, now()),
             'presensi' => $sesi['presensi'],

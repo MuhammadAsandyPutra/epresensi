@@ -358,26 +358,106 @@ class PresensiQrTest extends TestCase
 
     // ------------------------------------------------------------ tampilan dashboard karyawan
 
-    public function test_tombol_qr_di_dashboard_punya_tulisan_dan_kelas_yang_terbaca(): void
+    public function test_tombol_qr_di_dashboard_karyawan_biasa_punya_tulisan_yang_terbaca(): void
     {
         $this->nyalakanQrTetap();
         $this->karyawan();
 
         $html = $this->get(route('dashboard'))->assertOk()->getContent();
 
-        // Dulu tombol kosong: teks putih (!important di CSS) di atas latar putih. Kini memakai kelas khusus.
-        $this->assertStringContainsString('tombol-hijau garis', $html);
+        // Tombol QR memakai gaya utama (tidak lagi tombol garis yang dulu tampil kosong).
         $this->assertStringContainsString('Presensi dengan QR (tanpa foto)', $html);
-        $this->assertStringNotContainsString('background:#fff;color:var(--hijau)', $html); // tanpa gaya inline yang kalah oleh !important
+        $this->assertStringContainsString('class="tombol-hijau"', $html);
+        $this->assertStringNotContainsString('background:#fff;color:var(--hijau)', $html);
 
         $css = file_get_contents(public_path('assets/css/presensi.css'));
         $this->assertMatchesRegularExpression('/\.tombol-hijau\.garis\s*\{[^}]*color:\s*var\(--hijau\)\s*!important/', $css);
     }
 
-    public function test_tombol_qr_tidak_tampil_bila_qr_nonaktif(): void
+    public function test_qr_nonaktif_semua_karyawan_hanya_melihat_tombol_selfie(): void
     {
         $this->karyawan();
 
-        $this->get(route('dashboard'))->assertOk()->assertDontSee('Presensi dengan QR (tanpa foto)');
+        $this->get(route('dashboard'))->assertOk()
+            ->assertSee('href="'.route('presensi.create').'"', false)
+            ->assertDontSee('href="'.route('presensi.qr').'"', false)
+            ->assertDontSee('Presensi dengan QR (tanpa foto)');
+    }
+
+    // ------------------------------------------------------------ tombol mengikuti jenis karyawan
+
+    public function test_qr_aktif_karyawan_biasa_hanya_melihat_tombol_qr_di_dashboard_dan_menu_bawah(): void
+    {
+        $this->nyalakanQrTetap();
+        $this->karyawan();
+
+        // Tidak ada tautan ke halaman selfie di mana pun (dashboard maupun menu bawah); hanya ke halaman QR.
+        $this->get(route('dashboard'))->assertOk()
+            ->assertDontSee('href="'.route('presensi.create').'"', false)
+            ->assertSee('href="'.route('presensi.qr').'"', false)
+            ->assertSee('Presensi dengan QR (tanpa foto)')
+            ->assertSee('qr-code');
+    }
+
+    public function test_qr_aktif_karyawan_ditandai_hr_hanya_melihat_tombol_selfie(): void
+    {
+        $this->nyalakanQrTetap();
+        $this->karyawan(['boleh_presensi_luar' => true]);
+
+        $this->get(route('dashboard'))->assertOk()
+            ->assertSee('href="'.route('presensi.create').'"', false)
+            ->assertDontSee('href="'.route('presensi.qr').'"', false)
+            ->assertDontSee('Presensi dengan QR (tanpa foto)');
+    }
+
+    public function test_qr_aktif_karyawan_dengan_tugas_luar_hari_ini_hanya_melihat_tombol_selfie(): void
+    {
+        $this->nyalakanQrTetap();
+        $k = $this->karyawan();
+        $service = app(PengajuanService::class);
+        $p = $service->ajukan($k, ['jenis' => 4, 'tgl_izin' => '2026-11-16', 'tgl_selesai' => '2026-11-16', 'keterangan' => 'Kunjungan', 'lokasi_tugas' => 'Cabang']);
+
+        // Tugas luar yang BELUM disetujui belum mengubah tombolnya.
+        $this->get(route('dashboard'))->assertOk()->assertDontSee('href="'.route('presensi.create').'"', false);
+
+        $service->putuskan($p, StatusPengajuan::Disetujui, $this->buatAdmin(User::ROLE_DIREKSI));
+        $this->get(route('dashboard'))->assertOk()
+            ->assertSee('href="'.route('presensi.create').'"', false)
+            ->assertDontSee('href="'.route('presensi.qr').'"', false);
+    }
+
+    public function test_tombol_presensi_service_mengikuti_aturan(): void
+    {
+        $service = app(\App\Services\PresensiService::class);
+        $biasa = $this->buatKaryawan('1001');
+        $lapangan = $this->buatKaryawan('1002', ['boleh_presensi_luar' => true]);
+
+        // QR nonaktif: semua selfie
+        $this->assertSame(['selfie' => true, 'qr' => false], $service->tombolPresensi($biasa));
+        $this->assertSame(['selfie' => true, 'qr' => false], $service->tombolPresensi($lapangan));
+
+        $this->nyalakanQrTetap();
+        $this->assertSame(['selfie' => false, 'qr' => true], $service->tombolPresensi($biasa));
+        $this->assertSame(['selfie' => true, 'qr' => false], $service->tombolPresensi($lapangan));
+    }
+
+    public function test_halaman_selfie_menawarkan_qr_hanya_kepada_karyawan_biasa(): void
+    {
+        $this->nyalakanQrTetap();
+        $this->karyawan();
+        $this->get(route('presensi.create'))->assertOk()->assertSee('href="'.route('presensi.qr').'"', false);
+
+        $this->actingAs($this->buatKaryawan('1002', ['boleh_presensi_luar' => true]), 'karyawan');
+        $this->get(route('presensi.create'))->assertOk()->assertDontSee('href="'.route('presensi.qr').'"', false);
+    }
+
+    public function test_halaman_qr_menawarkan_selfie_hanya_kepada_karyawan_lapangan(): void
+    {
+        $this->nyalakanQrTetap();
+        $this->karyawan();
+        $this->get(route('presensi.qr'))->assertOk()->assertDontSee('Gunakan presensi dengan foto');
+
+        $this->actingAs($this->buatKaryawan('1002', ['boleh_presensi_luar' => true]), 'karyawan');
+        $this->get(route('presensi.qr'))->assertOk()->assertSee('Gunakan presensi dengan foto');
     }
 }

@@ -6,13 +6,14 @@ use App\Enums\StatusHarian;
 use App\Http\Controllers\Controller;
 use App\Models\PengajuanIzin;
 use App\Services\PengajuanService;
+use App\Services\PresensiService;
 use App\Services\RekapService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(RekapService $rekap, PengajuanService $pengajuan): View
+    public function index(RekapService $rekap, PengajuanService $pengajuan, PresensiService $presensi): View
     {
         $karyawan = Auth::guard('karyawan')->user()->load('cabang', 'departemen');
 
@@ -32,6 +33,7 @@ class DashboardController extends Controller
 
         return view('karyawan.dashboard', [
             'karyawan' => $karyawan,
+            'tombol' => $presensi->tombolPresensi($karyawan), // tombol presensi: QR (karyawan biasa) atau selfie (lapangan)
             'hariIni' => $baris->last(),
             'ringkasan' => $ringkasan,
             'riwayat' => $baris->filter(fn ($b) => $b['presensi'])->reverse()->take(7)->values(),

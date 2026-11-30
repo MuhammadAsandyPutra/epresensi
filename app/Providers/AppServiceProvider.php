@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\PengajuanIzin;
 use App\Models\Presensi;
 use App\Models\PresensiTahan;
+use App\Services\PresensiService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -29,6 +30,14 @@ class AppServiceProvider extends ServiceProvider
         // Batasi percobaan login: 5x per menit per (IP + NIK/email).
         RateLimiter::for('login', fn(Request $request) => Limit::perMinute(5)
             ->by($request->ip() . '|' . strtolower((string) ($request->input('nik') ?? $request->input('email')))));
+
+        // Tombol presensi di menu bawah portal karyawan: QR untuk karyawan biasa, selfie untuk karyawan lapangan.
+        View::composer('layouts.nav-karyawan', function ($view) {
+            $karyawan = Auth::guard('karyawan')->user();
+            $view->with('tombolPresensi', $karyawan
+                ? app(PresensiService::class)->tombolPresensi($karyawan)
+                : ['selfie' => true, 'qr' => false]);
+        });
 
         // Lencana pada menu sidebar panel. Direksi: yang menunggu keputusannya.
         // HR/Admin: yang belum ditandai "diketahui". (Kolom baru dicek dulu agar halaman tidak error

@@ -26,6 +26,30 @@ class PresensiService
     public function __construct(private JadwalService $jadwal) {}
 
     /**
+     * Tombol presensi yang ditampilkan kepada karyawan.
+     *
+     * - Presensi QR nonaktif: semua karyawan memakai selfie.
+     * - Presensi QR aktif: karyawan LAPANGAN (ditandai HR boleh presensi luar kantor, atau punya tugas luar yang disetujui
+     *   hari ini) hanya melihat tombol selfie, karena QR hanya berfungsi di dalam radius kantor. Karyawan biasa
+     *   (datang ke kantor) hanya melihat tombol scan QR.
+     *
+     * Ini hanya mengatur tampilan tombol. Server tetap memvalidasi lokasi, radius, dan jam pada setiap presensi.
+     *
+     * @return array{selfie: bool, qr: bool}
+     */
+    public function tombolPresensi(Karyawan $karyawan, ?string $tanggal = null): array
+    {
+        if (! app(QrPresensiService::class)->aktif()) {
+            return ['selfie' => true, 'qr' => false];
+        }
+
+        $lapangan = (bool) $karyawan->boleh_presensi_luar
+            || $this->tugasLuarBerlaku($karyawan, $tanggal ?? now()->toDateString()) !== null;
+
+        return ['selfie' => $lapangan, 'qr' => ! $lapangan];
+    }
+
+    /**
      * Keadaan presensi hari ini (untuk halaman karyawan): baris presensi yang sudah tercatat dan/atau
      * presensi luar kantor yang sedang DITAHAN. Jam masuk/pulang efektif = yang tercatat, bila tidak ada
      * maka yang ditahan.
