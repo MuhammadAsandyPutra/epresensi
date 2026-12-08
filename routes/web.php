@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Peta URL
 |--------------------------------------------------------------------------
-|  /          -> portal KARYAWAN (guard `karyawan`, login NIK)
+|  /          -> portal KARYAWAN (guard `karyawan`, login NIK atau username)
 |  /panel     -> portal HR/ADMIN (guard `user`, login email)
 | Setiap fitur memiliki controller sendiri di namespace portalnya:
 |  App\Http\Controllers\Karyawan\*  dan  App\Http\Controllers\Admin\*

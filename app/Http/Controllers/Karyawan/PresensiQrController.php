@@ -27,24 +27,18 @@ class PresensiQrController extends Controller
 
         return view('karyawan.presensi.qr', [
             'sesi' => $presensi->sesiHariIni($karyawan, now()->toDateString()),
+            'daftarCabang' => $presensi->cabangUntuk($karyawan),
             'tombol' => $presensi->tombolPresensi($karyawan),
             'akurasiMaks' => (int) Pengaturan::ambil('gps.akurasi_maks'),
             'tokenAwal' => (string) $request->query('t', ''), // QR dipindai dengan kamera ponsel => token ada di URL
         ]);
     }
 
-    public function store(PresensiQrRequest $request, QrPresensiService $qr, PresensiService $service): JsonResponse
+    public function store(PresensiQrRequest $request, PresensiService $service): JsonResponse
     {
-        $karyawan = Auth::guard('karyawan')->user()->load('cabang');
+        $karyawan = Auth::guard('karyawan')->user();
 
         try {
-            if (! $qr->aktif()) {
-                throw new AturanBisnisException('Presensi dengan QR belum diaktifkan.', 'qr');
-            }
-            if (! $karyawan->kode_cabang || ! $qr->sah($request->string('token')->toString(), $karyawan->kode_cabang)) {
-                throw new AturanBisnisException('Kode QR tidak berlaku atau sudah kedaluwarsa. Pindai ulang QR yang sedang tampil di layar kantor.', 'qr');
-            }
-
             $hasil = $service->catat(
                 $karyawan,
                 $request->string('lokasi')->toString(),
@@ -55,6 +49,7 @@ class PresensiQrController extends Controller
                 $request->filled('alasan_pulang_cepat') ? $request->string('alasan_pulang_cepat')->toString() : null,
                 null,
                 'qr',
+                $request->string('token')->toString(),
             );
         } catch (AturanBisnisException $e) {
             return response()->json(['ok' => false, 'pesan' => $e->getMessage(), 'kode' => $e->kode], 422);

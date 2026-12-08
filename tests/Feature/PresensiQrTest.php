@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\StatusPengajuan;
 use App\Models\Cabang;
 use App\Models\Karyawan;
+use App\Models\PenempatanCabang;
 use App\Models\Pengaturan;
 use App\Models\Presensi;
 use App\Models\User;
@@ -142,6 +143,42 @@ class PresensiQrTest extends TestCase
         $this->kirimQr(self::DI_KANTOR, $lama)->assertStatus(422)->assertJson(['kode' => 'qr']);
 
         $this->assertDatabaseCount('presensi', 0);
+    }
+
+    public function test_qr_cabang_tambahan_diterima_jika_gps_cocok_dengan_cabang_qr(): void
+    {
+        $this->nyalakanQr();
+        $karyawan = $this->karyawan();
+        $lokasiGambut = '-3.400000,114.600000';
+        Cabang::query()->create([
+            'kode_cabang' => 'GBT', 'nama_cabang' => 'Kantor Kas Gambut',
+            'lokasi_cabang' => $lokasiGambut, 'radius_cabang' => 100,
+        ]);
+
+        $this->kirimQr($lokasiGambut, $this->token('GBT'))->assertUnprocessable()->assertJson(['kode' => 'qr']);
+        $karyawan->cabangTambahan()->attach('GBT');
+        $this->kirimQr($lokasiGambut, $this->token())->assertUnprocessable()->assertJson(['kode' => 'radius']);
+        $this->kirimQr($lokasiGambut, $this->token('GBT'))->assertOk()->assertJson(['jenis' => 'masuk']);
+
+        Carbon::setTestNow('2026-11-16 17:00:00');
+        $this->kirimQr(self::DI_KANTOR)->assertOk()->assertJson(['jenis' => 'pulang']);
+    }
+
+    public function test_arsip_penempatan_mingguan_tidak_mengubah_akses_presensi(): void
+    {
+        $this->nyalakanQr();
+        $karyawan = $this->karyawan();
+        $lokasiCabang = '-3.400000,114.600000';
+        Cabang::query()->create([
+            'kode_cabang' => 'CBG', 'nama_cabang' => 'Cabang B',
+            'lokasi_cabang' => $lokasiCabang, 'radius_cabang' => 100,
+        ]);
+        PenempatanCabang::query()->create([
+            'nik' => $karyawan->nik, 'awal_minggu' => '2026-11-16', 'kode_cabang' => 'CBG',
+        ]);
+
+        $this->kirimQr($lokasiCabang, $this->token('CBG'))->assertUnprocessable()->assertJson(['kode' => 'qr']);
+        $this->kirimQr(self::DI_KANTOR)->assertOk()->assertJson(['jenis' => 'masuk']);
     }
 
     public function test_qr_di_luar_radius_ditolak_tanpa_menyebut_jarak(): void

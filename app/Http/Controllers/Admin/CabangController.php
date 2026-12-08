@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CabangRequest;
 use App\Models\Cabang;
 use App\Models\LogAktivitas;
+use App\Models\PenempatanCabang;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -44,8 +45,11 @@ class CabangController extends Controller
 
     public function destroy(Cabang $cabang): RedirectResponse
     {
-        if ($cabang->karyawan()->exists()) {
+        if ($cabang->karyawan()->exists() || $cabang->karyawanTambahan()->exists()) {
             return back()->with('galat', 'Cabang masih dipakai karyawan; pindahkan karyawannya terlebih dahulu.');
+        }
+        if (PenempatanCabang::query()->where('kode_cabang', $cabang->kode_cabang)->exists()) {
+            return back()->with('galat', 'Cabang masih terhubung dengan arsip penempatan karyawan.');
         }
         $cabang->delete();
         LogAktivitas::catat('cabang.hapus', "{$cabang->kode_cabang} - {$cabang->nama_cabang}");

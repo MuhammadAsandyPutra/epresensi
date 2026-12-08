@@ -6,6 +6,9 @@
 @section('content')
 @php $selesai = $sesi['selesai']; @endphp
 <div class="px-3 pt-2">
+    @if ($daftarCabang->isNotEmpty())
+        <p class="small text-muted mb-2">Kantor presensi hari ini <strong>{{ $daftarCabang->pluck('nama_cabang')->join(', ') }}</strong></p>
+    @endif
     @if ($selesai)
         <div class="alert alert-success">Presensi hari ini sudah lengkap: masuk {{ \App\Support\Waktu::hm($sesi['jamIn']) }}, pulang {{ \App\Support\Waktu::hm($sesi['jamOut']) }}.</div>
     @endif

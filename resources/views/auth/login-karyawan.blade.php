@@ -5,15 +5,15 @@
 @section('form')
     <div class="section-heading">
         <h2>Selamat Datang</h2>
-        <p>Masuk menggunakan NIK dan kata sandi Anda.</p>
+        <p>Masuk dengan NIK atau username dan kata sandi Anda.</p>
     </div>
 
     <form action="{{ route('login.proses') }}" method="POST" autocomplete="on">
         @csrf
         <div class="form-group">
-            <label for="nik" class="form-label">Nomor Induk Karyawan (NIK)</label>
+            <label for="nik" class="form-label">NIK atau username</label>
             <div class="input-wrapper">
-                <input type="text" id="nik" name="nik" class="form-control" value="{{ old('nik') }}" inputmode="text" autocomplete="username" required autofocus>
+                <input type="text" id="nik" name="nik" class="form-control" value="{{ old('nik') }}" inputmode="text" autocomplete="username" maxlength="40" required autofocus>
             </div>
         </div>
         <div class="form-group">
