@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-/** Akun karyawan (guard `karyawan`, login memakai NIK). */
+/** Akun karyawan (guard `karyawan`, login memakai NIK atau username). */
 class Karyawan extends Authenticatable
 {
     protected $table = 'karyawan';
@@ -21,7 +22,7 @@ class Karyawan extends Authenticatable
     public $timestamps = false;
 
     protected $fillable = [
-        'nik', 'nama_lengkap', 'jabatan', 'no_hp', 'foto', 'kode_dept', 'kode_cabang',
+        'nik', 'username', 'nama_lengkap', 'jabatan', 'no_hp', 'foto', 'kode_dept', 'kode_cabang',
         'password', 'aktif', 'jatah_cuti', 'boleh_presensi_luar',
     ];
 
@@ -37,6 +38,12 @@ class Karyawan extends Authenticatable
         ];
     }
 
+    public static function nikUntukLogin(string $identitas): ?string
+    {
+        return static::query()->whereKey($identitas)->value('nik')
+            ?? static::query()->where('username', strtolower($identitas))->value('nik');
+    }
+
     public function departemen(): BelongsTo
     {
         return $this->belongsTo(Departemen::class, 'kode_dept', 'kode_dept');
@@ -45,6 +52,11 @@ class Karyawan extends Authenticatable
     public function cabang(): BelongsTo
     {
         return $this->belongsTo(Cabang::class, 'kode_cabang', 'kode_cabang');
+    }
+
+    public function cabangTambahan(): BelongsToMany
+    {
+        return $this->belongsToMany(Cabang::class, 'cabang_tambahan_karyawan', 'nik', 'kode_cabang');
     }
 
     public function presensi(): HasMany

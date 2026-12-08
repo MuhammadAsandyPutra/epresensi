@@ -70,6 +70,51 @@ class PemisahanPortalTest extends TestCase
         $this->assertAuthenticated('karyawan');
     }
 
+    public function test_karyawan_bisa_masuk_dengan_username_tanpa_membedakan_kapitalisasi(): void
+    {
+        $karyawan = $this->buatKaryawan('2004', ['username' => 'sari.ops']);
+
+        $this->get(route('login'))->assertOk()->assertSee('NIK atau username');
+        $this->post(route('login.proses'), ['nik' => 'Sari.Ops', 'password' => 'rahasia123'])
+            ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($karyawan, 'karyawan');
+    }
+
+    public function test_batas_percobaan_login_dipakai_bersama_oleh_nik_dan_username(): void
+    {
+        $karyawan = $this->buatKaryawan('2005', ['username' => 'pegawai.ops', 'aktif' => false]);
+        $this->post(route('login.proses'), ['nik' => $karyawan->username, 'password' => 'rahasia123'])
+            ->assertSessionHas('galat');
+        $this->assertGuest('karyawan');
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->post(route('login.proses'), ['nik' => $karyawan->nik, 'password' => 'salah'])->assertRedirect();
+        }
+
+        $this->post(route('login.proses'), ['nik' => 'PEGAWAI.OPS', 'password' => 'rahasia123'])
+            ->assertStatus(429);
+    }
+
+    public function test_hr_dapat_mengatur_username_tanpa_mengubah_password_atau_nik(): void
+    {
+        $karyawan = $this->buatKaryawan('2006');
+        $this->buatKaryawan('ABCD', ['username' => 'kantor.ops']);
+        $this->actingAs($this->buatAdmin(User::ROLE_HR), 'user');
+
+        $data = ['nama_lengkap' => $karyawan->nama_lengkap, 'kode_cabang' => 'PST', 'aktif' => 1];
+        $ubah = route('panel.karyawan.update', $karyawan);
+        $this->put($ubah, $data + ['username' => 'KANTOR.OPS'])->assertSessionHasErrors('username');
+        $this->put($ubah, $data + ['username' => 'abcd'])->assertSessionHasErrors('username');
+        $this->post(route('panel.karyawan.store'), $data + ['nik' => 'KANTOR.OPS', 'password' => 'rahasia123'])
+            ->assertSessionHasErrors('nik');
+        $this->put($ubah, $data + ['username' => 'Pegawai.2006'])
+            ->assertRedirect(route('panel.karyawan.index'));
+        $this->assertSame('pegawai.2006', $karyawan->fresh()->username);
+        $this->assertSame($karyawan->password, $karyawan->fresh()->password);
+        $this->put($ubah, $data + ['username' => ''])->assertRedirect(route('panel.karyawan.index'));
+        $this->assertNull($karyawan->fresh()->username);
+    }
+
     public function test_karyawan_tidak_bisa_membuka_foto_milik_orang_lain(): void
     {
         $a = $this->buatKaryawan('3001');

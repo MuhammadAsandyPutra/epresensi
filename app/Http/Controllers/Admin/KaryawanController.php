@@ -10,6 +10,7 @@ use App\Models\Karyawan;
 use App\Models\LogAktivitas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -47,12 +48,17 @@ class KaryawanController extends Controller
 
     public function store(KaryawanRequest $request): RedirectResponse
     {
-        $data = $request->safe()->except('foto');
+        $data = $request->safe()->except(['foto', 'cabang_tambahan']);
         $data['aktif'] = $request->boolean('aktif', true);
         $data['boleh_presensi_luar'] = $request->boolean('boleh_presensi_luar');
         $data['jatah_cuti'] = $request->input('jatah_cuti') ?: config('presensi.cuti.jatah_tahunan');
 
-        $karyawan = Karyawan::query()->create($data);
+        $karyawan = DB::transaction(function () use ($data, $request) {
+            $karyawan = Karyawan::query()->create($data);
+            $this->simpanCabangTambahan($request, $karyawan);
+
+            return $karyawan;
+        });
         $this->simpanFoto($request, $karyawan);
         LogAktivitas::catat('karyawan.tambah', "{$karyawan->nik} - {$karyawan->nama_lengkap}");
 
@@ -66,7 +72,7 @@ class KaryawanController extends Controller
 
     public function update(KaryawanRequest $request, Karyawan $karyawan): RedirectResponse
     {
-        $data = $request->safe()->except(['foto', 'password']);
+        $data = $request->safe()->except(['foto', 'password', 'cabang_tambahan']);
         $data['aktif'] = $request->boolean('aktif');
         $data['boleh_presensi_luar'] = $request->boolean('boleh_presensi_luar');
         $data['jatah_cuti'] = $request->input('jatah_cuti') ?: config('presensi.cuti.jatah_tahunan');
@@ -74,7 +80,11 @@ class KaryawanController extends Controller
             $data['password'] = $request->input('password');
         }
 
-        $karyawan->update($data);
+        DB::transaction(function () use ($data, $request, $karyawan) {
+            Karyawan::query()->lockForUpdate()->findOrFail($karyawan->nik);
+            $karyawan->update($data);
+            $this->simpanCabangTambahan($request, $karyawan);
+        });
         $this->simpanFoto($request, $karyawan);
         LogAktivitas::catat('karyawan.ubah', "{$karyawan->nik} - {$karyawan->nama_lengkap}");
 
@@ -106,6 +116,17 @@ class KaryawanController extends Controller
             'departemenList' => Departemen::query()->orderBy('nama_dept')->get(),
             'cabangList' => Cabang::query()->orderBy('nama_cabang')->get(),
         ];
+    }
+
+    private function simpanCabangTambahan(KaryawanRequest $request, Karyawan $karyawan): void
+    {
+        $kode = $request->validated('cabang_tambahan');
+        if ($kode !== null) {
+            $karyawan->cabangTambahan()->sync(array_filter(
+                $kode,
+                fn ($cabang) => $cabang !== null && $cabang !== $karyawan->kode_cabang,
+            ));
+        }
     }
 
     private function simpanFoto(KaryawanRequest $request, Karyawan $karyawan): void

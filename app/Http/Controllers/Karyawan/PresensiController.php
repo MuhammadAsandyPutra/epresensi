@@ -21,14 +21,16 @@ class PresensiController extends Controller
     /** Halaman kamera + peta. Semua keputusan tetap divalidasi ulang di server saat store(). */
     public function create(JadwalService $jadwal, PresensiService $service): View
     {
-        $karyawan = Auth::guard('karyawan')->user()->load('cabang');
-        $sesi = $service->sesiHariIni($karyawan, now()->toDateString());
+        $karyawan = Auth::guard('karyawan')->user();
+        $sekarang = now();
+        $tanggal = $sekarang->toDateString();
+        $sesi = $service->sesiHariIni($karyawan, $tanggal);
 
         return view('karyawan.presensi.create', [
             'karyawan' => $karyawan,
             'tombol' => $service->tombolPresensi($karyawan),
-            'cabang' => $karyawan->cabang,
-            'jamKerja' => $jadwal->untukTanggal($karyawan, now()),
+            'daftarCabang' => $service->cabangUntuk($karyawan),
+            'jamKerja' => $jadwal->untukTanggal($karyawan, $sekarang),
             'presensi' => $sesi['presensi'],
             'sesi' => $sesi, // termasuk presensi luar kantor yang sedang ditahan
             'akurasiMaks' => (int) Pengaturan::ambil('gps.akurasi_maks'),
@@ -36,7 +38,7 @@ class PresensiController extends Controller
             'tugasLuar' => PengajuanIzin::query()->where('nik', $karyawan->nik)
                 ->where('status_approved', StatusPengajuan::Disetujui->value)
                 ->where('status', JenisPengajuan::TugasLuar->value)
-                ->berimpitDengan(now()->toDateString(), now()->toDateString())->first(),
+                ->berimpitDengan($tanggal, $tanggal)->first(),
         ]);
     }
 

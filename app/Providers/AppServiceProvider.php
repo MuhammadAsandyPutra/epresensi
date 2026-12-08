@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Karyawan;
 use App\Models\PengajuanIzin;
 use App\Models\Presensi;
 use App\Models\PresensiTahan;
@@ -27,9 +28,18 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        // Batasi percobaan login: 5x per menit per (IP + NIK/email).
-        RateLimiter::for('login', fn(Request $request) => Limit::perMinute(5)
-            ->by($request->ip() . '|' . strtolower((string) ($request->input('nik') ?? $request->input('email')))));
+        // Username dan NIK akun yang sama berbagi batas percobaan masuk.
+        RateLimiter::for('login', function (Request $request) {
+            $identitas = $request->input($request->routeIs('login.proses') ? 'nik' : 'email');
+            if (! is_string($identitas)) {
+                $identitas = '';
+            }
+            if ($request->routeIs('login.proses') && $identitas !== '' && strlen($identitas) <= 40) {
+                $identitas = Karyawan::nikUntukLogin($identitas) ?? $identitas;
+            }
+
+            return Limit::perMinute(5)->by($request->ip().'|'.strtolower($identitas));
+        });
 
         // Tombol presensi di menu bawah portal karyawan: QR untuk karyawan biasa, selfie untuk karyawan lapangan.
         View::composer('layouts.nav-karyawan', function ($view) {

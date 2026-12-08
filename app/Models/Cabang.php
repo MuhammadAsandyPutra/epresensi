@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\Geo;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Cabang extends Model
@@ -28,6 +29,11 @@ class Cabang extends Model
     public function karyawan(): HasMany
     {
         return $this->hasMany(Karyawan::class, 'kode_cabang', 'kode_cabang');
+    }
+
+    public function karyawanTambahan(): BelongsToMany
+    {
+        return $this->belongsToMany(Karyawan::class, 'cabang_tambahan_karyawan', 'kode_cabang', 'nik');
     }
 
     /** @return array{0: float, 1: float}|null [lat, lng] */

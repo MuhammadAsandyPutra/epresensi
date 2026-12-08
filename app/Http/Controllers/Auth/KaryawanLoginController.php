@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Karyawan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,19 +19,23 @@ class KaryawanLoginController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'nik' => ['required', 'string', 'max:20'],
+            'nik' => ['required', 'string', 'max:40'],
             'password' => ['required', 'string'],
         ]);
 
-        // 'aktif' => true: karyawan nonaktif tidak bisa masuk.
-        if (Auth::guard('karyawan')->attempt([...$data, 'aktif' => true], $request->boolean('ingat'))) {
+        $nik = Karyawan::nikUntukLogin($data['nik']);
+        if (Auth::guard('karyawan')->attempt([
+            'nik' => $nik ?? $data['nik'],
+            'password' => $data['password'],
+            'aktif' => true,
+        ], $request->boolean('ingat'))) {
             $request->session()->regenerate();
 
             return redirect()->intended(route('dashboard'));
         }
 
         return back()->withInput($request->only('nik'))
-            ->with('galat', 'NIK atau kata sandi salah, atau akun Anda tidak aktif.');
+            ->with('galat', 'NIK, username, atau kata sandi salah, atau akun Anda tidak aktif.');
     }
 
     public function logout(Request $request): RedirectResponse

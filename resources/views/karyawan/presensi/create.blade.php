@@ -13,21 +13,28 @@
     <div class="px-3 pt-2 text-center" style="font-size:13px">Presensi harian di kantor dilakukan dengan memindai QR kantor.<br><a href="{{ route('presensi.qr') }}"><ion-icon name="qr-code-outline"></ion-icon> Presensi dengan QR (tanpa foto)</a></div>
 @endif
 @php
-    $kantor = $cabang?->koordinat();
+    $kantor = $daftarCabang->map(function ($cabang) {
+        $koordinat = $cabang->koordinat();
+
+        return $koordinat ? ['lat' => $koordinat[0], 'lng' => $koordinat[1], 'radius' => (int) $cabang->radius_cabang] : null;
+    })->filter()->values();
     $selesai = $sesi['selesai'];
     $bolehLuar = (bool) $karyawan->boleh_presensi_luar;
     // Tugas luar disetujui / boleh presensi luar kantor: lokasi kantor tidak wajib.
-    $bisa = ($kantor || $tugasLuar || $bolehLuar) && $jamKerja && ! $selesai;
+    $bisa = ($kantor->isNotEmpty() || $tugasLuar || $bolehLuar) && $jamKerja && ! $selesai;
 @endphp
 
 <div class="px-3 pt-2">
+    @if ($daftarCabang->isNotEmpty())
+        <p class="small text-muted mb-2">Kantor presensi hari ini <strong>{{ $daftarCabang->pluck('nama_cabang')->join(', ') }}</strong></p>
+    @endif
     @if ($tugasLuar)
         <div class="alert" style="background:#f4eefb;color:#6b3fa0"><strong>Tugas luar disetujui:</strong> {{ $tugasLuar->lokasi_tugas }}. Presensi dari lokasi tugas; radius kantor tidak berlaku, selfie dan GPS tetap dicatat.</div>
     @endif
     @if ($bolehLuar && ! $tugasLuar && ! $selesai)
         <div class="alert" style="background:#fff6e5;color:#8a5a00">Anda boleh presensi dari luar kantor. Di luar radius kantor, presensi <strong>ditahan</strong> sampai disetujui Direksi dan Anda diminta mengisi tujuan.</div>
     @endif
-    @if (! $tugasLuar && ! $bolehLuar && (! $cabang || ! $kantor))
+    @if (! $tugasLuar && ! $bolehLuar && $kantor->isEmpty())
         <div class="alert alert-danger">Lokasi kantor Anda belum diatur. Hubungi HR.</div>
     @elseif (! $jamKerja)
         <div class="alert alert-warning">Hari ini bukan hari kerja Anda (libur / di luar jadwal).</div>
@@ -64,7 +71,8 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
-    const KANTOR = @json($kantor ? ['lat' => $kantor[0], 'lng' => $kantor[1], 'radius' => (int) $cabang->radius_cabang] : null);
+    const KANTOR = @json($kantor);
+    const awal = KANTOR[0];
     const TUGAS_LUAR = @json((bool) $tugasLuar);
     const BOLEH_LUAR = @json($bolehLuar);   // di luar radius = presensi ditahan, bukan ditolak
     const AKURASI_MAKS = {{ (int) $akurasiMaks }};
@@ -82,10 +90,12 @@
     setInterval(() => { document.getElementById('jam').textContent = new Date().toLocaleTimeString('id-ID', { hour12: false }); }, 1000);
 
     // Peta (hanya tampilan; validasi jarak sebenarnya dilakukan di server)
-    const peta = L.map('peta', { zoomControl: false }).setView(KANTOR ? [KANTOR.lat, KANTOR.lng] : [-2.5, 118], KANTOR ? 17 : 5);
+    const peta = L.map('peta', { zoomControl: false }).setView(awal ? [awal.lat, awal.lng] : [-2.5, 118], awal ? 17 : 5);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(peta);
-    if (KANTOR && !TUGAS_LUAR) {
-        L.circle([KANTOR.lat, KANTOR.lng], { color: '#174d37', fillColor: '#174d37', fillOpacity: .2, radius: KANTOR.radius }).addTo(peta);
+    if (!TUGAS_LUAR) {
+        KANTOR.forEach(kantor => {
+            L.circle([kantor.lat, kantor.lng], { color: '#174d37', fillColor: '#174d37', fillOpacity: .2, radius: kantor.radius }).addTo(peta);
+        });
     }
     let penanda = null;
 
@@ -106,14 +116,18 @@
     }
 
     function padaPosisi(p) {
-        const d = KANTOR ? jarak(p.coords.latitude, p.coords.longitude, KANTOR.lat, KANTOR.lng) : null;
+        const kantorTerurut = KANTOR.map(kantor => ({
+            ...kantor, jarak: jarak(p.coords.latitude, p.coords.longitude, kantor.lat, kantor.lng)
+        })).sort((a, b) => a.jarak - b.jarak);
+        const kantor = kantorTerurut.find(k => k.jarak <= k.radius) ?? kantorTerurut[0];
+        const d = kantor?.jarak ?? null;
         // Tugas luar: radius kantor dilewati (server tetap memvalidasi akurasi, jam, dan foto).
-        const diLuar = !TUGAS_LUAR && (d === null || d > KANTOR.radius);
+        const diLuar = !TUGAS_LUAR && (d === null || d > kantor.radius);
         posisi = { lat: p.coords.latitude, lng: p.coords.longitude, akurasi: p.coords.accuracy, dalam: TUGAS_LUAR || BOLEH_LUAR || !diLuar, akurat: p.coords.accuracy <= AKURASI_MAKS };
 
         if (!penanda) { penanda = L.marker([posisi.lat, posisi.lng]).addTo(peta); } else { penanda.setLatLng([posisi.lat, posisi.lng]); }
-        if (KANTOR && !TUGAS_LUAR) {
-            peta.fitBounds(L.latLngBounds([[posisi.lat, posisi.lng], [KANTOR.lat, KANTOR.lng]]).pad(.4), { maxZoom: 18 });
+        if (kantor && !TUGAS_LUAR) {
+            peta.fitBounds(L.latLngBounds([[posisi.lat, posisi.lng], [kantor.lat, kantor.lng]]).pad(.4), { maxZoom: 18 });
         } else {
             peta.setView([posisi.lat, posisi.lng], 17);
         }
@@ -121,7 +135,7 @@
         if (!posisi.akurat) setStatus('cari', 'warning-outline', 'Akurasi GPS ' + Math.round(posisi.akurasi) + ' m (maks ' + AKURASI_MAKS + ' m). Pindah ke area terbuka…');
         else if (TUGAS_LUAR) setStatus('ok', 'navigate-outline', 'Mode tugas luar: lokasi Anda terbaca (akurasi ' + Math.round(posisi.akurasi) + ' m).');
         else if (BOLEH_LUAR && diLuar) setStatus('cari', 'alert-circle-outline', 'Anda di luar area kantor' + (d !== null ? ' (' + d + ' m)' : '') + '. Presensi akan DITAHAN sampai disetujui Direksi.');
-        else if (!posisi.dalam) setStatus('salah', 'close-circle-outline', 'Anda ' + d + ' m dari kantor. Radius maksimal ' + KANTOR.radius + ' m.');
+        else if (!posisi.dalam) setStatus('salah', 'close-circle-outline', 'Anda ' + d + ' m dari kantor. Radius maksimal ' + kantor.radius + ' m.');
         else setStatus('ok', 'checkmark-circle-outline', 'Di dalam area kantor (' + d + ' m, akurasi ' + Math.round(posisi.akurasi) + ' m).');
         perbarui();
     }

@@ -18,6 +18,11 @@
                     <input type="text" name="nik" class="form-control" value="{{ old('nik') }}" maxlength="20" required>
                 @endif
             </div>
+            <div class="col-md-8">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" id="username" name="username" class="form-control" value="{{ old('username', $karyawan->username) }}" maxlength="40" autocomplete="off">
+                <div class="form-hint">Opsional. Gunakan huruf, angka, titik, garis bawah, atau tanda hubung.</div>
+            </div>
             <div class="col-md-8"><label class="form-label required">Nama lengkap</label><input type="text" name="nama_lengkap" class="form-control" value="{{ old('nama_lengkap', $karyawan->nama_lengkap) }}" maxlength="100" required></div>
             <div class="col-md-4"><label class="form-label">Jabatan</label><input type="text" name="jabatan" class="form-control" value="{{ old('jabatan', $karyawan->jabatan) }}" maxlength="60"></div>
             <div class="col-md-4"><label class="form-label">No. HP</label><input type="text" name="no_hp" class="form-control" value="{{ old('no_hp', $karyawan->no_hp) }}" maxlength="20"></div>
@@ -25,9 +30,22 @@
             <div class="col-md-6"><label class="form-label">Departemen</label>
                 <select name="kode_dept" class="form-select"><option value="">— Pilih —</option>
                     @foreach ($departemenList as $d)<option value="{{ $d->kode_dept }}" @selected(old('kode_dept', $karyawan->kode_dept) === $d->kode_dept)>{{ $d->nama_dept }}</option>@endforeach</select></div>
-            <div class="col-md-6"><label class="form-label required">Cabang / lokasi presensi</label>
+            <div class="col-md-6"><label class="form-label required">Cabang utama</label>
                 <select name="kode_cabang" class="form-select" required><option value="">— Pilih —</option>
                     @foreach ($cabangList as $c)<option value="{{ $c->kode_cabang }}" @selected(old('kode_cabang', $karyawan->kode_cabang) === $c->kode_cabang)>{{ $c->nama_cabang }}</option>@endforeach</select></div>
+            <fieldset class="col-12">
+                <legend class="form-label">Cabang tambahan untuk presensi</legend>
+                <div class="form-hint mb-2">Centang kantor yang juga boleh dipakai untuk presensi.</div>
+                <input type="hidden" name="cabang_tambahan[]" value="">
+                @php $kodeTambahan = old('cabang_tambahan', $edit ? $karyawan->cabangTambahan->modelKeys() : []); @endphp
+                @foreach ($cabangList as $cabang)
+                    <label class="form-check">
+                        <input type="checkbox" class="form-check-input" name="cabang_tambahan[]" value="{{ $cabang->kode_cabang }}"
+                               @checked(in_array($cabang->kode_cabang, (array) $kodeTambahan, true))>
+                        <span class="form-check-label">{{ $cabang->nama_cabang }}</span>
+                    </label>
+                @endforeach
+            </fieldset>
             <div class="col-md-6">
                 <label class="form-label {{ $edit ? '' : 'required' }}">Kata sandi {{ $edit ? '(kosongkan bila tidak diubah)' : '' }}</label>
                 <input type="password" name="password" class="form-control" minlength="8" autocomplete="new-password" {{ $edit ? '' : 'required' }}>

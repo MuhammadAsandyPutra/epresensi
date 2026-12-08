@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Cabang;
 use App\Models\Presensi;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -50,6 +52,33 @@ class PresensiTest extends TestCase
 
         $this->kirim(self::DI_LUAR)->assertStatus(422)->assertJson(['ok' => false, 'kode' => 'radius']);
         $this->assertDatabaseCount('presensi', 0);
+    }
+
+    public function test_hr_mengatur_cabang_tambahan_untuk_presensi_foto(): void
+    {
+        Carbon::setTestNow('2026-11-19 08:55:00');
+        $karyawan = $this->buatKaryawan();
+        $lokasiGambut = '-3.400000,114.600000';
+        Cabang::query()->create([
+            'kode_cabang' => 'GBT', 'nama_cabang' => 'Kantor Kas Gambut',
+            'lokasi_cabang' => $lokasiGambut, 'radius_cabang' => 100,
+        ]);
+        $data = ['nama_lengkap' => $karyawan->nama_lengkap, 'kode_cabang' => 'PST', 'aktif' => 1];
+
+        $hr = $this->buatAdmin(User::ROLE_HR);
+        $this->actingAs($hr, 'user');
+        $this->put(route('panel.karyawan.update', $karyawan), $data + ['cabang_tambahan' => ['', 'GBT']])
+            ->assertRedirect(route('panel.karyawan.index'));
+        $this->assertDatabaseHas('cabang_tambahan_karyawan', ['nik' => $karyawan->nik, 'kode_cabang' => 'GBT']);
+
+        $this->actingAs($karyawan, 'karyawan');
+        $this->get(route('presensi.create'))->assertOk()->assertSee('Pusat, Kantor Kas Gambut');
+        $this->kirim($lokasiGambut)->assertOk()->assertJson(['jenis' => 'masuk']);
+
+        $this->actingAs($hr, 'user');
+        $this->put(route('panel.karyawan.update', $karyawan), $data + ['cabang_tambahan' => ['']])
+            ->assertRedirect(route('panel.karyawan.index'));
+        $this->assertDatabaseCount('cabang_tambahan_karyawan', 0);
     }
 
     public function test_akurasi_gps_buruk_ditolak(): void

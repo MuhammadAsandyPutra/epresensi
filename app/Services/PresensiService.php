@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\JenisPengajuan;
 use App\Enums\StatusPengajuan;
 use App\Exceptions\AturanBisnisException;
+use App\Models\Cabang;
 use App\Models\Karyawan;
 use App\Models\Pengaturan;
 use App\Models\PengajuanIzin;
@@ -13,6 +14,7 @@ use App\Models\PresensiTahan;
 use App\Support\Geo;
 use App\Support\Waktu;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -24,6 +26,12 @@ use Throwable;
 class PresensiService
 {
     public function __construct(private JadwalService $jadwal) {}
+
+    /** @return Collection<int, Cabang> */
+    public function cabangUntuk(Karyawan $karyawan): Collection
+    {
+        return collect([$karyawan->cabang])->merge($karyawan->cabangTambahan()->get())->filter()->unique('kode_cabang')->values();
+    }
 
     /**
      * Tombol presensi yang ditampilkan kepada karyawan.
@@ -77,19 +85,31 @@ class PresensiService
      * ditolak melainkan DITAHAN (tabel presensi_tahan) dengan tujuan wajib diisi, dan baru tercatat di
      * presensi (dengan jam asli) setelah Direksi menyetujui. Karyawan lain tetap ditolak di luar radius.
      *
-     * Metode `qr`: tanpa foto ($fotoDataUrl = null); KEHADIRAN DI KANTOR dibuktikan oleh token QR yang sah (diperiksa
-     * pemanggil) dan GPS. Karena itu radius kantor wajib ketat: tugas luar atau izin presensi luar kantor tidak melonggarkannya,
+     * Metode `qr`: tanpa foto ($fotoDataUrl = null); KEHADIRAN DI KANTOR dibuktikan oleh token QR yang sah untuk cabang yang diizinkan
+     * dan GPS. Karena itu radius kantor wajib ketat: tugas luar atau izin presensi luar kantor tidak melonggarkannya,
      * dan tidak ada penahanan. Pesan galat radius sengaja tidak menyebut jarak.
      *
      * @return array{jenis: string, pesan: string, terlambat_menit: int, lembur_menit: int, pulang_cepat_menit: int, ditahan?: bool}
      *
      * @throws AturanBisnisException bila ada aturan yang dilanggar
      */
-    public function catat(Karyawan $karyawan, string $lokasi, ?float $akurasi, ?string $fotoDataUrl, ?string $ip = null, ?string $keteranganLembur = null, ?string $alasanPulangCepat = null, ?string $alasanLuarKantor = null, string $metode = 'foto'): array
+    public function catat(Karyawan $karyawan, string $lokasi, ?float $akurasi, ?string $fotoDataUrl, ?string $ip = null, ?string $keteranganLembur = null, ?string $alasanPulangCepat = null, ?string $alasanLuarKantor = null, string $metode = 'foto', ?string $tokenQr = null): array
     {
         $sekarang = now();
         $tanggal = $sekarang->toDateString();
         $jam = $sekarang->format('H:i:s');
+
+        $daftarCabang = $this->cabangUntuk($karyawan);
+        if ($metode === 'qr') {
+            $qr = app(QrPresensiService::class);
+            if (! $qr->aktif()) {
+                throw new AturanBisnisException('Presensi dengan QR belum diaktifkan.', 'qr');
+            }
+            $daftarCabang = $daftarCabang->filter(fn (Cabang $cabang) => $tokenQr && $qr->sah($tokenQr, $cabang->kode_cabang));
+            if ($daftarCabang->isEmpty()) {
+                throw new AturanBisnisException('Kode QR tidak berlaku atau sudah kedaluwarsa. Pindai ulang QR yang sedang tampil di layar kantor.', 'qr');
+            }
+        }
 
         $posisi = Geo::parse($lokasi)
             ?? throw new AturanBisnisException('Lokasi tidak terbaca. Aktifkan GPS lalu coba lagi.', 'lokasi');
@@ -97,9 +117,16 @@ class PresensiService
         $tugasLuar = $this->tugasLuarBerlaku($karyawan, $tanggal);
         $bolehLuar = (bool) $karyawan->boleh_presensi_luar;
 
-        $cabang = $karyawan->cabang;
-        $kantor = $cabang?->koordinat();
-        if (! $tugasLuar && ! $bolehLuar && (! $cabang || ! $kantor)) {
+        $jarakKantor = $daftarCabang->map(function (Cabang $cabang) use ($posisi) {
+            $kantor = $cabang->koordinat();
+
+            return $kantor ? [
+                'jarak' => Geo::jarak($posisi[0], $posisi[1], $kantor[0], $kantor[1]),
+                'radius' => (int) $cabang->radius_cabang,
+            ] : null;
+        })->filter()->sortBy('jarak');
+        $kantor = $jarakKantor->first(fn ($lokasi) => $lokasi['jarak'] <= $lokasi['radius']) ?? $jarakKantor->first();
+        if (! $tugasLuar && ! $bolehLuar && ! $kantor) {
             throw new AturanBisnisException('Lokasi kantor Anda belum diatur. Hubungi HR.', 'kantor');
         }
 
@@ -111,20 +138,20 @@ class PresensiService
             );
         }
 
-        $jarak = $kantor ? Geo::jarak($posisi[0], $posisi[1], $kantor[0], $kantor[1]) : null;
+        $jarak = $kantor['jarak'] ?? null;
 
         // "Di luar" = di luar radius kantor tanpa tugas luar yang disetujui. Karyawan yang tidak ditandai
         // HR ditolak; yang ditandai diterima tetapi DITAHAN sampai Direksi menyetujui.
-        $luar = ! $tugasLuar && ($jarak === null || $jarak > (int) $cabang?->radius_cabang);
+        $luar = ! $tugasLuar && ($jarak === null || $jarak > $kantor['radius']);
 
         // QR membuktikan kehadiran DI kantor: radius ketat, tanpa pengecualian tugas luar/luar kantor.
-        if ($metode === 'qr' && ($jarak === null || $jarak > (int) $cabang?->radius_cabang)) {
+        if ($metode === 'qr' && ($jarak === null || $jarak > $kantor['radius'])) {
             throw new AturanBisnisException('Lokasi Anda tidak sesuai dengan area kantor. Presensi dengan QR hanya dapat dilakukan di kantor.', 'radius');
         }
 
         if ($luar && ! $bolehLuar) {
             throw new AturanBisnisException(
-                "Anda berada {$jarak} m dari kantor, radius maksimal {$cabang->radius_cabang} m.",
+                "Anda berada {$jarak} m dari kantor, radius maksimal {$kantor['radius']} m.",
                 'radius'
             );
         }
