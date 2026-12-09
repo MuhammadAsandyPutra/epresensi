@@ -115,6 +115,9 @@ Route::prefix('panel')->name('panel.')->group(function () {
         Route::get('/pengaturan', [Admin\PengaturanController::class, 'edit'])->name('pengaturan');
         Route::put('/pengaturan', [Admin\PengaturanController::class, 'update'])->name('pengaturan.update');
 
+        Route::get('/rotasi-sabtu', [Admin\RotasiSabtuController::class, 'edit'])->name('rotasi-sabtu.edit');
+        Route::put('/rotasi-sabtu', [Admin\RotasiSabtuController::class, 'update'])->name('rotasi-sabtu.update');
+
         // Data master yang dikelola HR
         Route::resource('karyawan', Admin\KaryawanController::class)->except('show')->parameters(['karyawan' => 'karyawan']);
         Route::post('/karyawan/{karyawan}/reset-password', [Admin\KaryawanController::class, 'resetPassword'])->name('karyawan.reset-password');

@@ -13,6 +13,7 @@ use App\Models\PengajuanIzin;
 use App\Models\Pengaturan;
 use App\Models\PresensiTahan;
 use App\Models\Presensi;
+use App\Models\RotasiSabtu;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
@@ -93,7 +94,9 @@ class RekapService
                 $tahan[$t->nik][$t->tanggal_presensi->toDateString()] = $t;
             });
 
-        return compact('jamKerja', 'jadwal', 'presensi', 'dikecualikan', 'tugasLuar', 'tahan', 'libur');
+        $rotasi = RotasiSabtu::untukRentang($awal, $akhir);
+
+        return compact('jamKerja', 'jadwal', 'rotasi', 'presensi', 'dikecualikan', 'tugasLuar', 'tahan', 'libur');
     }
 
     /**
@@ -119,7 +122,7 @@ class RekapService
         $nik = $karyawan->nik;
         $tglStr = $tgl->toDateString();
         $namaHari = config('presensi.hari')[$tgl->dayOfWeekIso];
-        $kodeJam = $ctx['jadwal'][$nik][$namaHari] ?? null;
+        $kodeJam = JadwalService::kodePada($nik, $tgl, $ctx['jadwal'][$nik] ?? [], $ctx['rotasi']);
         $presensi = ($ctx['presensi'][$nik] ?? collect())->get($tglStr);
 
         $lokasiTugas = $ctx['tugasLuar'][$nik][$tglStr] ?? null;
