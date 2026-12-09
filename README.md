@@ -54,6 +54,8 @@ Tiga peran panel dengan tanggung jawab yang jelas:
 | 📊 | **KPI disiplin** | Skor bulanan berbobot, kategori, ekspor CSV, rumus & bobot dapat diubah dari menu Pengaturan |
 | 🗂️ | **Laporan** | Laporan presensi per karyawan, rekap bulanan, CSV aman dari formula injection |
 | 🔒 | **Keamanan** | Foto privat, rate limit, CSRF, jejak audit, retensi foto otomatis |
+| 👆 | **Login biometrik** | Karyawan masuk dengan Face ID / sidik jari / Windows Hello (WebAuthn), tanpa mengetik NIK dan sandi |
+| 🔑 | **Wajib ganti sandi bawaan** | Popup SweetAlert mengarahkan karyawan mengganti sandi dari HR, lalu menawarkan aktivasi biometrik |
 
 ---
 
@@ -411,6 +413,10 @@ serta **pengaman memori** (loop tanggal dan kiriman foto raksasa). Sebelum rilis
 ## 🔐 Keamanan dan ketahanan
 
 * Guard dan portal terpisah, peran `admin`/`hr`/`direksi`, kata sandi ter-hash, rate limit login (5/menit) dan presensi, regenerasi sesi, CSRF di semua form/AJAX.
+* **Login biometrik (WebAuthn/passkey):** hanya autentikator perangkat (Face ID, sidik jari, Windows Hello) dengan verifikasi pengguna wajib; server hanya menyimpan kunci publik.
+  Challenge sekali pakai (5 menit), origin dan domain diperiksa, penghitung tanda tangan dipantau, pendaftaran perlu konfirmasi kata sandi, maksimal 5 perangkat per karyawan.
+  Reset sandi oleh HR **mencabut semua biometrik** karyawan itu. Passkey terikat ke domain (`WEBAUTHN_RP_ID`): jangan ganti domain tanpa memberi tahu karyawan untuk mendaftar ulang. Wajib HTTPS (kecuali `localhost`).
+* **Sandi bawaan:** sandi yang dibuat/direset HR ditandai sementara (`password_diganti_pada` kosong). Selama `PAKSA_GANTI_SANDI=true` karyawan hanya bisa membuka Profil sampai menggantinya.
 * Foto dan lampiran di **disk privat**, dibuka lewat route berotorisasi. CSV bebas formula injection. Header keamanan (nosniff, frame, referrer, permissions-policy).
 * Karyawan tidak dihapus, cukup dinonaktifkan. Setiap keputusan, koreksi, dan perubahan akun tercatat di **Log Aktivitas**.
 * **Pengaman memori:** rentang pengajuan dibatasi, loop tanggal punya batas iterasi, kiriman foto dibatasi sebelum didekode, daftar panel dipaginasi, laporan hanya per bulan.

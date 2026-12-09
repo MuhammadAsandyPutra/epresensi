@@ -13,7 +13,7 @@ class ProfilController extends Controller
 {
     public function edit(): View
     {
-        return view('karyawan.profil', ['karyawan' => Auth::guard('karyawan')->user()->load('departemen', 'cabang')]);
+        return view('karyawan.profil', ['karyawan' => Auth::guard('karyawan')->user()->load('departemen', 'cabang', 'passkeys')]);
     }
 
     public function update(ProfilRequest $request): RedirectResponse
@@ -23,6 +23,7 @@ class ProfilController extends Controller
 
         if ($request->filled('password')) {
             $data['password'] = $request->input('password'); // di-hash otomatis oleh cast model
+            $data['password_diganti_pada'] = now(); // menandai sandi bawaan sudah diganti sendiri
         }
 
         if ($request->hasFile('foto')) {

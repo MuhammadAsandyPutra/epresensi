@@ -49,6 +49,7 @@
             <div class="col-md-6">
                 <label class="form-label {{ $edit ? '' : 'required' }}">Kata sandi {{ $edit ? '(kosongkan bila tidak diubah)' : '' }}</label>
                 <input type="password" name="password" class="form-control" minlength="8" autocomplete="new-password" {{ $edit ? '' : 'required' }}>
+                <div class="form-text text-muted">Ini kata sandi <strong>sementara</strong>: karyawan diminta menggantinya saat pertama masuk{{ $edit ? ', dan biometrik lamanya dicabut bila kolom ini diisi' : '' }}.</div>
                 <div class="form-hint">Minimal 8 karakter.</div>
             </div>
             <div class="col-md-6"><label class="form-label">Foto profil (opsional)</label><input type="file" name="foto" class="form-control" accept="image/png,image/jpeg"></div>

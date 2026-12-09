@@ -41,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->ip().'|'.strtolower($identitas));
         });
 
+        // Login/pendaftaran biometrik: pembatasan per IP (tidak ada identitas yang diketik pada login biometrik).
+        RateLimiter::for('passkey', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
         // Tombol presensi di menu bawah portal karyawan: QR untuk karyawan biasa, selfie untuk karyawan lapangan.
         View::composer('layouts.nav-karyawan', function ($view) {
             $karyawan = Auth::guard('karyawan')->user();
