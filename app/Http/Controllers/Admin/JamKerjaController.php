@@ -8,6 +8,7 @@ use App\Models\JadwalKaryawan;
 use App\Models\JamKerja;
 use App\Models\LogAktivitas;
 use App\Models\Presensi;
+use App\Models\RotasiSabtu;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -47,9 +48,10 @@ class JamKerjaController extends Controller
     public function destroy(JamKerja $jamKerja): RedirectResponse
     {
         $dipakai = JadwalKaryawan::query()->where('kode_jam_kerja', $jamKerja->kode_jam_kerja)->exists()
+            || RotasiSabtu::query()->where('kode_jam_kerja', $jamKerja->kode_jam_kerja)->exists()
             || Presensi::query()->where('kode_jam_kerja', $jamKerja->kode_jam_kerja)->exists();
         if ($dipakai) {
-            return back()->with('galat', 'Jam kerja ini sudah dipakai pada jadwal/riwayat presensi sehingga tidak dapat dihapus.');
+            return back()->with('galat', 'Jam kerja ini sudah dipakai pada jadwal, rotasi Sabtu, atau riwayat presensi sehingga tidak dapat dihapus.');
         }
         $jamKerja->delete();
         LogAktivitas::catat('jamkerja.hapus', "{$jamKerja->kode_jam_kerja} - {$jamKerja->nama_jam_kerja}");

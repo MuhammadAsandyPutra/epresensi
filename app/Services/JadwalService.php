@@ -6,6 +6,7 @@ use App\Models\HariLibur;
 use App\Models\JadwalKaryawan;
 use App\Models\JamKerja;
 use App\Models\Karyawan;
+use App\Models\RotasiSabtu;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -20,10 +21,29 @@ class JadwalService
             return null;
         }
 
-        $namaHari = config('presensi.hari')[$tanggal->dayOfWeekIso];
-        $kode = $this->petaUntuk($karyawan)[$namaHari] ?? null;
+        $kode = self::kodePada(
+            $karyawan->nik,
+            $tanggal,
+            $this->petaUntuk($karyawan),
+            RotasiSabtu::untukRentang($tanggal, $tanggal),
+        );
 
         return $kode ? JamKerja::query()->find($kode) : null;
+    }
+
+    /** Gunakan versi rotasi yang berlaku pada tanggal ini, termasuk saat karyawan keluar dari rotasi. */
+    public static function kodePada(string $nik, CarbonInterface $tanggal, array $peta, Collection $rotasi): ?string
+    {
+        if ($tanggal->isSaturday()) {
+            $versi = $rotasi->first(fn (RotasiSabtu $r) => $r->mulai->toDateString() <= $tanggal->toDateString());
+            $kelompok = $versi?->anggota[$nik] ?? null;
+
+            if ($kelompok !== null) {
+                return $kelompok === $versi->kelompokPada($tanggal) ? $versi->kode_jam_kerja : null;
+            }
+        }
+
+        return $peta[config('presensi.hari')[$tanggal->dayOfWeekIso]] ?? null;
     }
 
     /**

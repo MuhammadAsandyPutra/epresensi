@@ -37,6 +37,7 @@
                 <li class="nav-item mt-3"><span class="nav-link text-secondary text-uppercase fs-5 fw-bold">Data Master</span></li>
                 <li class="nav-item"><a class="nav-link {{ $menu('panel.karyawan.*') }}" href="{{ route('panel.karyawan.index') }}"><span class="nav-link-icon"><i class="ti ti-users"></i></span><span class="nav-link-title">Karyawan</span></a></li>
                 <li class="nav-item"><a class="nav-link {{ $menu('panel.departemen.*') }}" href="{{ route('panel.departemen.index') }}"><span class="nav-link-icon"><i class="ti ti-building"></i></span><span class="nav-link-title">Departemen</span></a></li>
+                <li class="nav-item"><a class="nav-link {{ $menu('panel.rotasi-sabtu.*') }}" href="{{ route('panel.rotasi-sabtu.edit') }}"><span class="nav-link-icon"><i class="ti ti-calendar-event"></i></span><span class="nav-link-title">Rotasi Sabtu</span></a></li>
                 <li class="nav-item"><a class="nav-link {{ $menu('panel.hari-libur.*') }}" href="{{ route('panel.hari-libur.index') }}"><span class="nav-link-icon"><i class="ti ti-beach"></i></span><span class="nav-link-title">Hari Libur</span></a></li>
                 <li class="nav-item"><a class="nav-link {{ $menu('panel.pengaturan*') }}" href="{{ route('panel.pengaturan') }}"><span class="nav-link-icon"><i class="ti ti-adjustments"></i></span><span class="nav-link-title">Pengaturan KPI &amp; Kebijakan</span></a></li>
 

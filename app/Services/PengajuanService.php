@@ -6,6 +6,7 @@ use App\Enums\JenisPengajuan;
 use App\Enums\StatusPengajuan;
 use App\Exceptions\AturanBisnisException;
 use App\Models\HariLibur;
+use App\Models\RotasiSabtu;
 use App\Models\Karyawan;
 use App\Models\PengajuanIzin;
 use App\Models\Pengaturan;
@@ -112,10 +113,11 @@ class PengajuanService
         $libur = HariLibur::query()->whereBetween('tanggal', [$mulai->toDateString(), $selesai->toDateString()])
             ->get()->map(fn ($h) => $h->tanggal->toDateString())->all();
 
+        $rotasi = RotasiSabtu::untukRentang($mulai, $selesai);
         $jumlah = 0;
         for ($tgl = $mulai->copy(); $tgl->lte($selesai); $tgl->addDay()) {
-            $namaHari = config('presensi.hari')[$tgl->dayOfWeekIso];
-            if (isset($peta[$namaHari]) && ! in_array($tgl->toDateString(), $libur, true)) {
+            if (! in_array($tgl->toDateString(), $libur, true)
+                && JadwalService::kodePada($karyawan->nik, $tgl, $peta, $rotasi) !== null) {
                 $jumlah++;
             }
         }
