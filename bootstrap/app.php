@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserRole;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\WajibGantiSandi;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // request http dan membuat URL foto http:// (diblokir browser sebagai mixed content).
         $middleware->trustProxies(at: '*');
 
-        $middleware->alias(['role' => EnsureUserRole::class]);
+        $middleware->alias(['role' => EnsureUserRole::class, 'sandi.diganti' => WajibGantiSandi::class]);
         $middleware->web(append: [SecurityHeaders::class]);
 
         // Tamu yang membuka halaman terproteksi diarahkan ke login portal yang sesuai.

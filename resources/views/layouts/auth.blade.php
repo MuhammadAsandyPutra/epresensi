@@ -18,6 +18,7 @@
         .catatan-login { text-align: center; font-size: 13px; color: var(--muted); margin-top: 18px; }
         .catatan-login a { color: var(--primary); font-weight: 600; text-decoration: none; }
     </style>
+    @stack('head')
 </head>
 <body>
 <main class="login-page">
@@ -35,5 +36,6 @@
         </div>
     </div>
 </main>
+@stack('scripts')
 </body>
 </html>

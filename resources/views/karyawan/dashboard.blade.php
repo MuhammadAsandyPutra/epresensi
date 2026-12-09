@@ -118,4 +118,5 @@
 @empty
     <div class="kosong">Belum ada presensi bulan ini.</div>
 @endforelse
+@include('partials.pengingat-keamanan')
 @endsection

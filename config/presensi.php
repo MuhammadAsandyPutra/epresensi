@@ -74,4 +74,18 @@ return [
         'batas_baik'           => 80,
         'batas_cukup'          => 70,
     ],
+
+    'keamanan' => [
+        // true  : karyawan yang belum mengganti sandi bawaan hanya bisa membuka halaman Profil (presensi diblokir sampai diganti).
+        // false : hanya diingatkan dengan popup (bisa ditunda sampai keluar akun).
+        'paksa_ganti_sandi' => (bool) env('PAKSA_GANTI_SANDI', true),
+
+        // Biometrik (WebAuthn/passkey). rp_id = domain aplikasi tanpa skema/port; kosong = diambil dari APP_URL.
+        // Passkey terikat ke domain ini: mengganti domain membuat semua biometrik terdaftar tidak berlaku.
+        'webauthn' => [
+            'rp_id' => env('WEBAUTHN_RP_ID'),
+            'maks_perangkat' => 5,
+            'challenge_detik' => 300,
+        ],
+    ],
 ];

@@ -31,6 +31,9 @@ trait MembuatData
         return Karyawan::query()->create(array_merge([
             'nik' => $nik, 'nama_lengkap' => 'Karyawan '.$nik, 'jabatan' => 'Staf', 'kode_dept' => 'OPS',
             'kode_cabang' => 'PST', 'password' => 'rahasia123', 'aktif' => true, 'jatah_cuti' => 12,
+            // Default: sandi sudah diganti sendiri (agar tes lain tidak terhalang pemaksaan ganti sandi).
+            // Tes sandi bawaan memakai ['password_diganti_pada' => null].
+            'password_diganti_pada' => now(),
         ], $lebih));
     }
 

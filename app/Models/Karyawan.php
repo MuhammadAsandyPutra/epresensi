@@ -23,7 +23,7 @@ class Karyawan extends Authenticatable
 
     protected $fillable = [
         'nik', 'username', 'nama_lengkap', 'jabatan', 'no_hp', 'foto', 'kode_dept', 'kode_cabang',
-        'password', 'aktif', 'jatah_cuti', 'boleh_presensi_luar',
+        'password', 'aktif', 'jatah_cuti', 'boleh_presensi_luar', 'password_diganti_pada',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -35,6 +35,7 @@ class Karyawan extends Authenticatable
             'aktif' => 'boolean',
             'boleh_presensi_luar' => 'boolean',
             'jatah_cuti' => 'integer',
+            'password_diganti_pada' => 'datetime',
         ];
     }
 
@@ -57,6 +58,27 @@ class Karyawan extends Authenticatable
     public function cabangTambahan(): BelongsToMany
     {
         return $this->belongsToMany(Cabang::class, 'cabang_tambahan_karyawan', 'nik', 'kode_cabang');
+    }
+
+    public function passkeys(): HasMany
+    {
+        return $this->hasMany(PasskeyKaryawan::class, 'nik', 'nik');
+    }
+
+    /** Kata sandi masih yang diberikan HR/Admin (bawaan atau hasil reset), belum diganti karyawan sendiri. */
+    public function sandiBelumDiganti(): bool
+    {
+        return $this->password_diganti_pada === null;
+    }
+
+    /**
+     * Dipakai HR/Admin saat membuat akun atau mereset sandi: tandai sandi sebagai sementara dan
+     * cabut semua biometrik (perangkat lama bisa saja hilang atau berpindah tangan).
+     */
+    public function setelSandiSementara(string $sandi): void
+    {
+        $this->forceFill(['password' => $sandi, 'password_diganti_pada' => null])->save();
+        $this->passkeys()->delete();
     }
 
     public function presensi(): HasMany

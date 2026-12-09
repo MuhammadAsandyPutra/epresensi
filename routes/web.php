@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\KaryawanLoginController;
+use App\Http\Controllers\Auth\PasskeyLoginController;
 use App\Http\Controllers\BerkasController;
 use App\Http\Controllers\Karyawan;
 use Illuminate\Support\Facades\Route;
@@ -21,9 +22,14 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest:karyawan')->group(function () {
     Route::get('/', [KaryawanLoginController::class, 'form'])->name('login');
     Route::post('/login', [KaryawanLoginController::class, 'login'])->middleware('throttle:login')->name('login.proses');
+
+    // Masuk dengan biometrik (Face ID / sidik jari)
+    Route::post('/passkey/login/opsi', [PasskeyLoginController::class, 'opsi'])->middleware('throttle:passkey')->name('passkey.login.opsi');
+    Route::post('/passkey/login', [PasskeyLoginController::class, 'masuk'])->middleware('throttle:passkey')->name('passkey.login');
 });
 
-Route::middleware('auth:karyawan')->group(function () {
+// 'sandi.diganti': karyawan yang belum mengganti sandi bawaan hanya bisa membuka Profil (lihat WajibGantiSandi).
+Route::middleware(['auth:karyawan', 'sandi.diganti'])->group(function () {
     Route::post('/logout', [KaryawanLoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [Karyawan\DashboardController::class, 'index'])->name('dashboard');
 
@@ -40,6 +46,12 @@ Route::middleware('auth:karyawan')->group(function () {
 
     Route::get('/editprofile', [Karyawan\ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/editprofile', [Karyawan\ProfilController::class, 'update'])->name('profil.update');
+
+    // Biometrik: daftar (wajib konfirmasi kata sandi), hapus, dan tunda popup pengingat
+    Route::post('/passkey/daftar/opsi', [Karyawan\PasskeyController::class, 'opsi'])->middleware('throttle:passkey')->name('passkey.daftar.opsi');
+    Route::post('/passkey/daftar', [Karyawan\PasskeyController::class, 'simpan'])->middleware('throttle:passkey')->name('passkey.daftar');
+    Route::delete('/passkey/{passkey}', [Karyawan\PasskeyController::class, 'hapus'])->whereNumber('passkey')->name('passkey.hapus');
+    Route::post('/keamanan/tunda', [Karyawan\PasskeyController::class, 'tunda'])->name('keamanan.tunda');
 });
 
 // Berkas privat (foto presensi, foto profil, lampiran): hanya pemilik atau HR/Admin.

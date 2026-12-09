@@ -16,10 +16,15 @@ class ProfilRequest extends FormRequest
         return [
             'nama_lengkap' => ['required', 'string', 'max:100'],
             'no_hp' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s]+$/'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed', 'required_with:password_lama'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed', 'different:password_lama', 'required_with:password_lama'],
             'password_lama' => ['nullable', 'required_with:password', 'string', 'current_password:karyawan'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['password.different' => 'Kata sandi baru harus berbeda dari kata sandi lama.'];
     }
 
     public function attributes(): array

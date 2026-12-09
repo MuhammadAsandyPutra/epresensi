@@ -76,14 +76,19 @@ class KaryawanController extends Controller
         $data['aktif'] = $request->boolean('aktif');
         $data['boleh_presensi_luar'] = $request->boolean('boleh_presensi_luar');
         $data['jatah_cuti'] = $request->input('jatah_cuti') ?: config('presensi.cuti.jatah_tahunan');
-        if ($request->filled('password')) {
+        $sandiDiubahHr = $request->filled('password');
+        if ($sandiDiubahHr) {
             $data['password'] = $request->input('password');
+            $data['password_diganti_pada'] = null; // sandi dari HR = sementara; karyawan wajib menggantinya
         }
 
-        DB::transaction(function () use ($data, $request, $karyawan) {
+        DB::transaction(function () use ($data, $request, $karyawan, $sandiDiubahHr) {
             Karyawan::query()->lockForUpdate()->findOrFail($karyawan->nik);
             $karyawan->update($data);
             $this->simpanCabangTambahan($request, $karyawan);
+            if ($sandiDiubahHr) {
+                $karyawan->passkeys()->delete(); // sandi diganti HR (mis. akun diambil alih/perangkat hilang): biometrik lama dicabut
+            }
         });
         $this->simpanFoto($request, $karyawan);
         LogAktivitas::catat('karyawan.ubah', "{$karyawan->nik} - {$karyawan->nama_lengkap}");
@@ -103,10 +108,10 @@ class KaryawanController extends Controller
     public function resetPassword(Karyawan $karyawan): RedirectResponse
     {
         $baru = Str::password(10, symbols: false);
-        $karyawan->update(['password' => $baru]);
-        LogAktivitas::catat('karyawan.reset-password', "{$karyawan->nik} - {$karyawan->nama_lengkap}");
+        $karyawan->setelSandiSementara($baru); // juga mencabut biometrik lama
+        LogAktivitas::catat('karyawan.reset-password', "{$karyawan->nik} - {$karyawan->nama_lengkap} (biometrik dicabut)");
 
-        return back()->with('sukses', "Kata sandi {$karyawan->nama_lengkap} direset menjadi: {$baru} (catat dan sampaikan ke karyawan).");
+        return back()->with('sukses', "Kata sandi {$karyawan->nama_lengkap} direset menjadi: {$baru} (catat dan sampaikan ke karyawan). Karyawan akan diminta menggantinya saat masuk, dan biometrik lamanya dicabut.");
     }
 
     private function opsiForm(Karyawan $karyawan): array

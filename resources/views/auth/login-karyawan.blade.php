@@ -28,5 +28,55 @@
         <button type="submit" class="btn-login">Masuk</button>
     </form>
 
+    {{-- Tombol biometrik: hanya tampil bila perangkat mendukung (diperiksa oleh passkey.js) --}}
+    <div id="blok-biometrik" hidden>
+        <div class="pemisah-atau"><span>atau</span></div>
+        <button type="button" id="tombol-biometrik" class="btn-biometrik">
+            <span aria-hidden="true">&#128274;</span> Masuk dengan Face ID / Sidik Jari
+        </button>
+        <div id="galat-biometrik" class="alert alert-danger" role="alert" hidden></div>
+    </div>
+
     <p class="catatan-login">Lupa kata sandi? Hubungi HR untuk mereset akun Anda.</p>
 @endsection
+
+@push('head')
+<style>
+    .pemisah-atau { display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; color: var(--muted); font-size: 13px; }
+    .pemisah-atau::before, .pemisah-atau::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .25; }
+    .btn-biometrik { width: 100%; padding: 13px; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer;
+        background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-biometrik:disabled { opacity: .6; cursor: wait; }
+    #galat-biometrik { margin-top: 12px; }
+</style>
+@endpush
+
+@push('scripts')
+<script src="{{ asset('assets/js/passkey.js') }}?v={{ @filemtime(public_path('assets/js/passkey.js')) }}"></script>
+<script>
+    (async function () {
+        var blok = document.getElementById('blok-biometrik');
+        if (!window.Passkey || !(await Passkey.tersedia())) { return; }
+        blok.hidden = false;
+
+        var tombol = document.getElementById('tombol-biometrik');
+        var galat = document.getElementById('galat-biometrik');
+        tombol.addEventListener('click', async function () {
+            galat.hidden = true;
+            tombol.disabled = true;
+            try {
+                var tujuan = await Passkey.masuk({
+                    opsi: @json(route('passkey.login.opsi')),
+                    verifikasi: @json(route('passkey.login')),
+                    token: @json(csrf_token())
+                });
+                if (tujuan) { window.location.href = tujuan; return; }
+            } catch (e) {
+                galat.textContent = e.message;
+                galat.hidden = false;
+            }
+            tombol.disabled = false;
+        });
+    })();
+</script>
+@endpush
