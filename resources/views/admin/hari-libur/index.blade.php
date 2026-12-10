@@ -5,7 +5,7 @@
 
 @section('content')
 <form method="GET" class="mb-3 d-flex gap-2" style="max-width:260px">
-    <select name="tahun" class="form-select" onchange="this.form.submit()">
+    <select name="tahun" class="form-select" onchange="this.form.requestSubmit()">
         @foreach (range(now()->year + 1, now()->year - 2) as $t)<option value="{{ $t }}" @selected($t === $tahun)>{{ $t }}</option>@endforeach
     </select>
 </form>

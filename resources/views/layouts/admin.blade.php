@@ -45,6 +45,8 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('assets/css/skeleton.css') }}?v={{ @filemtime(public_path('assets/css/skeleton.css')) }}">
+    <script src="{{ asset('assets/js/skeleton.js') }}?v={{ @filemtime(public_path('assets/js/skeleton.js')) }}" data-fallback-photo="{{ asset('assets/img/no_photo.png') }}"></script>
     @stack('head')
 </head>
 
@@ -64,9 +66,12 @@
                 </div>
             </div>
             <div class="page-body">
-                <div class="container-xl">
-                    @include('partials.flash')
-                    @yield('content')
+                <div class="container-xl" data-skeleton-page>
+                    @include('partials.skeleton-navigation')
+                    <div class="skeleton-page-content">
+                        @include('partials.flash')
+                        @yield('content')
+                    </div>
                 </div>
             </div>
             <footer class="footer footer-transparent d-print-none">
@@ -78,16 +83,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     @stack('scripts')
-    <script>
-        // Foto privat yang gagal dimuat diganti placeholder (alt text tidak lagi tampil sendirian).
-        document.addEventListener('error', function(e) {
-            var el = e.target;
-            if (el.tagName === 'IMG' && el.src.indexOf('/berkas/') !== -1 && !el.dataset.gagal) {
-                el.dataset.gagal = '1';
-                el.src = "{{ asset('assets/img/no_photo.png') }}";
-            }
-        }, true);
-    </script>
 </body>
 
 </html>

@@ -43,7 +43,10 @@
         <h2 class="mb-1" id="namaCabang"></h2>
         <div class="text-secondary mb-3">Presensi dengan QR (tanpa foto)</div>
 
-        <div id="kotakQr" class="d-inline-block p-3 bg-white rounded" style="min-width:344px;min-height:344px"></div>
+        <div id="kotakQr" class="d-inline-block p-3 bg-white rounded" aria-busy="true" style="min-width:344px;min-height:344px">
+            <div id="skeletonQr" class="skeleton-block skeleton-qr" aria-hidden="true"></div>
+            <div id="isiQr" hidden></div>
+        </div>
 
         <div class="mt-3 text-secondary" id="petunjuk">Buka aplikasi E-Presensi → <strong>Presensi dengan QR</strong> → pindai kode ini.</div>
 
@@ -56,7 +59,7 @@
 
         <div class="mt-3 d-print-none">
             @if ($mode === 'tetap')
-                <button type="button" class="btn btn-primary" onclick="window.print()"><i class="ti ti-printer me-1"></i>Cetak</button>
+                <button type="button" id="cetakQr" class="btn btn-primary" onclick="window.print()" disabled><i class="ti ti-printer me-1"></i>Cetak</button>
                 <form method="POST" action="{{ route('panel.qr-kantor.ganti') }}" class="d-inline"
                       onsubmit="return confirm('Ganti QR? QR lama yang sudah dicetak langsung tidak berlaku dan karyawan tidak bisa presensi QR sampai QR baru dipasang.')">
                     @csrf
@@ -78,8 +81,17 @@
     const URL_TOKEN = @json(route('panel.qr-kantor.token'));
     const pilih = document.getElementById('pilihCabang'), kotak = document.getElementById('kotakQr');
     const nama = document.getElementById('namaCabang'), cabangGanti = document.getElementById('cabangGanti');
+    const skeleton = document.getElementById('skeletonQr'), isi = document.getElementById('isiQr');
+    const cetak = document.getElementById('cetakQr');
     const jam = document.getElementById('jam'), hitung = document.getElementById('hitungMundur'), infoVersi = document.getElementById('infoVersi');
-    let qr = null, sisa = 0, jadwal = null;
+    let qr = null, sisa = 0, jadwal = null, permintaan = 0, controller = null;
+
+    function tampilkanQR(memuat, berhasil = false) {
+        skeleton.hidden = !memuat;
+        isi.hidden = !berhasil;
+        kotak.setAttribute('aria-busy', String(memuat));
+        if (cetak) cetak.disabled = !berhasil;
+    }
 
     if (jam) {
         setInterval(() => {
@@ -90,15 +102,27 @@
 
     async function segarkan() {
         clearTimeout(jadwal);
+        const nomor = ++permintaan;
+        controller?.abort();
+        controller = new AbortController();
+        const request = controller;
+        const batasWaktu = setTimeout(() => request.abort(), 20000);
+        sisa = 0;
+        tampilkanQR(true);
+        if (hitung) hitung.textContent = 'Memuat QR…';
+        if (infoVersi) infoVersi.textContent = 'Memuat QR…';
         nama.textContent = pilih.options[pilih.selectedIndex]?.text ?? '';
         if (cabangGanti) cabangGanti.value = pilih.value;
         try {
-            const res = await fetch(URL_TOKEN + '?cabang=' + encodeURIComponent(pilih.value), { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+            const res = await fetch(URL_TOKEN + '?cabang=' + encodeURIComponent(pilih.value), { headers: { 'Accept': 'application/json' }, cache: 'no-store', signal: request.signal });
             if (!res.ok) { throw new Error('http ' + res.status); }
             const j = await res.json();
 
-            if (!qr) { qr = new QRCode(kotak, { text: j.url, width: 320, height: 320, correctLevel: QRCode.CorrectLevel.M }); }
+            if (nomor !== permintaan) return;
+
+            if (!qr) { qr = new QRCode(isi, { text: j.url, width: 320, height: 320, correctLevel: QRCode.CorrectLevel.M }); }
             else { qr.makeCode(j.url); }
+            tampilkanQR(false, true);
 
             if (j.mode === 'berganti') {
                 sisa = j.sisa;
@@ -108,9 +132,13 @@
                 infoVersi.textContent = 'Versi QR ' + j.versi + (j.diganti ? ' · terakhir diganti ' + j.diganti : ' · belum pernah diganti');
             }
         } catch (e) {
+            if (nomor !== permintaan) return;
+            tampilkanQR(false);
             const pesan = 'Tidak dapat memuat QR. Sesi mungkin berakhir: muat ulang halaman dan login.';
             if (hitung) { hitung.textContent = pesan + ' Mencoba lagi…'; jadwal = setTimeout(segarkan, 10000); }
             else if (infoVersi) { infoVersi.textContent = pesan; }
+        } finally {
+            clearTimeout(batasWaktu);
         }
     }
 

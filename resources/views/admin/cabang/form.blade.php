@@ -30,7 +30,8 @@
     const input = document.getElementById('lokasi'), radius = document.getElementById('radius');
     const awal = [{{ $k[0] }}, {{ $k[1] }}];
     const peta = L.map('peta').setView(awal, 17);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(peta);
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(peta);
+    window.PresensiSkeleton?.pantauPeta(document.getElementById('peta'), tiles);
     const penanda = L.marker(awal, { draggable: true }).addTo(peta);
     const lingkaran = L.circle(awal, { color: '#174d37', fillOpacity: .15, radius: +radius.value || 100 }).addTo(peta);
 
