@@ -3,8 +3,8 @@
 @section('judul', 'KPI: '.$karyawan->nama_lengkap)
 @section('aksi')
     <form method="GET" class="d-flex gap-2">
-        <select name="bulan" class="form-select" onchange="this.form.submit()">@foreach (\App\Support\Waktu::NAMA_BULAN as $no => $nama)<option value="{{ $no }}" @selected($no === $bulan)>{{ $nama }}</option>@endforeach</select>
-        <select name="tahun" class="form-select" onchange="this.form.submit()">@foreach (range(now()->year, now()->year - 3) as $t)<option value="{{ $t }}" @selected($t === $tahun)>{{ $t }}</option>@endforeach</select>
+        <select name="bulan" class="form-select" onchange="this.form.requestSubmit()">@foreach (\App\Support\Waktu::NAMA_BULAN as $no => $nama)<option value="{{ $no }}" @selected($no === $bulan)>{{ $nama }}</option>@endforeach</select>
+        <select name="tahun" class="form-select" onchange="this.form.requestSubmit()">@foreach (range(now()->year, now()->year - 3) as $t)<option value="{{ $t }}" @selected($t === $tahun)>{{ $t }}</option>@endforeach</select>
     </form>
 @endsection
 

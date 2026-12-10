@@ -105,7 +105,8 @@
         document.getElementById('judulPeta').textContent = 'Lokasi presensi: ' + data.nama;
         if (!peta) {
             peta = L.map('peta');
-            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(peta);
+            const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(peta);
+            window.PresensiSkeleton?.pantauPeta(document.getElementById('peta'), tiles);
         }
         lapisan.forEach(l => peta.removeLayer(l)); lapisan = [];
         const k = [+data.klat, +data.klng], p = [+data.lat, +data.lng];

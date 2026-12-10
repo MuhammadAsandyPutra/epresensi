@@ -91,7 +91,8 @@
 
     // Peta (hanya tampilan; validasi jarak sebenarnya dilakukan di server)
     const peta = L.map('peta', { zoomControl: false }).setView(awal ? [awal.lat, awal.lng] : [-2.5, 118], awal ? 17 : 5);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(peta);
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(peta);
+    window.PresensiSkeleton?.pantauPeta(document.getElementById('peta'), tiles);
     if (!TUGAS_LUAR) {
         KANTOR.forEach(kantor => {
             L.circle([kantor.lat, kantor.lng], { color: '#174d37', fillColor: '#174d37', fillOpacity: .2, radius: kantor.radius }).addTo(peta);
@@ -153,11 +154,21 @@
     }
 
     // Kamera depan
+    const bingkaiKamera = video.closest('.video-selfie');
+    const statusKamera = aktif => window.PresensiSkeleton?.loading(bingkaiKamera, aktif);
+    statusKamera(true);
+    video.addEventListener('loadeddata', () => statusKamera(false), { once: true });
+    video.addEventListener('playing', () => statusKamera(false), { once: true });
+    video.addEventListener('error', () => statusKamera(false), { once: true });
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } }, audio: false })
             .then(s => { video.srcObject = s; video.onloadedmetadata = () => { kameraSiap = true; perbarui(); }; window.addEventListener('pagehide', () => s.getTracks().forEach(t => t.stop())); })
-            .catch(() => Swal.fire({ icon: 'error', title: 'Kamera tidak bisa diakses', text: 'Izinkan akses kamera untuk situs ini lalu muat ulang halaman.' }));
+            .catch(() => {
+                statusKamera(false);
+                Swal.fire({ icon: 'error', title: 'Kamera tidak bisa diakses', text: 'Izinkan akses kamera untuk situs ini lalu muat ulang halaman.' });
+            });
     } else {
+        statusKamera(false);
         Swal.fire({ icon: 'error', title: 'Kamera tidak didukung', text: 'Gunakan browser terbaru dan buka lewat HTTPS.' });
     }
 

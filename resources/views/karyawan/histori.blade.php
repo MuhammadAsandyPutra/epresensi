@@ -8,7 +8,7 @@
     <div class="row">
         <div class="col-7">
             <label for="bulan">Bulan</label>
-            <select id="bulan" name="bulan" class="form-control" onchange="this.form.submit()">
+            <select id="bulan" name="bulan" class="form-control" onchange="this.form.requestSubmit()">
                 @foreach (\App\Support\Waktu::NAMA_BULAN as $no => $nama)
                     <option value="{{ $no }}" @selected($no === $bulan)>{{ $nama }}</option>
                 @endforeach
@@ -16,7 +16,7 @@
         </div>
         <div class="col-5">
             <label for="tahun">Tahun</label>
-            <select id="tahun" name="tahun" class="form-control" onchange="this.form.submit()">
+            <select id="tahun" name="tahun" class="form-control" onchange="this.form.requestSubmit()">
                 @foreach (range(now()->year, now()->year - 3) as $t)
                     <option value="{{ $t }}" @selected($t === $tahun)>{{ $t }}</option>
                 @endforeach

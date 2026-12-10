@@ -29,7 +29,7 @@
                 <tr>
                     <td>
                         <div class="d-flex align-items-center">
-                            <span class="avatar me-2" style="background-image:url({{ $k->foto ? route('berkas.profil', $k) : asset('assets/img/no_photo.png') }})"></span>
+                            <img src="{{ $k->foto ? route('berkas.profil', $k) : asset('assets/img/no_photo.png') }}" class="avatar me-2" width="40" height="40" style="object-fit:cover" alt="" loading="lazy">
                             <div><div class="fw-bold">{{ $k->nama_lengkap }}</div><div class="text-secondary small">{{ $k->nik }} · {{ $k->no_hp }}</div></div>
                         </div>
                     </td>

@@ -12,14 +12,12 @@
     <link rel="apple-touch-icon" href="{{ asset('assets/img/icon/192x192.png') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/presensi.css') }}?v={{ @filemtime(public_path('assets/css/presensi.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/skeleton.css') }}?v={{ @filemtime(public_path('assets/css/skeleton.css')) }}">
+    <script src="{{ asset('assets/js/skeleton.js') }}?v={{ @filemtime(public_path('assets/js/skeleton.js')) }}" data-fallback-photo="{{ asset('assets/img/no_photo.png') }}"></script>
     @stack('head')
 </head>
 
 <body>
-    <div id="loader">
-        <div class="spinner-border text-primary" role="status"></div>
-    </div>
-
     @php $adaHeader = trim($__env->yieldContent('header')) !== ''; @endphp
 
     @if ($adaHeader)
@@ -32,11 +30,14 @@
     </div>
     @endif
 
-    <div id="appCapsule" class="{{ $adaHeader ? '' : 'tanpa-header' }}">
-        @if (session('sukses') || session('galat') || $errors->any())
-        <div class="px-3 pt-3">@include('partials.flash')</div>
-        @endif
-        @yield('content')
+    <div id="appCapsule" class="{{ $adaHeader ? '' : 'tanpa-header' }}" data-skeleton-page>
+        @include('partials.skeleton-navigation')
+        <div class="skeleton-page-content">
+            @if (session('sukses') || session('galat') || $errors->any())
+            <div class="px-3 pt-3">@include('partials.flash')</div>
+            @endif
+            @yield('content')
+        </div>
     </div>
 
     @include('layouts.nav-karyawan')
@@ -50,16 +51,6 @@
     <script src="{{ asset('assets/js/base.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @stack('scripts')
-    <script>
-        // Foto privat yang gagal dimuat diganti placeholder (alt text tidak lagi tampil sendirian).
-        document.addEventListener('error', function(e) {
-            var el = e.target;
-            if (el.tagName === 'IMG' && el.src.indexOf('/berkas/') !== -1 && !el.dataset.gagal) {
-                el.dataset.gagal = '1';
-                el.src = "{{ asset('assets/img/no_photo.png') }}";
-            }
-        }, true);
-    </script>
 </body>
 
 </html>
