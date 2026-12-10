@@ -2,6 +2,10 @@
 
 @section('judul', 'Beranda')
 
+@push('head')
+<link rel="stylesheet" href="{{ asset('assets/css/dashboard.css') }}?v={{ @filemtime(public_path('assets/css/dashboard.css')) }}">
+@endpush
+
 @section('content')
 @php
     $jam = now()->hour;
@@ -10,113 +14,199 @@
     $presensi = $hariIni['presensi'];
 @endphp
 
-<div class="kepala-beranda">
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit" class="keluar" aria-label="Keluar"><ion-icon name="log-out-outline"></ion-icon></button>
-    </form>
-    <div class="d-flex align-items-center" style="gap:12px">
-        <img src="{{ $karyawan->foto ? route('berkas.profil', $karyawan) : asset('assets/img/no_photo.png') }}"
-             alt="Foto" class="rounded-circle" width="56" height="56" style="object-fit:cover;border:2px solid rgba(255,255,255,.5)">
-        <div>
-            <div class="sapaan">Selamat {{ $salam }},</div>
-            <div class="nama">{{ $karyawan->nama_lengkap }}</div>
-            <div class="meta">{{ $karyawan->jabatan }}{{ $karyawan->departemen ? ' · '.$karyawan->departemen->nama_dept : '' }}</div>
+<div class="dashboard" data-dashboard-url="{{ route('dashboard') }}">
+    <header class="kepala-beranda dashboard-header">
+        <div class="dashboard-profile">
+            <img src="{{ $karyawan->foto ? route('berkas.profil', $karyawan) : asset('assets/img/no_photo.png') }}"
+                 alt="Foto profil" class="rounded-circle dashboard-avatar" width="56" height="56">
+            <div class="dashboard-profile-copy">
+                <div class="sapaan">Selamat {{ $salam }},</div>
+                <h1 class="nama">{{ $karyawan->nama_lengkap }}</h1>
+                <div class="meta">{{ $karyawan->jabatan }}{{ $karyawan->departemen ? ' · '.$karyawan->departemen->nama_dept : '' }}</div>
+            </div>
         </div>
-    </div>
-</div>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="keluar" aria-label="Keluar"><ion-icon name="log-out-outline" aria-hidden="true"></ion-icon></button>
+        </form>
+    </header>
 
-<div class="kartu-hari">
-    <div class="d-flex justify-content-between align-items-center">
-        <div class="jam">{{ now()->translatedFormat('l, d F Y') }}</div>
-        <span class="status-chip chip-{{ $status->warna() }}">{{ $status->label() }}</span>
-    </div>
+    <div class="dashboard-layout">
+        <div class="dashboard-column">
+            <section class="kartu-hari dashboard-card dashboard-attendance" aria-labelledby="judul-presensi">
+                <div class="dashboard-heading">
+                    <div>
+                        <h2 id="judul-presensi">Presensi hari ini</h2>
+                        <div class="jam">{{ now()->translatedFormat('l, d F Y') }}</div>
+                    </div>
+                    <span class="status-chip chip-{{ $status->warna() }}">{{ $status->label() }}</span>
+                </div>
 
-    @php
-        $tahan = $hariIni['tahan'];                       // presensi luar kantor yang sedang ditahan (bila ada)
-        $jamMasuk = $presensi?->jam_in ?? $tahan?->jam_in;
-        $jamPulang = $presensi?->jam_out ?? $tahan?->jam_out;
-    @endphp
-    @if ($presensi || $tahan)
-        <div class="d-flex mt-3 text-center">
-            <div class="flex-fill"><div class="jam">Masuk</div><div class="waktu">{{ \App\Support\Waktu::hm($jamMasuk) }}</div>@if (! $presensi?->jam_in && $tahan?->jam_in)<div style="font-size:11px;color:#b3660d">ditahan</div>@endif</div>
-            <div class="flex-fill"><div class="jam">Pulang</div><div class="waktu">{{ \App\Support\Waktu::hm($jamPulang) }}</div>@if (! $presensi?->jam_out && $tahan?->jam_out)<div style="font-size:11px;color:#b3660d">ditahan</div>@endif</div>
-        </div>
-        @if ($presensi?->pulang_dibuka_pada && ! $jamPulang && $presensi->pulang_dibuka_pada->isToday())
-            <div class="text-center mt-2" style="font-size:12px;background:#eef3fb;color:#2d5a9e;border-radius:10px;padding:8px 10px">Direksi membuka kembali presensi pulang Anda{{ $presensi->pulang_dibuka_catatan ? ': '.$presensi->pulang_dibuka_catatan : '' }}. Silakan presensi pulang pada waktu pulang sebenarnya.</div>
-        @endif
-        @if ($tahan)
-            <div class="text-center mt-2" style="font-size:12px;background:#fff6e5;color:#8a5a00;border-radius:10px;padding:8px 10px">Presensi dari luar kantor ditahan, menunggu review Direksi. Setelah disetujui, jam presensi Anda tercatat apa adanya.</div>
-        @endif
-        @if ($presensi && $hariIni['terlambat_menit'] > 0)
-            <div class="text-center mt-1" style="font-size:12px;color:#b3660d">Terlambat {{ $hariIni['terlambat_menit'] }} menit</div>
-        @endif
-        @if ($presensi?->adaPulangCepat())
-            <div class="text-center mt-2"><span class="status-chip chip-{{ $presensi->pulang_cepat_status->warna() }}">Pulang lebih awal · {{ $presensi->pulang_cepat_status->label() }}</span></div>
-        @endif
-        @if ($presensi?->adaLembur())
-            <div class="text-center mt-2"><span class="status-chip chip-{{ $presensi->lembur_status->warna() }}">Lembur {{ $presensi->lembur_menit }} mnt · {{ $presensi->lembur_status->label() }}</span></div>
-        @endif
-        @if (! $jamPulang)
-            <div class="garis"></div>
-            @if ($tombol['selfie'])
-                <a href="{{ route('presensi.create') }}" class="tombol-hijau merah"><ion-icon name="camera-outline"></ion-icon> Presensi Pulang</a>
+
+                @php
+                    $tahan = $hariIni['tahan'];                       // presensi luar kantor yang sedang ditahan (bila ada)
+                    $jamMasuk = $presensi?->jam_in ?? $tahan?->jam_in;
+                    $jamPulang = $presensi?->jam_out ?? $tahan?->jam_out;
+                @endphp
+                @if ($presensi || $tahan)
+                    <div class="dashboard-times mt-3 text-center">
+                        <div class="dashboard-time"><div class="jam"><ion-icon name="enter-outline" aria-hidden="true"></ion-icon> Masuk</div><div class="waktu">{{ \App\Support\Waktu::hm($jamMasuk) }}</div>@if (! $presensi?->jam_in && $tahan?->jam_in)<div style="font-size:11px;color:#b3660d">ditahan</div>@endif</div>
+                        <div class="dashboard-time"><div class="jam"><ion-icon name="exit-outline" aria-hidden="true"></ion-icon> Pulang</div><div class="waktu">{{ \App\Support\Waktu::hm($jamPulang) }}</div>@if (! $presensi?->jam_out && $tahan?->jam_out)<div style="font-size:11px;color:#b3660d">ditahan</div>@endif</div>
+                    </div>
+                    @if ($presensi?->pulang_dibuka_pada && ! $jamPulang && $presensi->pulang_dibuka_pada->isToday())
+                        <div class="text-center mt-2" style="font-size:12px;background:#eef3fb;color:#2d5a9e;border-radius:10px;padding:8px 10px">Direksi membuka kembali presensi pulang Anda{{ $presensi->pulang_dibuka_catatan ? ': '.$presensi->pulang_dibuka_catatan : '' }}. Silakan presensi pulang pada waktu pulang sebenarnya.</div>
+                    @endif
+                    @if ($tahan)
+                        <div class="text-center mt-2" style="font-size:12px;background:#fff6e5;color:#8a5a00;border-radius:10px;padding:8px 10px">Presensi dari luar kantor ditahan, menunggu review Direksi. Setelah disetujui, jam presensi Anda tercatat apa adanya.</div>
+                    @endif
+                    @if ($presensi && $hariIni['terlambat_menit'] > 0)
+                        <div class="text-center mt-1" style="font-size:12px;color:#b3660d">Terlambat {{ $hariIni['terlambat_menit'] }} menit</div>
+                    @endif
+                    @if ($presensi?->adaPulangCepat())
+                        <div class="text-center mt-2"><span class="status-chip chip-{{ $presensi->pulang_cepat_status->warna() }}">Pulang lebih awal · {{ $presensi->pulang_cepat_status->label() }}</span></div>
+                    @endif
+                    @if ($presensi?->adaLembur())
+                        <div class="text-center mt-2"><span class="status-chip chip-{{ $presensi->lembur_status->warna() }}">Lembur {{ $presensi->lembur_menit }} mnt · {{ $presensi->lembur_status->label() }}</span></div>
+                    @endif
+                    @if (! $jamPulang)
+                        <div class="garis"></div>
+                        @if ($tombol['selfie'])
+                            <a href="{{ route('presensi.create') }}" class="tombol-hijau merah"><ion-icon name="camera-outline"></ion-icon> Presensi Pulang</a>
+                        @endif
+                        @if ($tombol['qr'])
+                            <a href="{{ route('presensi.qr') }}" class="tombol-hijau merah"><ion-icon name="qr-code-outline"></ion-icon> Pulang dengan QR (tanpa foto)</a>
+                        @endif
+                    @endif
+                @elseif ($status === \App\Enums\StatusHarian::Belum)
+                    <div class="garis"></div>
+                    @if ($tombol['selfie'])
+                        <a href="{{ route('presensi.create') }}" class="tombol-hijau"><ion-icon name="camera-outline"></ion-icon> Presensi Masuk</a>
+                    @endif
+                    @if ($tombol['qr'])
+                        <a href="{{ route('presensi.qr') }}" class="tombol-hijau"><ion-icon name="qr-code-outline"></ion-icon> Presensi dengan QR (tanpa foto)</a>
+                    @endif
+                @elseif ($status === \App\Enums\StatusHarian::Libur)
+                    <p class="mb-0 mt-3 text-center text-muted">{{ $hariIni['keterangan'] ?? 'Hari libur' }}. Selamat beristirahat.</p>
+                @elseif ($status === \App\Enums\StatusHarian::TanpaJadwal)
+                    <p class="mb-0 mt-3 text-center text-muted">Hari ini bukan jadwal kerja Anda.</p>
+                @else
+                    <p class="mb-0 mt-3 text-center text-muted">Presensi tidak diperlukan hari ini.</p>
+                @endif
+            </section>
+
+            @if ($hariIni['tugas_luar'] && ! $jamPulang)
+                <div class="dashboard-card dashboard-task" style="background:#f4eefb">
+                    <div style="font-weight:600;color:#6b3fa0"><ion-icon name="navigate-outline"></ion-icon> Tugas luar hari ini</div>
+                    <div style="font-size:13px;margin-top:4px">{{ $hariIni['keterangan'] ?? '' }}. Presensi dilakukan dari lokasi tugas (radius kantor tidak berlaku).</div>
+                </div>
             @endif
-            @if ($tombol['qr'])
-                <a href="{{ route('presensi.qr') }}" class="tombol-hijau merah"><ion-icon name="qr-code-outline"></ion-icon> Pulang dengan QR (tanpa foto)</a>
-            @endif
-        @endif
-    @elseif ($status === \App\Enums\StatusHarian::Belum)
-        <div class="garis"></div>
-        @if ($tombol['selfie'])
-            <a href="{{ route('presensi.create') }}" class="tombol-hijau"><ion-icon name="camera-outline"></ion-icon> Presensi Masuk</a>
-        @endif
-        @if ($tombol['qr'])
-            <a href="{{ route('presensi.qr') }}" class="tombol-hijau"><ion-icon name="qr-code-outline"></ion-icon> Presensi dengan QR (tanpa foto)</a>
-        @endif
-    @elseif ($status === \App\Enums\StatusHarian::Libur)
-        <p class="mb-0 mt-3 text-center text-muted">{{ $hariIni['keterangan'] ?? 'Hari libur' }}. Selamat beristirahat.</p>
-    @elseif ($status === \App\Enums\StatusHarian::TanpaJadwal)
-        <p class="mb-0 mt-3 text-center text-muted">Hari ini bukan jadwal kerja Anda.</p>
-    @else
-        <p class="mb-0 mt-3 text-center text-muted">Presensi tidak diperlukan hari ini.</p>
-    @endif
-</div>
 
-@if ($hariIni['tugas_luar'] && ! $jamPulang)
-    <div class="kartu" style="margin-top:12px;background:#f4eefb">
-        <div style="font-weight:600;color:#6b3fa0"><ion-icon name="navigate-outline"></ion-icon> Tugas luar hari ini</div>
-        <div style="font-size:13px;margin-top:4px">{{ $hariIni['keterangan'] ?? '' }}. Presensi dilakukan dari lokasi tugas (radius kantor tidak berlaku).</div>
-    </div>
-@endif
+            <section class="dashboard-card dashboard-summary" aria-labelledby="judul-ringkasan">
+                <div class="dashboard-heading">
+                    <div>
+                        <h2 id="judul-ringkasan">Ringkasan presensi</h2>
+                        <p class="dashboard-muted">{{ now()->translatedFormat('F Y') }}</p>
+                    </div>
+                </div>
+                <div class="grid-ringkas">
+                    <div class="sel"><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><div class="angka">{{ $ringkasan['hadir'] }}</div><div class="label">Hadir</div></div>
+                    <div class="sel dashboard-late"><ion-icon name="time-outline" aria-hidden="true"></ion-icon><div class="angka">{{ $ringkasan['terlambat'] }}</div><div class="label">Terlambat</div></div>
+                    <div class="sel dashboard-leave"><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon><div class="angka">{{ $ringkasan['izin'] + $ringkasan['cuti'] }}</div><div class="label">Izin/Cuti</div></div>
+                    <div class="sel dashboard-absent"><ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon><div class="angka">{{ $ringkasan['alpa'] }}</div><div class="label">Tanpa ket.</div></div>
+                </div>
+            </section>
 
-<div class="grid-ringkas">
-    <div class="sel"><div class="angka">{{ $ringkasan['hadir'] }}</div><div class="label">Hadir</div></div>
-    <div class="sel"><div class="angka" style="color:#b3660d">{{ $ringkasan['terlambat'] }}</div><div class="label">Terlambat</div></div>
-    <div class="sel"><div class="angka" style="color:#1d5fb4">{{ $ringkasan['izin'] + $ringkasan['cuti'] }}</div><div class="label">Izin/Cuti</div></div>
-    <div class="sel"><div class="angka" style="color:#b3261e">{{ $ringkasan['alpa'] }}</div><div class="label">Tanpa ket.</div></div>
-</div>
-<div class="text-center mt-1" style="font-size:12px;color:var(--redam)">Ringkasan bulan {{ now()->translatedFormat('F Y') }}</div>
-
-<a href="{{ route('izin.index') }}" class="kartu d-flex justify-content-between align-items-center text-decoration-none" style="color:inherit">
-    <div>
-        <div style="font-weight:600">Sisa cuti tahun {{ now()->year }}</div>
-        <div style="font-size:12px;color:var(--redam)">{{ $menunggu > 0 ? $menunggu.' pengajuan menunggu persetujuan' : 'Tidak ada pengajuan menunggu' }}</div>
-    </div>
-    <div style="font-size:24px;font-weight:700;color:var(--hijau)">{{ $sisaCuti }}<span style="font-size:12px;font-weight:500"> hari</span></div>
-</a>
-
-<div class="judul-bagian"><span>7 presensi terakhir</span><a href="{{ route('histori') }}">Lihat semua</a></div>
-@forelse ($riwayat as $r)
-    <div class="baris-riwayat">
-        <div>
-            <div class="tgl">{{ $r['tanggal']->translatedFormat('D, d M') }}</div>
-            <div class="jam">{{ \App\Support\Waktu::hm($r['jam_in']) }} – {{ \App\Support\Waktu::hm($r['jam_out']) }}</div>
+            <a href="{{ route('izin.index') }}" class="dashboard-card dashboard-leave-card">
+                <div class="dashboard-leave-icon"><ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon></div>
+                <div class="dashboard-leave-copy">
+                    <h2>Sisa cuti {{ now()->year }}</h2>
+                    <p class="dashboard-muted">{{ $menunggu > 0 ? $menunggu.' pengajuan menunggu persetujuan' : 'Tidak ada pengajuan menunggu' }}</p>
+                </div>
+                <div class="dashboard-leave-count">{{ $sisaCuti }}<small> hari</small></div>
+                <ion-icon name="chevron-forward-outline" class="dashboard-arrow" aria-hidden="true"></ion-icon>
+            </a>
         </div>
-        <span class="status-chip chip-{{ $r['status']->warna() }}">{{ $r['terlambat_menit'] > 0 ? '+'.$r['terlambat_menit'].' mnt' : $r['status']->label() }}</span>
+
+        <div class="dashboard-column">
+            <section class="dashboard-card dashboard-verse" data-dashboard-feed="ayat" aria-labelledby="judul-ayat">
+                <div class="dashboard-heading">
+                    <div class="dashboard-section-title">
+                        <span class="dashboard-feature-icon"><ion-icon name="book-outline" aria-hidden="true"></ion-icon></span>
+                        <h2 id="judul-ayat">Ayat hari ini</h2>
+                    </div>
+                </div>
+                <div class="dashboard-feed-area" data-feed-area aria-busy="true">
+                    <div class="dashboard-feed-skeleton dashboard-verse-skeleton" data-feed-skeleton aria-hidden="true">
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                    <div data-feed-content hidden>
+                        <p class="dashboard-arabic" lang="ar" dir="rtl" data-ayat-arab></p>
+                        <blockquote class="dashboard-translation" data-ayat-translation></blockquote>
+                        <p class="dashboard-verse-reference" data-ayat-reference></p>
+                    </div>
+                    <div class="dashboard-feed-state" data-feed-error hidden>
+                        <p>Ayat belum dapat dimuat.</p>
+                        <button type="button" data-feed-retry class="dashboard-retry">Coba lagi <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon></button>
+                    </div>
+                    <p class="dashboard-feed-status" data-feed-status role="status"></p>
+                </div>
+                <div class="dashboard-feed-credit">Sumber: Al Quran Cloud</div>
+            </section>
+
+            <section class="dashboard-card dashboard-news" data-dashboard-feed="berita" aria-labelledby="judul-berita">
+                <div class="dashboard-heading">
+                    <div class="dashboard-section-title">
+                        <span class="dashboard-feature-icon"><ion-icon name="newspaper-outline" aria-hidden="true"></ion-icon></span>
+                        <h2 id="judul-berita">Berita terkini</h2>
+                    </div>
+                </div>
+                <div class="dashboard-categories" role="group" aria-label="Kategori berita">
+                    <button type="button" data-kategori="ekonomi" aria-pressed="true">Ekonomi</button>
+                    <button type="button" data-kategori="syariah" aria-pressed="false">Syariah</button>
+                </div>
+                <div class="dashboard-feed-area" data-feed-area aria-busy="true">
+                    <div class="dashboard-feed-skeleton dashboard-news-skeleton" data-feed-skeleton aria-hidden="true">
+                        <div><span></span><span></span></div>
+                        <div><span></span><span></span></div>
+                        <div><span></span><span></span></div>
+                    </div>
+                    <ul class="dashboard-news-list" data-feed-content hidden></ul>
+                    <div class="dashboard-feed-state" data-feed-error hidden>
+                        <p>Berita belum dapat dimuat.</p>
+                        <button type="button" data-feed-retry class="dashboard-retry">Coba lagi <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon></button>
+                    </div>
+                    <p class="dashboard-feed-status" data-feed-status role="status"></p>
+                </div>
+                <div class="dashboard-feed-credit">Sumber: API Berita Indonesia</div>
+            </section>
+        </div>
+        <section class="dashboard-card dashboard-history" aria-labelledby="judul-riwayat">
+            <div class="dashboard-heading">
+                <h2 id="judul-riwayat">7 presensi terakhir</h2>
+                <a href="{{ route('histori') }}" class="dashboard-text-link">Lihat semua <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon></a>
+            </div>
+            <div class="dashboard-history-list">
+                @forelse ($riwayat as $r)
+                    <div class="baris-riwayat">
+                        <div class="dashboard-history-copy">
+                            <div class="tgl">{{ $r['tanggal']->translatedFormat('D, d M') }}</div>
+                            <div class="jam">{{ \App\Support\Waktu::hm($r['jam_in']) }} – {{ \App\Support\Waktu::hm($r['jam_out']) }}</div>
+                        </div>
+                        <span class="status-chip chip-{{ $r['status']->warna() }}">{{ $r['terlambat_menit'] > 0 ? '+'.$r['terlambat_menit'].' mnt' : $r['status']->label() }}</span>
+                    </div>
+                @empty
+                    <div class="kosong">Belum ada presensi bulan ini.</div>
+                @endforelse
+            </div>
+        </section>
     </div>
-@empty
-    <div class="kosong">Belum ada presensi bulan ini.</div>
-@endforelse
-@include('partials.pengingat-keamanan')
+    <noscript><p class="dashboard-card dashboard-muted">Aktifkan JavaScript untuk menampilkan ayat dan berita terbaru.</p>
+        <style>.dashboard-feed-skeleton { display: none !important; }</style>
+    </noscript>
+</div>
+@includeIf('partials.pengingat-keamanan')
 @endsection
+
+@push('scripts')
+<script src="{{ asset('assets/js/dashboard.js') }}?v={{ @filemtime(public_path('assets/js/dashboard.js')) }}" defer></script>
+@endpush
