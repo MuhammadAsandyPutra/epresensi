@@ -5,16 +5,36 @@ namespace App\Http\Controllers\Karyawan;
 use App\Enums\StatusHarian;
 use App\Http\Controllers\Controller;
 use App\Models\PengajuanIzin;
+use App\Services\KontenDashboardService;
 use App\Services\PengajuanService;
 use App\Services\PresensiService;
 use App\Services\RekapService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(RekapService $rekap, PengajuanService $pengajuan, PresensiService $presensi): View
+    public function index(Request $request, RekapService $rekap, PengajuanService $pengajuan, PresensiService $presensi, KontenDashboardService $konten): View|JsonResponse
     {
+        // JSON dimuat setelah dashboard tampil, melalui route yang sama dan guard karyawan.
+        if ($request->expectsJson() && $request->query->has('konten')) {
+            $jenis = $request->query('konten');
+            $kategori = $request->query('kategori', 'ekonomi');
+
+            if ($jenis === 'ayat') {
+                $hasil = $konten->ayat();
+            } elseif ($jenis === 'berita' && in_array($kategori, ['ekonomi', 'syariah'], true)) {
+                $hasil = $konten->berita($kategori);
+            } else {
+                return response()->json(['pesan' => 'Jenis konten tidak valid.'], 422);
+            }
+
+            return response()->json($hasil, $hasil['data'] === null ? 503 : 200)
+                ->header('Cache-Control', 'private, no-store');
+        }
+
         $karyawan = Auth::guard('karyawan')->user()->load('cabang', 'departemen');
 
         $hariIni = now()->startOfDay();
