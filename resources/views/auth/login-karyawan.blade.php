@@ -18,8 +18,9 @@
         </div>
         <div class="form-group">
             <label for="password" class="form-label">Kata Sandi</label>
-            <div class="input-wrapper">
+            <div class="input-wrapper password-wrapper">
                 <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
+                <button type="button" id="toggle-password" class="password-toggle" aria-controls="password" hidden>Tampilkan</button>
             </div>
         </div>
         <label class="d-flex align-items-center mb-3" style="gap:8px;font-size:14px">
@@ -42,6 +43,16 @@
 
 @push('head')
 <style>
+    .password-wrapper .form-control { padding-inline-end: 8rem; }
+    .password-wrapper .password-toggle {
+        inset-inline-end: 4px;
+        inline-size: 7rem;
+        min-height: 44px;
+        color: var(--primary);
+        font-weight: 600;
+        border-radius: 8px;
+    }
+    .password-wrapper .password-toggle:focus-visible { outline: 2px solid var(--primary); }
     .pemisah-atau { display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; color: var(--muted); font-size: 13px; }
     .pemisah-atau::before, .pemisah-atau::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .25; }
     .btn-biometrik { width: 100%; padding: 13px; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer;
@@ -52,6 +63,21 @@
 @endpush
 
 @push('scripts')
+<script>
+    (() => {
+        const password = document.getElementById('password');
+        const toggle = document.getElementById('toggle-password');
+
+        toggle.addEventListener('click', () => {
+            const showPassword = password.type === 'password';
+
+            password.type = showPassword ? 'text' : 'password';
+            toggle.textContent = showPassword ? 'Sembunyikan' : 'Tampilkan';
+        });
+
+        toggle.hidden = false;
+    })();
+</script>
 <script src="{{ asset('assets/js/passkey.js') }}?v={{ @filemtime(public_path('assets/js/passkey.js')) }}"></script>
 <script>
     (async function () {
