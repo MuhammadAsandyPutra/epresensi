@@ -17,7 +17,11 @@
         </a>
     @endif
     <a href="{{ route('izin.index') }}" class="item {{ request()->routeIs('izin.*') ? 'active' : '' }}">
-        <div class="col"><ion-icon name="calendar-outline"></ion-icon><strong>Izin/Cuti</strong></div>
+        <div class="col"><ion-icon name="calendar-outline"></ion-icon>
+            @if (($notifPengajuan ?? 0) > 0)
+                <span class="badge badge-danger" style="position:absolute;top:3px;right:12px;font-size:10px" aria-label="{{ $notifPengajuan }} keputusan belum dibaca">{{ min(99, $notifPengajuan) }}</span>
+            @endif
+            <strong>Pengajuan</strong></div>
     </a>
     <a href="{{ route('profil.edit') }}" class="item {{ request()->routeIs('profil.*') ? 'active' : '' }}">
         <div class="col"><ion-icon name="person-outline"></ion-icon><strong>Profil</strong></div>

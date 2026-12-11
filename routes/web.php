@@ -41,6 +41,9 @@ Route::middleware(['auth:karyawan', 'sandi.diganti'])->group(function () {
 
     Route::get('/presensi/izin', [Karyawan\PengajuanController::class, 'index'])->name('izin.index');
     Route::get('/presensi/izin/buat', [Karyawan\PengajuanController::class, 'create'])->name('izin.create');
+    Route::get('/presensi/izin/estimasi', [Karyawan\PengajuanController::class, 'estimasi'])->middleware('throttle:60,1')->name('izin.estimasi');
+    Route::post('/presensi/izin/pratinjau', [Karyawan\PengajuanController::class, 'pratinjau'])->middleware('throttle:30,1')->name('izin.pratinjau');
+    Route::post('/presensi/izin/{pengajuan}/baca', [Karyawan\PengajuanController::class, 'bacaNotifikasi'])->name('izin.baca');
     Route::post('/presensi/izin', [Karyawan\PengajuanController::class, 'store'])->name('izin.store');
     Route::post('/presensi/izin/{pengajuan}/batal', [Karyawan\PengajuanController::class, 'batal'])->name('izin.batal');
 

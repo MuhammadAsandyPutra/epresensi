@@ -50,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
             $view->with('tombolPresensi', $karyawan
                 ? app(PresensiService::class)->tombolPresensi($karyawan)
                 : ['selfie' => true, 'qr' => false]);
+            $view->with('notifPengajuan', $karyawan && Schema::hasColumn('pengajuan_izin', 'notifikasi_dibaca_pada')
+                ? PengajuanIzin::query()->where('nik', $karyawan->nik)->notifikasiBelumDibaca()->count() : 0);
         });
 
         // Lencana pada menu sidebar panel. Direksi: yang menunggu keputusannya.
