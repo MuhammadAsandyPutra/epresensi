@@ -1,0 +1,133 @@
+/* Scoped to the employee attendance history; shared palette from presensi.css. */
+.histori-page { max-width: 960px; margin: auto; padding: 16px 16px 24px; color: var(--teks); }
+.histori-page [hidden] { display: none !important; }
+.histori-page .kartu { margin: 0 0 16px; }
+.histori-hero { background: linear-gradient(130deg,var(--hijau-tua),var(--hijau)); color: #fff; padding: 24px; border-radius: 20px; margin-bottom: 16px; }
+.histori-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: #d6e8dc; }
+.histori-hero h1 { color: #fff; font-size: 25px; line-height: 1.2; margin: 8px 0; font-weight: 700; }
+.histori-hero p { color: #e1eee5; font-size: 14px; margin: 0 0 16px; }
+.histori-period { display: inline-block; font-size: 12px; font-weight: 600; background: #ffffff20; border-radius: 99px; padding: 4px 12px; }
+.histori-period-form { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) auto; align-items: end; gap: 8px; }
+.histori-page .form-control { min-height: 44px; font-size: 14px; }
+.histori-period-form .btn { min-height: 44px; border-radius: 10px; padding: 0 12px; }
+.histori-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-bottom: 16px; }
+.histori-stat,.histori-punctual { background: #fff; border: 1px solid var(--garis); border-radius: 16px; padding: 16px; }
+.histori-stat-icon { display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 12px; font-size: 20px; margin-bottom: 8px; }
+.histori-muted { font-size: 12px; color: #596b61; line-height: 1.5; margin-bottom: 8px; }
+.histori-stat strong { font-size: 24px; line-height: 1.3; display: block; font-variant-numeric: tabular-nums; }
+.histori-stat small { font-size: 12px; font-weight: 400; color: #596b61; }
+.histori-punctual { grid-column: 1/-1; }
+.histori-punctual strong { color: var(--hijau); font-size: 20px; }
+.histori-section-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.histori-section-title h2 { font-size: 16px; font-weight: 700; margin: 0; }
+.histori-section-title .histori-muted { margin: 0; }
+.histori-punctual progress { display: block; width: 100%; height: 8px; border: 0; border-radius: 12px; overflow: hidden; appearance: none; margin: 12px 0 8px; color: var(--hijau); background: var(--hijau-muda); }
+.histori-punctual progress::-webkit-progress-bar { background: var(--hijau-muda); }
+.histori-punctual progress::-webkit-progress-value { background: var(--hijau); border-radius: 12px; }
+.histori-punctual progress::-moz-progress-bar { background: var(--hijau); }
+.histori-punctual p { margin: 0; }
+.histori-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; }
+.histori-weekday { text-align: center; color: #596b61; font-size: 11px; padding: 8px 0; }
+.histori-page [data-status] { --histori-status: #8b9891; }
+.histori-page [data-status="hadir"] { --histori-status: #25804c; }
+.histori-page [data-status="terlambat"] { --histori-status: #bd7614; }
+.histori-page [data-status="izin"],.histori-page [data-status="cuti"],.histori-page [data-status="sakit"] { --histori-status: #416bb4; }
+.histori-page [data-status="alpa"] { --histori-status: #b3261e; }
+.histori-page [data-status="belum"],.histori-page [data-status="mendatang"] { --histori-status: #c5cbc8; }
+.histori-day { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 44px; background: #f7f9f8; border: 1px solid transparent; border-radius: 10px; color: var(--teks) !important; font-size: 14px; font-weight: 600; text-decoration: none !important; }
+.histori-day[aria-current="date"] { background: var(--hijau-muda); border-color: var(--hijau); color: var(--hijau) !important; }
+.histori-dot { width: 8px; height: 8px; background: var(--histori-status); border-radius: 50%; flex-shrink: 0; display: inline-block; }
+.histori-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; border-top: 1px solid var(--garis); padding-top: 12px; margin-top: 12px; }
+.histori-legend > span { display: inline-flex; align-items: center; gap: 4px; color: #596b61; font-size: 11px; }
+.histori-list-heading { margin: 20px 0 12px; }
+.histori-switch { display: inline-flex; padding: 4px; gap: 4px; background: #e5ebe7; border-radius: 12px; }
+.histori-switch button { border: 0; background: transparent; color: #43574b; border-radius: 8px; min-height: 36px; padding: 0 12px; font-weight: 600; font-size: 12px; }
+.histori-switch button[aria-pressed="true"] { background: #fff; color: var(--hijau); }
+.histori-filter { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.histori-filter label { font-size: 13px; font-weight: 600; margin: 0; }
+.histori-filter select { max-width: 190px; background: #fff; border-radius: 10px; }
+.histori-record { scroll-margin-top: 68px; background: #fff; border: 1px solid var(--garis); border-radius: 14px; margin-bottom: 8px; }
+.histori-record[open] { border-color: #aec7b7; }
+.histori-record summary { display: flex; list-style: none; align-items: center; gap: 8px; padding: 12px; cursor: pointer; }
+.histori-record summary::-webkit-details-marker { display:none; }
+.histori-date { display: flex; flex-direction:column; justify-content:center; align-items:center; width:44px; min-height:48px; flex-shrink:0; border-radius:10px; background: #edf3ef; color:var(--hijau); }
+.histori-date strong { font-size: 18px; line-height: 1.1; }
+.histori-date small,.histori-record-main small { font-size: 11px; color: #596b61; }
+.histori-record-main { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.4; overflow-wrap: anywhere; font-size: 14px; }
+.histori-record summary .status-chip { max-width: 43%; font-size: 11px; white-space: normal; text-align: center; line-height: 1.4; }
+.histori-chevron { flex-shrink: 0; color: #596b61; }
+.histori-record[open] .histori-chevron { transform: rotate(180deg); }
+.histori-detail { border-top: 1px solid var(--garis); padding: 12px; }
+.histori-times,.histori-evidence { display: grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.histori-times > div { background: #f2f5f3; padding: 12px; border-radius: 10px; }
+.histori-times span,.histori-evidence small { display: block; color: #596b61; font-size: 12px; overflow-wrap: anywhere; }
+.histori-times strong { font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.histori-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.histori-evidence { margin-top: 12px; }
+.histori-evidence strong { display:block; font-size:12px; margin-bottom:4px; }
+.histori-evidence img { display:block; width:100%; max-width:180px; aspect-ratio:4/3; object-fit:cover; border-radius:10px; margin-bottom:4px; background: var(--hijau-muda); }
+.histori-note { font-size: 13px; color: #43574b; margin: 8px 0 0; overflow-wrap: anywhere; }
+.histori-page :focus-visible { outline: 2px solid var(--hijau); outline-offset: 2px; }
+@media (min-width: 680px) {
+    .histori-stats { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+    .histori-grid { gap:8px; }
+    .histori-day { min-height:56px; }
+}
+@media (max-width: 360px) {
+    .histori-page { padding-inline:12px; }
+    .histori-period-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .histori-period-form .btn { grid-column:1/-1; }
+    .histori-record summary { padding:8px; gap:6px; }
+}
+
+/* Pencapaian personal — tidak memengaruhi KPI. */
+.histori-streak { margin-bottom: 16px; }
+.histori-streak-main { background: linear-gradient(135deg,var(--hijau-tua),var(--hijau)); border-radius: 16px; color: #fff; padding: 20px; }
+.histori-streak-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.histori-streak-eyebrow { color:#d6e8dc; font-size:10px; font-weight:700; letter-spacing:.08em; margin-bottom:8px; }
+.histori-streak-main h2 { color:#fff; font-size:16px; margin:0 0 4px; font-weight:600; }
+.histori-streak-number { font-size:36px; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; }
+.histori-streak-number small { font-size:14px; font-weight:500; }
+.histori-streak-main p { color:#d6e8dc; font-size:12px; margin:6px 0 0; }
+.histori-flame { width:72px; height:72px; border-radius:50%; background:#ffffff12; display:grid; place-items:center; flex-shrink:0; }
+.histori-streak-progress-label { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:#e1eee5; margin-top:16px; }
+.histori-streak-main progress { display:block; width:100%; height:8px; border:0; border-radius:12px; overflow:hidden; appearance:none; background:#ffffff26; margin:8px 0; }
+.histori-streak-main progress::-webkit-progress-bar { background:#ffffff26; }
+.histori-streak-main progress::-webkit-progress-value { background:var(--emas); border-radius:12px; }
+.histori-streak-main progress::-moz-progress-bar { background:var(--emas); }
+.histori-streak-secondary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
+.histori-streak-metric { background:#fff; border:1px solid var(--garis); padding:12px; border-radius:14px; display:flex; flex-direction:column; gap:4px; }
+.histori-streak-metric ion-icon { color:var(--hijau); font-size:24px; }
+.histori-streak-metric span { color:#596b61; font-size:12px; line-height:1.4; }
+.histori-streak-metric strong { color:var(--hijau); font-size:24px; line-height:1.2; font-variant-numeric:tabular-nums; }
+.histori-streak-metric small { color:#596b61; font-size:12px; font-weight:400; }
+.histori-streak-help { background:#fff; border:1px solid var(--garis); border-radius:12px; margin-top:8px; padding:12px; color:#43574b; font-size:12px; }
+.histori-streak-help summary { color:var(--hijau); font-weight:600; cursor:pointer; }
+.histori-streak-help p { margin:8px 0 0; line-height:1.5; }
+
+/* Achievement collection: native disclosure controls, visible labels and progress. */
+.histori-jump { display:flex; gap:8px; margin:0 0 16px; }
+.histori-jump a { flex:1; text-align:center; background:#fff; border:1px solid var(--garis); border-radius:10px; padding:10px 6px; font-size:13px; color:var(--hijau)!important; font-weight:600; }
+#pencapaian,#histori-periode { scroll-margin-top:72px; }
+.histori-achievement .histori-section-title { margin-bottom:8px; }
+.achievement-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:start; }
+.achievement-badge { min-width:0; background:#f7f9f8; border:1px solid var(--garis); border-radius:14px; overflow:hidden; }
+.achievement-badge.is-earned { background:#f5f8ee; border-color:#d9e4cd; }
+.achievement-badge summary { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; padding:12px 8px; cursor:pointer; list-style:none; }
+.achievement-badge summary::-webkit-details-marker { display:none; }
+.achievement-badge summary strong { min-height:36px; display:flex; align-items:center; color:var(--teks); font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
+.achievement-emblem { position:relative; display:grid; place-items:center; width:64px; height:64px; background:#e5ebe7; border:2px solid #c7d1ca; border-radius:50%; color:#67776e; }
+.achievement-emblem > ion-icon { font-size:32px; }
+.is-earned .achievement-emblem { background:#f7e9c5; color:#75551f; border-color:var(--emas); box-shadow:inset 0 0 0 4px #fff5dc; }
+.achievement-emblem .achievement-lock { position:absolute; bottom:-2px; right:-3px; font-size:12px; padding:5px; background:#fff; border:1px solid #c7d1ca; border-radius:50%; }
+.achievement-view { color:#596b61; font-size:11px; }
+.achievement-detail { padding:10px; border-top:1px solid var(--garis); color:#43574b; font-size:12px; line-height:1.5; }
+.achievement-detail p { margin:0 0 8px; }
+.achievement-earned-date { color:var(--hijau); font-size:12px; }
+.achievement-progress-label { display:flex; justify-content:space-between; gap:4px; margin-top:8px; }
+.achievement-detail progress { width:100%; height:8px; accent-color:var(--hijau); }
+.achievement-notice { display:flex; align-items:center; gap:10px; padding:12px; border-radius:12px; background:#f8edcf; color:#6d4e1a; margin-bottom:12px; font-size:13px; }
+.achievement-notice ion-icon { font-size:24px; flex-shrink:0; }
+.achievement-notice p { margin:4px 0 0; }
+.achievement-footnote { margin:12px 0 0; }
+@media (min-width:680px) { .achievement-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } }

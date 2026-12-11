@@ -150,4 +150,62 @@
         }
         load();
     }
+    const achievement = dashboard.querySelector('[data-dashboard-achievement]');
+    if (achievement) {
+        const skeleton = achievement.querySelector('[data-achievement-loading]');
+        const content = achievement.querySelector('[data-achievement-content]');
+        const status = achievement.querySelector('[data-achievement-status]');
+        const retry = achievement.querySelector('[data-achievement-retry]');
+        const latest = achievement.querySelector('[data-achievement-latest]');
+        let running = false;
+
+        async function loadAchievement() {
+            if (running) return;
+            running = true;
+            const request = new AbortController();
+            const timeout = setTimeout(() => request.abort(), 22000);
+            achievement.setAttribute('aria-busy', 'true');
+            skeleton.hidden = false;
+            content.hidden = true;
+            retry.hidden = true;
+            status.textContent = 'Memuat pencapaian…';
+
+            try {
+                const url = new URL(dashboard.dataset.dashboardUrl, window.location.href);
+                url.searchParams.set('konten', 'pencapaian');
+                const response = await fetch(url, {
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin',
+                    signal: request.signal
+                });
+                if (!response.ok) throw new Error('Pencapaian tidak tersedia.');
+                const {data} = await response.json();
+                const values = [data?.streak?.kehadiran, data?.streak?.tepat_waktu, data?.jumlah, data?.total];
+                if (!values.every(value => Number.isInteger(value) && value >= 0) || data.jumlah > data.total) {
+                    throw new Error('Data pencapaian tidak valid.');
+                }
+                achievement.querySelector('[data-achievement-streak]').textContent = data.streak.kehadiran + ' hari';
+                achievement.querySelector('[data-achievement-punctual]').textContent = data.streak.tepat_waktu + ' hari';
+                achievement.querySelector('[data-achievement-count]').textContent = data.jumlah + '/' + data.total;
+
+                const baru = Array.isArray(data.baru) ? data.baru.map(item => text(item?.nama)).filter(Boolean) : [];
+                const terbaru = text(data.terbaru?.nama);
+                latest.textContent = baru.length ? 'Selamat! Pencapaian baru: ' + baru.join(', ')
+                    : terbaru ? 'Badge terbaru: ' + terbaru : 'Mulai dengan presensi masuk dan pulang lengkap.';
+                content.hidden = false;
+                status.textContent = baru.length ? 'Pencapaian baru telah tercatat.' : '';
+            } catch {
+                status.textContent = 'Pencapaian belum dapat dimuat. Silakan coba lagi.';
+                retry.hidden = false;
+            } finally {
+                clearTimeout(timeout);
+                running = false;
+                skeleton.hidden = true;
+                achievement.setAttribute('aria-busy', 'false');
+            }
+        }
+
+        retry.addEventListener('click', loadAchievement);
+        loadAchievement();
+    }
 })();

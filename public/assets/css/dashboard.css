@@ -156,3 +156,18 @@ body.dark-mode-active .dashboard .dashboard-task { color: #1e293b; }
 body.dark-mode-active .dashboard .grid-ringkas .dashboard-late :is(ion-icon, .angka) { color: #ffc578; }
 body.dark-mode-active .dashboard .grid-ringkas .dashboard-leave :is(ion-icon, .angka) { color: #a2c9ff; }
 body.dark-mode-active .dashboard .grid-ringkas .dashboard-absent :is(ion-icon, .angka) { color: #ffaaa6; }
+
+/* Personal achievement widget, populated independently of news and verse feeds. */
+.dashboard-achievement { order: 4; }
+.dashboard-achievement .dashboard-feature-icon { background:#f7e9c5; color:#75551f; }
+.dashboard-achievement-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:12px; }
+.dashboard-achievement-stats > div { display:flex; flex-direction:column; align-items:center; text-align:center; padding:10px 4px; background:var(--dashboard-subtle); border-radius:12px; gap:4px; }
+.dashboard-achievement-stats ion-icon { font-size:20px; color:var(--hijau); }
+.dashboard-achievement-stats > div:first-child ion-icon { color:#a96a21; }
+.dashboard-achievement-stats strong { color:var(--hijau); font-size:20px; line-height:1.25; font-variant-numeric:tabular-nums; }
+.dashboard-achievement-stats span { font-size:11px; color:var(--dashboard-muted); line-height:1.4; overflow-wrap:anywhere; }
+.dashboard .dashboard-achievement-latest { margin:10px 0 0; background:#f7e9c5; color:#75551f; border-radius:10px; padding:10px; font-size:12px; }
+.dashboard .dashboard-achievement-status { margin:8px 0 0; }
+.dashboard-achievement-status:empty { display:none; }
+.dashboard-achievement .dashboard-retry { margin-top:8px; }
+@media(max-width:350px) { .dashboard-achievement-stats strong { font-size:17px; } }
