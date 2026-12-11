@@ -116,6 +116,8 @@
                 </div>
             </section>
 
+            @include('karyawan.partials.dashboard-achievement')
+
             <a href="{{ route('izin.index') }}" class="dashboard-card dashboard-leave-card">
                 <div class="dashboard-leave-icon"><ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon></div>
                 <div class="dashboard-leave-copy">

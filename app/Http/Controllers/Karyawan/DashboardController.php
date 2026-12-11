@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Karyawan;
 use App\Enums\StatusHarian;
 use App\Http\Controllers\Controller;
 use App\Models\PengajuanIzin;
+use App\Services\AchievementService;
 use App\Services\KontenDashboardService;
 use App\Services\PengajuanService;
 use App\Services\PresensiService;
@@ -16,12 +17,17 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, RekapService $rekap, PengajuanService $pengajuan, PresensiService $presensi, KontenDashboardService $konten): View|JsonResponse
+    public function index(Request $request, RekapService $rekap, PengajuanService $pengajuan, PresensiService $presensi, KontenDashboardService $konten, AchievementService $achievement): View|JsonResponse
     {
         // JSON dimuat setelah dashboard tampil, melalui route yang sama dan guard karyawan.
         if ($request->expectsJson() && $request->query->has('konten')) {
             $jenis = $request->query('konten');
             $kategori = $request->query('kategori', 'ekonomi');
+
+            if ($jenis === 'pencapaian') {
+                $hasil = $achievement->koleksi(Auth::guard('karyawan')->user());
+                return response()->json(['data' => $hasil])->header('Cache-Control', 'private, no-store');
+            }
 
             if ($jenis === 'ayat') {
                 $hasil = $konten->ayat();
