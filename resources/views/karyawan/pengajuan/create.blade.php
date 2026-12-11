@@ -1,99 +1,58 @@
 @extends('layouts.karyawan')
-
-@section('judul', 'Ajukan Izin / Cuti / Tugas Luar')
+@section('judul', 'Pengajuan Baru')
 @section('header', 'Pengajuan Baru')
-
+@push('head')
+<link rel="stylesheet" href="{{ asset('assets/css/pengajuan.css') }}?v={{ @filemtime(public_path('assets/css/pengajuan.css')) }}">
+@endpush
 @section('content')
-<form method="POST" action="{{ route('izin.store') }}" enctype="multipart/form-data" class="kartu form-mobile" style="margin-top:12px">
-    @csrf
-
-    <div class="d-flex mb-2" style="gap:8px">
-        <div class="flex-fill text-center p-2" style="background:var(--hijau-muda);border-radius:12px">
-            <div style="font-size:20px;font-weight:700;color:var(--hijau)">{{ max(0, $rincian['sisa']) }}</div>
-            <div style="font-size:11px;color:var(--redam)">Sisa cuti {{ $tahun }} (hari)</div>
+<div class="leave-page">
+    @include('karyawan.pengajuan.partials.saldo')
+    <form method="POST" action="{{ route('izin.store') }}" enctype="multipart/form-data" class="leave-card form-mobile" id="leave-form" data-preview="{{ route('izin.pratinjau') }}" data-estimate="{{ route('izin.estimasi') }}">
+        @csrf
+        <div class="leave-heading"><h2 id="leave-step-title">Ajukan permohonan</h2><span id="leave-step" class="status-chip chip-secondary">Langkah 1/2</span></div>
+        <div class="leave-steps" aria-hidden="true"><span></span><span id="leave-step-bar"></span></div>
+        <div id="leave-fields">
+            <fieldset class="leave-fieldset">
+                <legend>Pilih jenis pengajuan</legend>
+                <div class="leave-types">
+                    @foreach ($jenis as $j)
+                        <label class="leave-type">
+                            <input type="radio" name="jenis" value="{{ $j->value }}" @checked((string) old('jenis', 3) === (string) $j->value) required>
+                            <span class="leave-type-body">
+                                <ion-icon name="{{ [1=>'document-text-outline',2=>'heart-outline',3=>'calendar-outline',4=>'briefcase-outline'][$j->value] }}" class="chip-{{ $j->warna() }}" aria-hidden="true"></ion-icon>
+                                <strong>{{ $j->label() }}</strong><small>{{ [1=>'Keperluan pribadi',2=>'Kondisi kesehatan',3=>'Cuti tahunan',4=>'Keperluan pekerjaan'][$j->value] }}</small>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
+            <h3>Periode pengajuan</h3>
+            <div class="leave-filter">
+                <div><label for="tgl_izin">Tanggal mulai</label><input type="date" id="tgl_izin" name="tgl_izin" class="form-control" value="{{ old('tgl_izin', now()->toDateString()) }}" required></div>
+                <div><label for="tgl_selesai">Tanggal selesai (opsional)</label><input type="date" id="tgl_selesai" name="tgl_selesai" class="form-control" value="{{ old('tgl_selesai') }}"></div>
+            </div>
+            <div class="leave-estimate" role="status" aria-live="polite"><ion-icon name="calendar-outline"></ion-icon><div><small>Estimasi hari kerja</small><strong id="leave-days">Pilih tanggal</strong><small id="leave-estimate-note">Mengikuti jadwal, hari libur dan rotasi Sabtu.</small></div></div>
+            <div class="form-group" id="leave-location"><label for="lokasi_tugas">Tujuan/lokasi tugas</label><input type="text" id="lokasi_tugas" name="lokasi_tugas" maxlength="150" class="form-control" value="{{ old('lokasi_tugas') }}" placeholder="Contoh: Kantor Kas Banjarmasin"><small class="leave-muted">Tugas luar tetap memerlukan presensi selfie dan GPS.</small></div>
+            <div class="form-group"><label for="keterangan">Keterangan <span id="leave-reason-label">(opsional)</span></label><textarea id="keterangan" name="keterangan" rows="3" maxlength="500" minlength="5" class="form-control" placeholder="Tulis alasan pengajuan">{{ old('keterangan') }}</textarea><small id="leave-reason-count" class="leave-muted"></small></div>
+            <div class="form-group"><label for="lampiran">Lampiran pendukung</label><input class="form-control" type="file" id="lampiran" name="lampiran" accept=".jpg,.jpeg,.png,.pdf"><small class="leave-muted">JPG, PNG, PDF · maksimal {{ config('presensi.izin.lampiran_maks_kb') }} KB</small></div>
+            <div id="leave-policy" class="leave-info" role="status"></div>
         </div>
-        <div class="flex-fill text-center p-2" style="background:var(--hijau-muda);border-radius:12px">
-            <div style="font-size:20px;font-weight:700;color:var(--hijau)">{{ max(0, $rincianDepan['sisa']) }}</div>
-            <div style="font-size:11px;color:var(--redam)">Dapat dipinjam dari {{ $tahun + 1 }}</div>
+        <div id="leave-review" hidden>
+            <p class="leave-muted">Periksa informasi sebelum mengirim ke Direksi.</p>
+            <dl class="leave-review-list">
+                @foreach (['jenis_label'=>'Jenis pengajuan','mulai'=>'Tanggal mulai','selesai'=>'Tanggal selesai','hari'=>'Durasi hari kerja','potong_cuti'=>'Dampak cuti','pinjam'=>'Pinjaman tahun depan','sisa_setelah'=>'Saldo setelah pengajuan','tahun'=>'Tahun saldo','lampiran'=>'Lampiran','lokasi_tugas'=>'Lokasi tugas','keterangan'=>'Keterangan'] as $key=>$label)
+                    <div><dt>{{ $label }}</dt><dd data-review="{{ $key }}">—</dd></div>
+                @endforeach
+            </dl>
+            <p class="leave-info">Pengajuan akan berstatus menunggu persetujuan Direksi. Saldo dan tanggal diperiksa ulang saat dikirim.</p>
+            <button type="button" id="leave-edit" class="btn btn-outline-primary btn-block">Kembali dan edit</button>
         </div>
-    </div>
-    @if ($rincian['luapan'] > 0)
-        <div class="mb-2" style="font-size:12px;color:#8a5a00">{{ $rincian['luapan'] }} hari jatah {{ $tahun }} sudah terpakai sebagai pinjaman dari tahun lalu.</div>
-    @endif
-    <div id="infoPotong" class="mb-3" style="display:none;font-size:13px;border-radius:10px;padding:8px 10px"></div>
-
-    <div class="form-group">
-        <label for="jenis">Jenis pengajuan</label>
-        <select name="jenis" id="jenis" class="form-control" required>
-            @foreach ($jenis as $j)
-                <option value="{{ $j->value }}" @selected((string) old('jenis', 1) === (string) $j->value)>{{ $j->label() }}</option>
-            @endforeach
-        </select>
-    </div>
-
-    <div class="form-group" id="kolomLokasiTugas" style="display:none">
-        <label for="lokasi_tugas">Tujuan / lokasi tugas</label>
-        <input type="text" name="lokasi_tugas" id="lokasi_tugas" class="form-control" maxlength="150" value="{{ old('lokasi_tugas') }}" placeholder="Mis. Kantor Cabang Banjarmasin / kunjungan nasabah">
-        <div class="text-muted" style="font-size:12px;margin-top:4px">Setelah disetujui Direksi, Anda tetap presensi (selfie + GPS) dari lokasi tugas; batas radius kantor tidak berlaku.</div>
-    </div>
-
-    <div class="row">
-        <div class="col-6 form-group">
-            <label for="tgl_izin">Tanggal mulai</label>
-            <input type="date" name="tgl_izin" id="tgl_izin" class="form-control" value="{{ old('tgl_izin', now()->toDateString()) }}" required>
-        </div>
-        <div class="col-6 form-group">
-            <label for="tgl_selesai">Sampai (opsional)</label>
-            <input type="date" name="tgl_selesai" id="tgl_selesai" class="form-control" value="{{ old('tgl_selesai') }}">
-        </div>
-    </div>
-
-    <div class="form-group">
-        <label for="keterangan">Keterangan <span id="petunjukKeterangan" class="text-muted" style="font-weight:400">(disarankan)</span></label>
-        <textarea name="keterangan" id="keterangan" rows="3" class="form-control" maxlength="500" placeholder="Tulis alasan singkat">{{ old('keterangan') }}</textarea>
-    </div>
-
-    <div class="form-group">
-        <label for="lampiran">Lampiran <span id="petunjukLampiran" class="text-muted" style="font-weight:400">(opsional, JPG/PNG/PDF)</span></label>
-        <input type="file" name="lampiran" id="lampiran" class="form-control" accept=".jpg,.jpeg,.png,.pdf" style="padding:6px">
-    </div>
-
-    <button type="submit" class="btn btn-primary btn-block btn-lg">Kirim Pengajuan</button>
-</form>
+        <p id="leave-error" class="leave-error" role="alert" hidden></p>
+        <button type="submit" id="leave-submit" class="btn btn-primary btn-block btn-lg">Kirim pengajuan</button>
+        <noscript><p class="leave-muted">JavaScript nonaktif. Pengajuan tetap dapat dikirim dan akan divalidasi server secara langsung.</p></noscript>
+    </form>
+</div>
 @endsection
-
 @push('scripts')
-<script>
-    const jenis = document.getElementById('jenis'), petunjuk = document.getElementById('petunjukLampiran');
-    const kolomLokasi = document.getElementById('kolomLokasiTugas'), inputLokasi = document.getElementById('lokasi_tugas');
-    const keterangan = document.getElementById('keterangan'), lampiran = document.getElementById('lampiran');
-    const petunjukKet = document.getElementById('petunjukKeterangan'), info = document.getElementById('infoPotong');
-
-    const ubah = () => {
-        const j = jenis.value, tugasLuar = j === '4';
-        kolomLokasi.style.display = tugasLuar ? '' : 'none';
-        inputLokasi.required = tugasLuar;
-        keterangan.required = tugasLuar;
-        petunjukKet.textContent = tugasLuar ? '(wajib)' : '(disarankan)';
-        petunjuk.textContent = (j === '1' || j === '2') ? '(surat/bukti, JPG/PNG/PDF; agar tidak memotong cuti)' : '(opsional, JPG/PNG/PDF)';
-
-        // Izin/sakit: berdokumen (keterangan + surat) tidak memotong cuti; selain itu memotong.
-        let pesan = '', latar = '', warna = '';
-        if (j === '1' || j === '2') {
-            const dokumen = lampiran.files.length > 0 && keterangan.value.trim().length >= 5;
-            pesan = dokumen ? 'Berdokumen: pengajuan ini tidak memotong cuti tahunan.'
-                            : 'Tanpa keterangan dan surat, hari izin/sakit ini memotong cuti tahunan Anda.';
-            latar = dokumen ? '#e7f6ee' : '#fff6e5'; warna = dokumen ? '#1b7a4a' : '#8a5a00';
-        } else if (j === '3') {
-            pesan = 'Cuti memotong jatah tahunan. Bila sisa tidak cukup, kekurangannya dipotong dari jatah tahun depan.';
-            latar = '#eef3fb'; warna = '#2d5a9e';
-        }
-        info.style.display = pesan ? '' : 'none';
-        info.textContent = pesan; info.style.background = latar; info.style.color = warna;
-    };
-    jenis.addEventListener('change', ubah);
-    lampiran.addEventListener('change', ubah);
-    keterangan.addEventListener('input', ubah);
-    ubah();
-</script>
+<script src="{{ asset('assets/js/pengajuan.js') }}?v={{ @filemtime(public_path('assets/js/pengajuan.js')) }}" defer></script>
 @endpush

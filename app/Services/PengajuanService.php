@@ -37,6 +37,25 @@ class PengajuanService
      */
     public function ajukan(Karyawan $karyawan, array $data, ?UploadedFile $lampiran = null): PengajuanIzin
     {
+        $r = $this->pratinjau($karyawan, $data, $lampiran);
+        return PengajuanIzin::query()->create([
+            'nik' => $karyawan->nik,
+            'tgl_izin' => $r['mulai'],
+            'tgl_selesai' => $r['selesai'],
+            'status' => $r['jenis'],
+            'keterangan' => $r['keterangan'] !== '' ? $r['keterangan'] : null,
+            'status_approved' => StatusPengajuan::Menunggu->value,
+            'jumlah_hari' => $r['hari'],
+            'lokasi_tugas' => $r['lokasi_tugas'],
+            'potong_cuti' => $r['potong_cuti'],
+            'hari_pinjam' => $r['pinjam'],
+            'lampiran' => $lampiran?->store('lampiran/'.$r['tahun'], config('presensi.foto.disk')),
+        ]);
+    }
+
+    /** Validasi dan kalkulasi yang sama untuk pratinjau dan penyimpanan, tanpa menulis data. */
+    public function pratinjau(Karyawan $karyawan, array $data, ?UploadedFile $lampiran = null): array
+    {
         $jenis = JenisPengajuan::from((int) $data['jenis']);
         $mulai = Carbon::parse($data['tgl_izin'])->startOfDay();
         $selesai = ! empty($data['tgl_selesai']) ? Carbon::parse($data['tgl_selesai'])->startOfDay() : $mulai->copy();
@@ -91,19 +110,19 @@ class PengajuanService
             }
         }
 
-        return PengajuanIzin::query()->create([
-            'nik' => $karyawan->nik,
-            'tgl_izin' => $mulai->toDateString(),
-            'tgl_selesai' => $selesai->toDateString(),
-            'status' => $jenis->value,
-            'keterangan' => $keterangan !== '' ? $keterangan : null,
-            'status_approved' => StatusPengajuan::Menunggu->value,
-            'jumlah_hari' => $hari,
+        $saldo = $this->rincianCuti($karyawan, $mulai->year);
+        $saldoDepan = $this->rincianCuti($karyawan, $mulai->year + 1);
+
+        return [
+            'jenis' => $jenis->value, 'jenis_label' => $jenis->label(),
+            'mulai' => $mulai->toDateString(), 'selesai' => $selesai->toDateString(),
+            'tahun' => $mulai->year, 'hari' => $hari, 'keterangan' => $keterangan,
             'lokasi_tugas' => $lokasiTugas !== null ? mb_substr($lokasiTugas, 0, 150) : null,
-            'potong_cuti' => $potongCuti,
-            'hari_pinjam' => $pinjam,
-            'lampiran' => $lampiran?->store('lampiran/'.$mulai->year, config('presensi.foto.disk')),
-        ]);
+            'potong_cuti' => $potongCuti, 'pinjam' => $pinjam, 'lampiran' => $lampiran !== null,
+            'sisa' => max(0, $saldo['sisa']),
+            'sisa_setelah' => max(0, $saldo['sisa'] - ($potongCuti ? $hari : 0)),
+            'sisa_depan' => max(0, $saldoDepan['sisa']),
+        ];
     }
 
     /** Jumlah hari kerja KARYAWAN tsb dalam rentang (sesuai jadwal, tanpa hari libur). */
@@ -241,6 +260,7 @@ class PengajuanService
             'catatan_hr' => $catatan,
             'diputuskan_oleh' => $user->getKey(),
             'diputuskan_pada' => now(),
+            'notifikasi_dibaca_pada' => null,
         ]);
     }
 
@@ -269,6 +289,7 @@ class PengajuanService
             'catatan_hr' => null,
             'diputuskan_oleh' => null,
             'diputuskan_pada' => null,
+            'notifikasi_dibaca_pada' => null,
         ]);
     }
 }

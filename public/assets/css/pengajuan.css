@@ -1,0 +1,61 @@
+.leave-page{max-width:900px;margin:auto;padding:16px 16px 24px;color:var(--teks)}
+.leave-page [hidden]{display:none!important}
+.leave-page h1,.leave-page h2,.leave-page h3,.leave-page p{margin:0}
+.leave-page h2{font-size:16px;font-weight:700}.leave-page h3{font-size:15px;font-weight:700;margin:18px 0 10px}
+.leave-page :focus-visible{outline:2px solid var(--hijau);outline-offset:2px}
+.leave-hero{background:linear-gradient(135deg,var(--hijau-tua),var(--hijau));border-radius:20px;padding:20px;color:#fff;margin-bottom:12px}
+.leave-overline{font-size:11px;color:#d6e8dc;font-weight:700;letter-spacing:.1em}
+.leave-hero h1{font-size:25px;color:#fff;margin:6px 0 16px}
+.leave-balance{background:#ffffff14;border:1px solid #ffffff28;border-radius:14px;padding:16px}
+.leave-balance span,.leave-balance small,.leave-balance-meta{color:#dbe9e0;font-size:12px}
+.leave-balance strong{display:block;color:#fff;font-size:30px;line-height:1.4}
+.leave-balance progress{width:100%;height:8px;border:0;accent-color:var(--emas);margin:8px 0}
+.leave-balance-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #ffffff26;padding-top:12px}
+.leave-balance-meta b{display:block;color:#fff;font-size:16px}
+.leave-tabs{display:flex;background:#e6ede8;gap:4px;padding:4px;border-radius:12px;margin-bottom:16px}
+.leave-tabs a{flex:1;text-align:center;font-size:13px;font-weight:700;padding:12px 6px;color:var(--hijau)!important;border-radius:9px}
+.leave-tabs a.active{background:#fff;box-shadow:0 1px 4px #174d3712}
+.leave-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.leave-heading small,.leave-muted{font-size:12px;color:#596b61}
+.leave-action{font-size:13px;font-weight:700;color:var(--hijau)!important;display:inline-flex;align-items:center;gap:4px;min-height:40px}
+.leave-card,.leave-record,.leave-stat{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:16px;margin-bottom:12px;min-width:0}
+.leave-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:4px}
+.leave-stat{padding:12px 8px;color:var(--teks)!important;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.leave-stat.selected{border-color:var(--hijau);background:#f1f7f3}
+.leave-stat strong{font-size:25px;line-height:1.1}.leave-stat .status-chip{font-size:10px;padding:3px 6px}
+.leave-notice{display:flex;align-items:center;gap:10px;background:#fff4df;border:1px solid #eddbb4;border-radius:14px;color:#79521a!important;padding:12px;margin-bottom:16px}
+.leave-notice span{flex:1;min-width:0}.leave-notice small{display:block;font-size:12px}.leave-notice ion-icon{font-size:22px;flex:none}
+.leave-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.leave-page .form-control{min-height:44px;border-radius:10px;font-size:14px;width:100%;min-width:0}
+.leave-page label{font-size:13px;font-weight:600;margin-bottom:4px}
+.leave-page button.btn{min-height:44px;border-radius:10px}
+.leave-record{padding:0;overflow:hidden}.leave-record summary{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;list-style:none}
+.leave-record summary::-webkit-details-marker{display:none}
+.leave-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;flex:none;font-size:23px}
+.leave-record-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px;font-size:14px;overflow-wrap:anywhere}
+.leave-record-copy small{font-size:11px;color:#596b61}
+.leave-record-status{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.leave-new{font-size:11px;color:#a46a1e;font-weight:700}
+.leave-chevron{flex:none;color:#596b61}.leave-record[open] .leave-chevron{transform:rotate(180deg)}
+.leave-detail{padding:12px;border-top:1px solid var(--garis);display:grid;gap:10px;font-size:13px;overflow-wrap:anywhere}
+.leave-detail .leave-heading{margin:0}.leave-info,.leave-estimate{padding:12px;border-radius:10px;background:#eef5f0;color:#315e46;font-size:13px}
+.leave-timeline{list-style:none;margin:0;padding:12px;background:#f4f7f5;border-radius:10px}
+.leave-timeline li{position:relative;border-left:2px solid #b7d2c1;margin-left:7px;padding:0 0 14px 16px;color:#315e46}
+.leave-timeline li:last-child{padding-bottom:0;border-left-color:transparent}
+.leave-timeline li::before{content:'';position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:#16815a}
+.leave-timeline li.pending::before{background:#c68d30}.leave-timeline small{display:block;color:#596b61;font-size:11px}
+.leave-empty{text-align:center;display:grid;justify-items:center;gap:8px}.leave-empty ion-icon{font-size:32px;color:#84918a}
+.leave-fieldset{border:0;padding:0;margin:16px 0;min-width:0}.leave-fieldset legend{font-size:14px;font-weight:700;margin:0 0 8px}
+.leave-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.leave-type{position:relative;cursor:pointer;min-width:0}.leave-type input{position:absolute;left:10px;top:10px;opacity:0}
+.leave-type-body{padding:12px;border-radius:12px;border:1px solid var(--garis);display:flex;flex-direction:column;gap:5px;min-height:100px}
+.leave-type-body ion-icon{font-size:22px;padding:8px;border-radius:10px;align-self:flex-start}.leave-type-body small{color:#596b61;font-size:11px}
+.leave-type input:checked + .leave-type-body{border:2px solid var(--hijau);padding:11px;background:#f1f7f3}
+.leave-type input:focus-visible + .leave-type-body{outline:2px solid var(--hijau);outline-offset:2px}
+.leave-steps{display:flex;gap:5px}.leave-steps span{height:5px;border-radius:4px;background:var(--hijau);flex:1}.leave-steps span:last-child{background:#e9eeea}.leave-steps span.done{background:var(--hijau)}
+.leave-estimate{display:flex;align-items:center;gap:12px;margin:12px 0 16px}.leave-estimate ion-icon{font-size:27px}.leave-estimate small,.leave-estimate strong{display:block}
+.leave-error{background:#fae5e3;color:#932e29;padding:12px;border-radius:10px;margin:12px 0!important}
+.leave-review-list{margin:12px 0}.leave-review-list div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--garis);padding:10px 0;font-size:13px}
+.leave-review-list dt{font-weight:500;color:#596b61;flex:1}.leave-review-list dd{margin:0;text-align:right;flex:1;overflow-wrap:anywhere}
+#leave-submit{margin-top:14px}
+@media(max-width:360px){.leave-page{padding:12px}.leave-record summary{gap:6px;padding:10px}.leave-icon{width:36px;height:36px}.leave-stat .status-chip{font-size:9px}}

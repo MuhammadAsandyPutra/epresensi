@@ -17,13 +17,14 @@ class PengajuanIzin extends Model
     protected $fillable = [
         'nik', 'tgl_izin', 'tgl_selesai', 'status', 'keterangan', 'status_approved',
         'jumlah_hari', 'lampiran', 'catatan_hr', 'diputuskan_oleh', 'diputuskan_pada',
-        'lokasi_tugas', 'diketahui_hr_oleh', 'diketahui_hr_pada', 'potong_cuti', 'hari_pinjam',
+        'lokasi_tugas', 'diketahui_hr_oleh', 'diketahui_hr_pada', 'potong_cuti', 'hari_pinjam', 'notifikasi_dibaca_pada',
     ];
 
     protected function casts(): array
     {
         return [
             'diputuskan_pada' => 'datetime',
+            'notifikasi_dibaca_pada' => 'datetime',
             'diketahui_hr_pada' => 'datetime',
             'potong_cuti' => 'boolean',
             'status' => JenisPengajuan::class,          // jenis pengajuan
@@ -66,6 +67,13 @@ class PengajuanIzin extends Model
     public function tanggalAkhir(): Carbon
     {
         return ($this->tgl_selesai ?? $this->tgl_izin)->copy();
+    }
+
+    /** Keputusan Direksi yang belum dibaca oleh pemilik pengajuan. */
+    public function scopeNotifikasiBelumDibaca(Builder $query): Builder
+    {
+        return $query->whereIn('status_approved', [StatusPengajuan::Disetujui->value, StatusPengajuan::Ditolak->value])
+            ->whereNotNull('diputuskan_pada')->whereNull('notifikasi_dibaca_pada');
     }
 
     /** Pengajuan yang masih berlaku (menunggu / disetujui). */
