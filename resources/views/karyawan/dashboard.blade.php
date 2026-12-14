@@ -4,6 +4,9 @@
 
 @push('head')
 <link rel="stylesheet" href="{{ asset('assets/css/dashboard.css') }}?v={{ @filemtime(public_path('assets/css/dashboard.css')) }}">
+@if ($pengumumanAktif->isNotEmpty())
+<link rel="stylesheet" href="{{ asset('assets/css/pengumuman-dashboard.css') }}?v={{ @filemtime(public_path('assets/css/pengumuman-dashboard.css')) }}">
+@endif
 @endpush
 
 @section('content')
@@ -30,6 +33,8 @@
             <button type="submit" class="keluar" aria-label="Keluar"><ion-icon name="log-out-outline" aria-hidden="true"></ion-icon></button>
         </form>
     </header>
+
+    @includeWhen($pengumumanAktif->isNotEmpty(), 'karyawan.partials.dashboard-pengumuman')
 
     <div class="dashboard-layout">
         <div class="dashboard-column">

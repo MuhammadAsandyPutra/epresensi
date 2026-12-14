@@ -113,6 +113,10 @@ Route::prefix('panel')->name('panel.')->group(function () {
 
     // Data master & pengaturan, plus penanda "diketahui": HR dan Admin.
     Route::middleware(['auth:user', 'role:admin,hr'])->group(function () {
+        Route::resource('pengumuman', Admin\PengumumanController::class)
+            ->parameters(['pengumuman' => 'pengumuman'])->only(['index', 'create', 'store', 'edit', 'update']);
+        Route::patch('/pengumuman/{pengumuman}/tarik', [Admin\PengumumanController::class, 'tarik'])->name('pengumuman.tarik');
+
         Route::post('/pengajuan/{pengajuan}/ketahui', [Admin\PengajuanController::class, 'ketahui'])->name('pengajuan.ketahui');
         Route::post('/lembur/{presensi}/ketahui', [Admin\LemburController::class, 'ketahui'])->name('lembur.ketahui');
         Route::post('/pulang-cepat/{presensi}/ketahui', [Admin\PulangCepatController::class, 'ketahui'])->name('pulang-cepat.ketahui');
