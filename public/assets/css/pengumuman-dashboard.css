@@ -1,0 +1,42 @@
+.dashboard .dashboard-pengumuman {
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    border-color: #ebd8aa;
+    border-left: 4px solid var(--emas);
+    background: #fffaee;
+    color: var(--dashboard-text);
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.55;
+}
+.dashboard-pengumuman .dashboard-heading { row-gap: 4px; }
+.dashboard-pengumuman .dashboard-section-title { gap: 8px; }
+.dashboard-pengumuman .dashboard-feature-icon { width: 30px; height: 30px; background: #f7e9c5; color: #75551f; font-size: 18px; }
+.dashboard-pengumuman .dashboard-heading h2 { font-size: 14px; color: var(--hijau); }
+.dashboard-pengumuman h3 { margin: 8px 0 4px; color: inherit; font-size: 16px; font-weight: 700; line-height: 1.35; }
+.dashboard-pengumuman p, .dashboard-pengumuman .pengumuman-ringkas { white-space: pre-line; }
+
+.dashboard-pengumuman summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; }
+.dashboard-pengumuman summary::-webkit-details-marker { display: none; }
+.dashboard-pengumuman summary ion-icon { flex: none; font-size: 16px; color: var(--hijau); }
+.dashboard-pengumuman details[open] > summary ion-icon { transform: rotate(180deg); }
+.dashboard-pengumuman .dashboard-text-link { font-size: 13px; }
+.dashboard-pengumuman .pengumuman-panjang > summary { display: block; }
+.dashboard-pengumuman .pengumuman-ringkas { display: block; }
+.dashboard-pengumuman .pengumuman-panjang:not([open]) .pengumuman-tutup,
+.dashboard-pengumuman .pengumuman-panjang[open] .pengumuman-buka,
+.dashboard-pengumuman .pengumuman-panjang[open] .pengumuman-ringkas { display: none; }
+.dashboard-pengumuman .pengumuman-lain,
+.dashboard-pengumuman .pengumuman-item { border-top: 1px solid #ebd8aa; margin-top: 8px; }
+.dashboard-pengumuman .pengumuman-lain > summary,
+.dashboard-pengumuman .pengumuman-item > summary { justify-content: space-between; }
+.dashboard-pengumuman .pengumuman-item > summary { padding: 8px 0; }
+.dashboard-pengumuman .pengumuman-item strong { font-weight: 700; }
+.dashboard-pengumuman .pengumuman-item time { display: block; }
+
+@media (min-width: 768px) {
+    .dashboard .dashboard-pengumuman { margin-bottom: 20px; padding: 16px 20px; }
+}
+body.dark-mode-active .dashboard .dashboard-pengumuman { background: #293527; border-color: #5e5c3e; border-left-color: var(--emas); }
+body.dark-mode-active .dashboard-pengumuman .pengumuman-lain,
+body.dark-mode-active .dashboard-pengumuman .pengumuman-item { border-color: #5e5c3e; }

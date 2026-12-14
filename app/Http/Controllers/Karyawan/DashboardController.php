@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Karyawan;
 use App\Enums\StatusHarian;
 use App\Http\Controllers\Controller;
 use App\Models\PengajuanIzin;
+use App\Models\Pengumuman;
 use App\Services\AchievementService;
 use App\Services\KontenDashboardService;
 use App\Services\PengajuanService;
@@ -59,6 +60,7 @@ class DashboardController extends Controller
 
         return view('karyawan.dashboard', [
             'karyawan' => $karyawan,
+            'pengumumanAktif' => Pengumuman::untukDashboard(),
             'tombol' => $presensi->tombolPresensi($karyawan), // tombol presensi: QR (karyawan biasa) atau selfie (lapangan)
             'hariIni' => $baris->last(),
             'ringkasan' => $ringkasan,
