@@ -65,7 +65,7 @@ class PulangCepatService
         $fotoPulang = $presensi->foto_out;
 
         // Metode "campuran" muncul karena pulang memakai metode berbeda dari masuk; tanpa pulang, kembali ke metode masuk.
-        $metode = $presensi->metode === 'campuran' ? ($presensi->foto_in ? 'foto' : 'qr') : $presensi->metode;
+        $metode = $presensi->metode === 'campuran' ? ($presensi->foto_in ? 'foto' : 'qr') : explode('-', $presensi->metode)[0];
 
         DB::transaction(fn () => $presensi->update([
             'jam_out' => null, 'foto_out' => null, 'lokasi_out' => null, 'jarak_out' => null, 'metode' => $metode,

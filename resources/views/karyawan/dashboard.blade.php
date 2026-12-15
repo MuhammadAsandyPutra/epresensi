@@ -75,6 +75,7 @@
                     @endif
                     @if (! $jamPulang)
                         <div class="garis"></div>
+                        @include('karyawan.presensi.gps', ['jenis' => 'pulang'])
                         @if ($tombol['selfie'])
                             <a href="{{ route('presensi.create') }}" class="tombol-hijau merah"><ion-icon name="camera-outline"></ion-icon> Presensi Pulang</a>
                         @endif
@@ -84,6 +85,7 @@
                     @endif
                 @elseif ($status === \App\Enums\StatusHarian::Belum)
                     <div class="garis"></div>
+                    @include('karyawan.presensi.gps', ['jenis' => 'masuk'])
                     @if ($tombol['selfie'])
                         <a href="{{ route('presensi.create') }}" class="tombol-hijau"><ion-icon name="camera-outline"></ion-icon> Presensi Masuk</a>
                     @endif
@@ -102,7 +104,7 @@
             @if ($hariIni['tugas_luar'] && ! $jamPulang)
                 <div class="dashboard-card dashboard-task" style="background:#f4eefb">
                     <div style="font-weight:600;color:#6b3fa0"><ion-icon name="navigate-outline"></ion-icon> Tugas luar hari ini</div>
-                    <div style="font-size:13px;margin-top:4px">{{ $hariIni['keterangan'] ?? '' }}. Presensi dilakukan dari lokasi tugas (radius kantor tidak berlaku).</div>
+                    <div style="font-size:13px;margin-top:4px">{{ $hariIni['keterangan'] ?? '' }}. Gunakan selfie di lokasi tugas. Absen langsung tetap memerlukan lokasi di dalam radius kantor.</div>
                 </div>
             @endif
 

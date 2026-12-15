@@ -27,6 +27,17 @@ class Presensi extends Model
         'pulang_dibuka_oleh', 'pulang_dibuka_pada', 'pulang_dibuka_catatan',
     ];
 
+    public function labelMetode(): string
+    {
+        return match ($this->metode) {
+            'gps' => 'GPS kantor',
+            'qr' => 'QR',
+            'campuran' => 'Metode campuran',
+            'foto-gps', 'gps-foto', 'gps-qr', 'qr-gps' => strtoupper(str_replace('-', ' → ', $this->metode)),
+            default => 'Foto',
+        };
+    }
+
     protected function casts(): array
     {
         // Catatan: kolom tanggal SENGAJA tidak di-cast 'date' (Laravel menyimpannya sebagai

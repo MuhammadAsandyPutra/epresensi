@@ -143,7 +143,7 @@
                         @endif
                         <div class="histori-tags">
                             <span class="status-chip chip-{{ $lengkap ? 'success' : 'secondary' }}">{{ $lengkap ? 'Presensi lengkap' : 'Presensi belum lengkap' }}</span>
-                            <span class="status-chip chip-secondary">{{ match ($p->metode) { 'qr' => 'QR', 'campuran' => 'QR + foto', 'selfie', 'foto' => 'Foto', default => $p->metode ?: 'Metode tidak tercatat' } }}</span>
+                            <span class="status-chip chip-secondary">{{ $p->metode ? $p->labelMetode() : 'Metode tidak tercatat' }}</span>
                             @if ($p->luar_kantor) <span class="status-chip chip-info">Luar kantor</span> @endif
                             @if ($p->dikoreksi()) <span class="status-chip chip-info">Dikoreksi HR</span> @endif
                             @if ($b['tugas_luar']) <span class="status-chip chip-info">Tugas luar</span> @endif
