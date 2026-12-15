@@ -34,6 +34,7 @@ Route::middleware(['auth:karyawan', 'sandi.diganti'])->group(function () {
     Route::get('/dashboard', [Karyawan\DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/presensi/create', [Karyawan\PresensiController::class, 'create'])->name('presensi.create');
+    Route::post('/presensi/gps', [Karyawan\PresensiController::class, 'gps'])->middleware('throttle:30,1')->name('presensi.gps');
     Route::post('/presensi/store', [Karyawan\PresensiController::class, 'store'])->middleware('throttle:30,1')->name('presensi.store');
     Route::get('/presensi/qr', [Karyawan\PresensiQrController::class, 'create'])->name('presensi.qr');
     Route::post('/presensi/qr/store', [Karyawan\PresensiQrController::class, 'store'])->middleware('throttle:30,1')->name('presensi.qr.store');

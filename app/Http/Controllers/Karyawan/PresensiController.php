@@ -13,6 +13,8 @@ use App\Models\Presensi;
 use App\Services\JadwalService;
 use App\Services\PresensiService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -40,6 +42,41 @@ class PresensiController extends Controller
                 ->where('status', JenisPengajuan::TugasLuar->value)
                 ->berimpitDengan($tanggal, $tanggal)->first(),
         ]);
+    }
+
+    public function gps(Request $request, PresensiService $service): JsonResponse
+    {
+        $data = $request->validate([
+            'jenis' => ['required', 'in:masuk,pulang'],
+            'tanggal' => ['required', 'date_format:Y-m-d'],
+            'lokasi' => ['required', 'string', 'max:60'],
+            'akurasi' => ['required', 'numeric', 'gt:0'],
+            'keterangan_lembur' => ['nullable', 'string', 'max:500'],
+            'alasan_pulang_cepat' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        try {
+            $hasil = DB::transaction(function () use ($data, $request, $service) {
+                $karyawan = Auth::guard('karyawan')->user()->newQuery()
+                    ->whereKey(Auth::guard('karyawan')->id())->lockForUpdate()->firstOrFail();
+                $hari = now()->toDateString();
+                $sesi = $service->sesiHariIni($karyawan, $hari);
+                if ($hari !== $data['tanggal'] || $sesi['selesai']
+                    || $data['jenis'] !== ($sesi['sudahMasuk'] ? 'pulang' : 'masuk')) {
+                    throw new AturanBisnisException('Status presensi berubah. Muat ulang dashboard.', 'sesi');
+                }
+
+                return $service->catat(
+                    $karyawan, $data['lokasi'], (float) $data['akurasi'], null, $request->ip(),
+                    $data['keterangan_lembur'] ?? null, $data['alasan_pulang_cepat'] ?? null,
+                    metode: 'gps',
+                );
+            });
+        } catch (AturanBisnisException $e) {
+            return response()->json(['ok' => false, 'pesan' => $e->getMessage(), 'kode' => $e->kode], 422);
+        }
+
+        return response()->json(['ok' => true, ...$hasil]);
     }
 
     public function store(PresensiRequest $request, PresensiService $service): JsonResponse

@@ -111,6 +111,12 @@ class PresensiLuarService
                 'luar_kantor' => true,
             ];
 
+            if ($presensi->metode === 'gps' && $tahan->foto_out) {
+                $pulang['metode'] = 'gps-foto';
+            } elseif ($tahan->jam_in && ! $tahan->foto_out && $tahan->jarak_out !== null) {
+                $pulang['metode'] = 'campuran';
+            }
+
             // Keputusan atas presensi ini mencakup lembur / pulang lebih awal di dalamnya.
             $disetujui = [
                 'diputuskan_oleh' => $user->getKey(), 'diputuskan_pada' => now(),

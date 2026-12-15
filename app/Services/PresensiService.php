@@ -144,6 +144,15 @@ class PresensiService
         // HR ditolak; yang ditandai diterima tetapi DITAHAN sampai Direksi menyetujui.
         $luar = ! $tugasLuar && ($jarak === null || $jarak > $kantor['radius']);
 
+        if ($metode === 'gps') {
+            if ($akurasi === null || ! is_finite($akurasi) || $akurasi <= 0) {
+                throw new AturanBisnisException('Akurasi lokasi belum tersedia. Coba lagi.', 'akurasi');
+            }
+            if ($jarak === null || $kantor['radius'] <= 0 || $jarak > $kantor['radius']) {
+                throw new AturanBisnisException('Absen langsung hanya tersedia di dalam area kantor yang diizinkan. Periksa lokasi lalu coba lagi.', 'radius');
+            }
+        }
+
         // QR membuktikan kehadiran DI kantor: radius ketat, tanpa pengecualian tugas luar/luar kantor.
         if ($metode === 'qr' && ($jarak === null || $jarak > $kantor['radius'])) {
             throw new AturanBisnisException('Lokasi Anda tidak sesuai dengan area kantor. Presensi dengan QR hanya dapat dilakukan di kantor.', 'radius');
@@ -336,7 +345,9 @@ class PresensiService
                 ];
             }
             if ($presensi->metode !== $metode) {
-                $ubah['metode'] = 'campuran'; // masuk dan pulang memakai metode berbeda (foto dan QR)
+                $ubah['metode'] = $presensi->metode === 'gps' || $metode === 'gps'
+                    ? $presensi->metode.'-'.$metode
+                    : 'campuran';
             }
             $presensi->update($ubah);
 

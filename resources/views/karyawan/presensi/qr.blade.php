@@ -17,6 +17,7 @@
         <div style="font-size:14px;color:var(--redam)">Pindai QR yang tampil di layar kantor. Tidak perlu foto.</div>
 
         <div id="statusLokasi" style="margin-top:12px;font-weight:600">Memeriksa lokasi…</div>
+        @include('karyawan.presensi.bantuan-lokasi')
         <div id="info" style="font-size:13px;color:var(--redam);margin-top:4px"></div>
 
         <div id="reader" style="width:100%;max-width:340px;margin:14px auto 0"></div>
@@ -63,8 +64,9 @@
             posisi = { lat: p.coords.latitude, lng: p.coords.longitude, akurasi: p.coords.accuracy };
             elStatus.textContent = posisi.akurasi <= AKURASI_MAKS ? 'Lokasi siap ✓' : 'Mencari sinyal GPS yang lebih baik…';
             coba();
-        }, () => {
-            elStatus.textContent = 'Izinkan akses lokasi di browser untuk melanjutkan.';
+        }, e => {
+            posisi = null;
+            elStatus.textContent = window.pesanLokasi(e);
         }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
         window.addEventListener('pagehide', () => navigator.geolocation.clearWatch(idPantau));
     }

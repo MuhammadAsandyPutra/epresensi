@@ -55,6 +55,7 @@
         </div>
 
         <div id="statusGps" class="status-gps cari"><ion-icon name="locate-outline"></ion-icon><span id="teksGps">Mencari lokasi Anda…</span></div>
+        @include('karyawan.presensi.bantuan-lokasi')
         <div id="peta"></div>
 
         <button id="tombol" type="button" class="btn btn-primary btn-block btn-lg mt-3" disabled>
@@ -142,7 +143,9 @@
     }
 
     function galatGps(e) {
-        const pesan = e.code === 1 ? 'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini di pengaturan browser.' : 'Lokasi tidak dapat dibaca. Pastikan GPS aktif.';
+        posisi = null;
+        perbarui();
+        const pesan = window.pesanLokasi(e);
         setStatus('salah', 'close-circle-outline', pesan);
     }
 
