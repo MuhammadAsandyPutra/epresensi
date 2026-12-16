@@ -1,0 +1,62 @@
+/* Tata letak dasar tetap dipakai bila Canvas tidak tersedia. */
+.dashboard .dashboard-header.kantor-aktif {
+    --lebar-kantor: clamp(158px, 49vw, 290px);
+    position: relative;
+    overflow: hidden;
+    display: block;
+    padding: 20px 0 18px 18px;
+    min-height: calc(var(--lebar-kantor) * .8 + 32px);
+    background: linear-gradient(90deg,#083c32 0%,#0b453af7 35%,transparent 88%),
+                linear-gradient(var(--langit),var(--ufuk));
+}
+.kantor-aktif .dashboard-profile {
+    position: relative;
+    width: calc(100% - var(--lebar-kantor) + 18px);
+    margin-bottom: 14px;
+}
+.kantor-aktif .keluar {
+    position: absolute;
+    right: 8px;
+    top: 6px;
+    background: #063f36bb;
+}
+.kantor-aktif :focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.kantor-visual {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: var(--lebar-kantor);
+    aspect-ratio: 5 / 4;
+}
+.kantor-visual canvas {
+    position: relative;
+    width: 100%;
+    height: auto;
+    touch-action: pan-y pinch-zoom;
+    cursor: grab;
+}
+.kantor-visual canvas:active { cursor: grabbing; }
+.kantor-awan {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 8% 4% at 22% 22%, #ffffff66 96%, transparent),
+        radial-gradient(ellipse 5% 5% at 25% 20%, #ffffff66 96%, transparent),
+        radial-gradient(ellipse 9% 3% at 45% 11%, #ffffff5c 96%, transparent),
+        radial-gradient(ellipse 5% 4% at 43% 10%, #ffffff5c 96%, transparent),
+        radial-gradient(ellipse 9% 3% at 89% 31%, #ffffff63 96%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .kantor-bergerak .kantor-awan { animation: awan-bprs 9s ease-in-out infinite alternate; }
+}
+@keyframes awan-bprs { from { transform: translateX(-6%); } to { transform: translateX(5%); } }
+.kantor-panel { position: relative; display:flex; gap:8px; align-items:center; flex-wrap:wrap; width:fit-content; max-width:calc(100% - var(--lebar-kantor) + 10px); }
+.kantor-panel time { font-size:22px; font-weight:650; font-variant-numeric:tabular-nums; }
+.kantor-panel small { font-size:11px; color:#dbf3e6; }
+.kantor-panel button { display:grid; place-items:center; width:40px; height:40px; padding:0; border-radius:50%; background:#ffffff18; border:1px solid #ffffff52; font-size:20px; color:white; cursor:pointer; }
+@media(max-width:600px) {
+    .kantor-aktif .dashboard-profile { flex-direction:column; align-items:flex-start; gap:9px; }
+    .kantor-aktif .nama { font-size:18px; line-height:1.22; }
+    .kantor-aktif .dashboard-avatar { width:46px; height:46px; }
+    .kantor-panel time { flex-basis:100%; font-size:20px; }
+    .kantor-aktif .kantor-visual { bottom: 4px; }
+}
