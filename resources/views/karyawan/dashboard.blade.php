@@ -4,6 +4,7 @@
 
 @push('head')
 <link rel="stylesheet" href="{{ asset('assets/css/dashboard.css') }}?v={{ @filemtime(public_path('assets/css/dashboard.css')) }}">
+<link rel="stylesheet" href="{{ asset('assets/css/kantor-3d.css') }}?v={{ @filemtime(public_path('assets/css/kantor-3d.css')) }}">
 @if ($pengumumanAktif->isNotEmpty())
 <link rel="stylesheet" href="{{ asset('assets/css/pengumuman-dashboard.css') }}?v={{ @filemtime(public_path('assets/css/pengumuman-dashboard.css')) }}">
 @endif
@@ -11,14 +12,19 @@
 
 @section('content')
 @php
-    $jam = now()->hour;
-    $salam = $jam < 11 ? 'pagi' : ($jam < 15 ? 'siang' : ($jam < 18 ? 'sore' : 'malam'));
+    $waktuKantor = now('Asia/Makassar');
+    $jam = $waktuKantor->hour;
+    $salam = ($jam < 5 || $jam >= 19) ? 'malam' : ($jam < 11 ? 'pagi' : ($jam < 15 ? 'siang' : 'sore'));
     $status = $hariIni['status'];
     $presensi = $hariIni['presensi'];
 @endphp
 
 <div class="dashboard" data-dashboard-url="{{ route('dashboard') }}">
     <header class="kepala-beranda dashboard-header">
+        <div class="kantor-visual" hidden data-waktu="{{ $waktuKantor->timestamp }}">
+            <div class="kantor-awan" aria-hidden="true"></div>
+            <canvas width="600" height="480" role="img" aria-label="Miniatur kantor BPRS"></canvas>
+        </div>
         <div class="dashboard-profile">
             <a class="avatar-link" href="{{ route('profil.edit') }}" aria-label="Buka profil">
                 <img src="{{ $karyawan->foto ? route('berkas.profil', $karyawan) : asset('assets/img/no_photo.png') }}"
@@ -30,6 +36,11 @@
                 <h1 class="nama">{{ $karyawan->nama_lengkap }}</h1>
                 <div class="meta">{{ $karyawan->jabatan }}{{ $karyawan->departemen ? ' · '.$karyawan->departemen->nama_dept : '' }}</div>
             </div>
+        </div>
+        <div class="kantor-panel" hidden>
+            <time><span>{{ $waktuKantor->format('H:i') }}</span> <small>WITA</small></time>
+            <button type="button" data-putar aria-label="Putar miniatur kantor" title="Putar miniatur kantor">↻</button>
+            <button type="button" data-awan aria-label="Jeda awan" title="Jeda awan">Ⅱ</button>
         </div>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
@@ -220,5 +231,6 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('assets/js/kantor-3d.js') }}?v={{ @filemtime(public_path('assets/js/kantor-3d.js')) }}" defer></script>
 <script src="{{ asset('assets/js/dashboard.js') }}?v={{ @filemtime(public_path('assets/js/dashboard.js')) }}" defer></script>
 @endpush
