@@ -70,3 +70,40 @@ body { background: #f2f5f3; color: var(--teks); }
 /* Tombol sekunder (garis hijau, latar putih): warna teks harus ikut !important agar tidak kalah oleh .tombol-hijau */
 .tombol-hijau.garis { background: #fff; color: var(--hijau) !important; border: 1px solid var(--hijau); margin-top: 8px; }
 .fab-baru { position: fixed; right: 18px; bottom: 90px; background: var(--emas); color: #1b1b1b; width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 6px 16px rgba(0,0,0,.2); z-index: 20; }
+
+html.tarik-aktif { overscroll-behavior-y: contain; }
+.tarik-refresh {
+    position:fixed; top:calc(8px + env(safe-area-inset-top)); left:50%; z-index:10000;
+    pointer-events:none; white-space:nowrap; padding:10px 16px; color:white;
+    background:var(--hijau-tua); border:1px solid var(--emas); border-radius:30px;
+    box-shadow:0 5px 18px #103b2a33; font-size:13px; font-weight:600;
+}
+.avatar-link { position:relative; flex:none; display:block; }
+.avatar-link .lencana-avatar:not([hidden]) {
+    position:absolute; bottom:-3px; right:-4px; display:grid; place-items:center;
+    background:linear-gradient(145deg,#fff1ae,#e7ad3c); color:#422907;
+    width:25px; height:25px; border-radius:50%; border:2px solid var(--hijau-tua);
+    font-size:16px; box-shadow:0 2px 5px #0003;
+}
+.profil-saya { max-width:620px; margin:auto; padding-top:2px; overflow-wrap:anywhere; }
+.profil-saya .kartu { padding:19px; box-shadow:0 4px 16px #103b2a08; }
+.profil-saya .identitas {
+    background:radial-gradient(circle at 100% 0%,#ffffff10 0 24%,transparent 24.3% 31%,#ffffff08 31.3% 39%, transparent 39.3%),
+        linear-gradient(120deg,#103b2a,#216448);
+    color:#fff;
+}
+.profil-ringkas { display:flex; align-items:center; gap:15px; }
+.profil-ringkas img { object-fit:cover; border:3px solid #efd398; flex:none; }
+.profil-saya h1 { font-size:20px; line-height:1.25; color:white; margin:4px 0; }
+.identitas small { color:#ffe3aa; font-weight:600; letter-spacing:1px; }
+.identitas dl { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:16px 0 0; padding-top:14px; border-top:1px solid #ffffff36; }
+.identitas dt { font-size:12px; color:#cfebdc; font-weight:400; }
+.identitas dd { margin:2px 0 0; font-weight:600; }
+.profil-saya h2 { display:flex; align-items:center; gap:9px; font-size:17px; color:var(--hijau-tua); margin:0 0 14px; }
+.profil-saya h2 ion-icon { font-size:21px; color:var(--hijau); }
+.profil-saya .form-control { background:#f5f8f6; border:1px solid #d5e2db; padding:10px 12px; height:auto; font-size:16px; color:#183628; }
+.profil-saya .form-control:focus { border-color:var(--hijau); }
+.profil-saya .form-control[type=file] { font-size:13px; }
+.profil-saya .btn { border-radius:12px; min-height:44px; }
+.profil-saya #ganti-sandi,.profil-saya #biometrik { scroll-margin-top:68px; }
+.profil-saya .petunjuk { font-size:13px; color:#52685d; margin:-7px 0 12px; }

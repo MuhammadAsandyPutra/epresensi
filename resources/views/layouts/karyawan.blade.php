@@ -50,6 +50,7 @@
     <script src="{{ asset('assets/js/plugins/owl-carousel/owl.carousel.min.js') }}"></script>
     <script src="{{ asset('assets/js/base.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script defer src="{{ asset('assets/js/tarik-refresh.js') }}?v={{ @filemtime(public_path('assets/js/tarik-refresh.js')) }}"></script>
     @stack('scripts')
 </body>
 
