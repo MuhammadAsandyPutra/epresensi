@@ -11,24 +11,13 @@
     const skies = [['#58b9bb','#ffe7a3'], ['#309bd2','#bfeee7'], ['#ad6175','#ffb657'], ['#102347','#45558b']];
     const periods = ['pagi','siang','sore','malam'];
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const pause = panel.querySelector('[data-awan]');
-    let phase = -1, angle = .53, drag = null, visible = true, paused = false;
-    try { paused = localStorage.getItem('bprs.awan') === 'jeda'; } catch {}
+    let phase = -1, angle = .53, drag = null, visible = true;
 
     function motion() {
         const night = phase === 3;
         visual.querySelector('.kantor-awan').hidden = night;
-        pause.hidden = reduced.matches || night;
-        pause.textContent = paused ? '▶' : 'Ⅱ';
-        pause.title = paused ? 'Gerakkan awan' : 'Jeda awan';
-        pause.setAttribute('aria-label', pause.title);
-        visual.classList.toggle('kantor-bergerak', !pause.hidden && !paused && visible && !document.hidden);
+        visual.classList.toggle('kantor-bergerak', !reduced.matches && !night && visible && !document.hidden);
     }
-    pause.addEventListener('click', () => {
-        paused = !paused;
-        try { localStorage.setItem('bprs.awan', paused ? 'jeda' : 'jalan'); } catch {}
-        motion();
-    });
     reduced.addEventListener?.('change', motion);
 
     // Waktu awal dari Laravel. Jam di sini hanya untuk tampilan.
@@ -106,7 +95,6 @@
         angle = Math.max(.12, Math.min(1.12, angle + delta));
         draw();
     }
-    panel.querySelector('[data-putar]').addEventListener('click', () => rotate(angle > .89 ? -.78 : .26));
     canvas.addEventListener('pointerdown', event => {
         if (!event.isPrimary || event.button !== 0) return;
         canvas.setPointerCapture(event.pointerId);

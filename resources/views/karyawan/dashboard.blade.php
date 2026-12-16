@@ -39,8 +39,6 @@
         </div>
         <div class="kantor-panel" hidden>
             <time><span>{{ $waktuKantor->format('H:i') }}</span> <small>WITA</small></time>
-            <button type="button" data-putar aria-label="Putar miniatur kantor" title="Putar miniatur kantor">↻</button>
-            <button type="button" data-awan aria-label="Jeda awan" title="Jeda awan">Ⅱ</button>
         </div>
         <form method="POST" action="{{ route('logout') }}">
             @csrf

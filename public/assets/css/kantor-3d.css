@@ -52,7 +52,6 @@
 .kantor-panel { position: relative; display:flex; gap:8px; align-items:center; flex-wrap:wrap; width:fit-content; max-width:calc(100% - var(--lebar-kantor) + 10px); }
 .kantor-panel time { font-size:22px; font-weight:650; font-variant-numeric:tabular-nums; }
 .kantor-panel small { font-size:11px; color:#dbf3e6; }
-.kantor-panel button { display:grid; place-items:center; width:40px; height:40px; padding:0; border-radius:50%; background:#ffffff18; border:1px solid #ffffff52; font-size:20px; color:white; cursor:pointer; }
 @media(max-width:600px) {
     .kantor-aktif .dashboard-profile { flex-direction:column; align-items:flex-start; gap:9px; }
     .kantor-aktif .nama { font-size:18px; line-height:1.22; }
