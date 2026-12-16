@@ -190,6 +190,13 @@
 
                 const baru = Array.isArray(data.baru) ? data.baru.map(item => text(item?.nama)).filter(Boolean) : [];
                 const terbaru = text(data.terbaru?.nama);
+                const emblem = dashboard.querySelector('.lencana-avatar');
+                if (emblem && data.jumlah && terbaru && /^[a-z-]+$/.test(data.terbaru.ikon)) {
+                    emblem.querySelector('ion-icon').setAttribute('name', data.terbaru.ikon);
+                    emblem.parentElement.title = 'Lencana terbaru · ' + terbaru;
+                    emblem.parentElement.setAttribute('aria-label', 'Buka profil. Lencana terbaru ' + terbaru);
+                    emblem.hidden = false;
+                }
                 latest.textContent = baru.length ? 'Selamat! Pencapaian baru: ' + baru.join(', ')
                     : terbaru ? 'Badge terbaru: ' + terbaru : 'Mulai dengan presensi masuk dan pulang lengkap.';
                 content.hidden = false;

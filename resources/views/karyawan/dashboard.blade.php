@@ -20,8 +20,11 @@
 <div class="dashboard" data-dashboard-url="{{ route('dashboard') }}">
     <header class="kepala-beranda dashboard-header">
         <div class="dashboard-profile">
-            <img src="{{ $karyawan->foto ? route('berkas.profil', $karyawan) : asset('assets/img/no_photo.png') }}"
+            <a class="avatar-link" href="{{ route('profil.edit') }}" aria-label="Buka profil">
+                <img src="{{ $karyawan->foto ? route('berkas.profil', $karyawan) : asset('assets/img/no_photo.png') }}"
                  alt="Foto profil" class="rounded-circle dashboard-avatar" width="56" height="56">
+                <span class="lencana-avatar" hidden aria-hidden="true"><ion-icon></ion-icon></span>
+            </a>
             <div class="dashboard-profile-copy">
                 <div class="sapaan">Selamat {{ $salam }},</div>
                 <h1 class="nama">{{ $karyawan->nama_lengkap }}</h1>

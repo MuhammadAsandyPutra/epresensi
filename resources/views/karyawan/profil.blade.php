@@ -4,14 +4,25 @@
 @section('header', 'Profil Saya')
 
 @section('content')
-<div class="kartu text-center" style="margin-top:12px">
-    <img src="{{ $karyawan->foto ? route('berkas.profil', $karyawan) : asset('assets/img/no_photo.png') }}" alt="Foto" class="rounded-circle" width="88" height="88" style="object-fit:cover">
-    <div style="font-size:18px;font-weight:700;margin-top:8px">{{ $karyawan->nama_lengkap }}</div>
-    <div style="font-size:13px;color:var(--redam)">NIK {{ $karyawan->nik }} · {{ $karyawan->jabatan }}</div>
-    <div style="font-size:13px;color:var(--redam)">{{ $karyawan->departemen?->nama_dept }} · {{ $karyawan->cabang?->nama_cabang }}</div>
-</div>
+<div class="profil-saya">
+<section class="kartu identitas">
+    <div class="profil-ringkas">
+        <img id="pratinjau-foto" src="{{ $karyawan->foto ? route('berkas.profil', $karyawan) : asset('assets/img/no_photo.png') }}" alt="Foto profil" class="rounded-circle" width="76" height="76">
+        <div>
+            <small>NIK {{ $karyawan->nik }}</small>
+            <h1>{{ $karyawan->nama_lengkap }}</h1>
+            <div>{{ $karyawan->jabatan }}</div>
+        </div>
+    </div>
+    <dl>
+        <div><dt>Departemen</dt><dd>{{ $karyawan->departemen?->nama_dept ?? '—' }}</dd></div>
+        <div><dt>Cabang</dt><dd>{{ $karyawan->cabang?->nama_cabang ?? '—' }}</dd></div>
+    </dl>
+</section>
 
-<form method="POST" action="{{ route('profil.update') }}" enctype="multipart/form-data" class="kartu form-mobile">
+<form method="POST" action="{{ route('profil.update') }}" enctype="multipart/form-data" class="form-mobile">
+    <section class="kartu">
+    <h2><ion-icon name="person-outline"></ion-icon>Data pribadi</h2>
     @csrf
     @method('PUT')
 
@@ -28,8 +39,10 @@
         <input type="file" id="foto" name="foto" class="form-control" accept="image/png,image/jpeg" style="padding:6px">
     </div>
 
-    <hr id="ganti-sandi">
-    <div style="font-weight:600;margin-bottom:6px">Ganti kata sandi <span class="text-muted" style="font-weight:400">(kosongkan bila tidak diganti)</span></div>
+    </section>
+    <section class="kartu" id="ganti-sandi">
+    <h2><ion-icon name="lock-closed-outline"></ion-icon>Ganti kata sandi</h2>
+    <p class="petunjuk">Kosongkan jika kata sandi tetap sama.</p>
     <div class="form-group">
         <label for="password_lama">Kata sandi lama</label>
         <input type="password" id="password_lama" name="password_lama" class="form-control" autocomplete="current-password">
@@ -43,13 +56,14 @@
         <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" autocomplete="new-password">
     </div>
 
-    <button type="submit" class="btn btn-primary btn-block btn-lg">Simpan Perubahan</button>
+    </section>
+    <div class="px-3"><button type="submit" class="btn btn-primary btn-block btn-lg">Simpan Perubahan</button></div>
 </form>
 
 @php $sandiBawaan = $karyawan->sandiBelumDiganti(); @endphp
 <div class="kartu" id="biometrik">
-    <div style="font-weight:700">Login biometrik</div>
-    <div style="font-size:13px;color:var(--redam);margin:2px 0 10px">Masuk dengan Face ID, sidik jari, atau PIN perangkat. Data biometrik tetap di perangkat Anda dan tidak dikirim ke server.</div>
+    <h2><ion-icon name="finger-print-outline"></ion-icon>Login biometrik</h2>
+    <div style="font-size:13px;color:#52685d;margin:2px 0 10px">Masuk dengan Face ID, sidik jari, atau PIN perangkat. Data biometrik tetap di perangkat Anda dan tidak dikirim ke server.</div>
 
     @if ($sandiBawaan)
         <div class="alert alert-warning" role="alert" style="font-size:13px">Ganti kata sandi bawaan dulu (bagian di atas), lalu Anda bisa mengaktifkan biometrik.</div>
@@ -60,12 +74,12 @@
                 @method('DELETE')
                 <div>
                     <div style="font-weight:600;font-size:14px">{{ $pk->nama }}</div>
-                    <div style="font-size:12px;color:var(--redam)">Didaftarkan {{ $pk->created_at?->translatedFormat('d M Y') }}{{ $pk->terakhir_dipakai ? ' · terakhir dipakai '.$pk->terakhir_dipakai->diffForHumans() : '' }}</div>
+                    <div style="font-size:12px;color:#52685d">Didaftarkan {{ $pk->created_at?->translatedFormat('d M Y') }}{{ $pk->terakhir_dipakai ? ' · terakhir dipakai '.$pk->terakhir_dipakai->diffForHumans() : '' }}</div>
                 </div>
                 <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
             </form>
         @empty
-            <div style="font-size:13px;color:var(--redam);margin-bottom:8px">Belum ada perangkat yang terdaftar.</div>
+            <div style="font-size:13px;color:#52685d;margin-bottom:8px">Belum ada perangkat yang terdaftar.</div>
         @endforelse
 
         <button type="button" id="tombol-aktifkan-biometrik" class="btn btn-primary btn-block mt-2">Daftarkan perangkat ini</button>
@@ -76,6 +90,7 @@
     @csrf
     <button type="submit" class="btn btn-outline-danger btn-block mb-3">Keluar dari akun</button>
 </form>
+</div>
 @include('partials.pengingat-keamanan')
 @endsection
 
@@ -83,6 +98,20 @@
 <script src="{{ asset('assets/js/passkey.js') }}?v={{ @filemtime(public_path('assets/js/passkey.js')) }}"></script>
 <script>
     (function () {
+        const foto = document.getElementById('foto');
+        const preview = document.getElementById('pratinjau-foto');
+        const original = preview.src;
+        let temporary;
+        foto.addEventListener('change', () => {
+            if (temporary) URL.revokeObjectURL(temporary);
+            const file = foto.files[0];
+            const invalid = file && (!['image/jpeg','image/png'].includes(file.type) || file.size > 2097152);
+            foto.setCustomValidity(invalid ? 'Pilih gambar JPG atau PNG maksimal 2 MB.' : '');
+            temporary = file && !invalid ? URL.createObjectURL(file) : null;
+            preview.src = temporary || original;
+            if (invalid) foto.reportValidity();
+        });
+
         var tombol = document.getElementById('tombol-aktifkan-biometrik');
 
         async function aktifkanBiometrik() {
