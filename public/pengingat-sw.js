@@ -1,7 +1,7 @@
 self.addEventListener('push', event => {
     event.waitUntil(self.registration.showNotification('E-Presensi BPRS', {
         body: event.data?.text() || 'Periksa status absen pulang Anda.',
-        tag: 'pengingat-pulang'
+        tag: event.data?.text().startsWith('[Uji coba]') ? 'uji-admin' : 'pengingat-pulang'
     }));
 });
 self.addEventListener('notificationclick', event => {

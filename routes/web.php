@@ -153,6 +153,8 @@ Route::prefix('panel')->name('panel.')->group(function () {
 
     // Konfigurasi sistem: khusus Admin
     Route::middleware(['auth:user', 'role:admin'])->group(function () {
+        Route::get("/uji-notifikasi", [Admin\UjiNotifikasiController::class, "index"])->name("uji.index");
+        Route::post("/uji-notifikasi", [Admin\UjiNotifikasiController::class, "kirim"])->middleware("throttle:5,1")->name("uji.kirim");
         Route::resource('cabang', Admin\CabangController::class)->except('show')->parameters(['cabang' => 'cabang']);
         Route::resource('jam-kerja', Admin\JamKerjaController::class)->except('show')->parameters(['jam-kerja' => 'jamKerja']);
         Route::get('/log', [Admin\LogController::class, 'index'])->name('log');

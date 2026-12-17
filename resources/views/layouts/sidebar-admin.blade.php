@@ -46,6 +46,7 @@
 
                 @if ($user->isAdmin())
                     <li class="nav-item mt-3"><span class="nav-link text-secondary text-uppercase fs-5 fw-bold">Konfigurasi (Admin)</span></li>
+                    <li class="nav-item"><a class="nav-link {{ $menu('panel.uji.*') }}" href="{{ route('panel.uji.index') }}"><span class="nav-link-icon"><i class="ti ti-bell"></i></span>Uji Notifikasi</a></li>
                     <li class="nav-item"><a class="nav-link {{ $menu('panel.cabang.*') }}" href="{{ route('panel.cabang.index') }}"><span class="nav-link-icon"><i class="ti ti-map-2"></i></span><span class="nav-link-title">Lokasi Kantor</span></a></li>
                     <li class="nav-item"><a class="nav-link {{ $menu('panel.jam-kerja.*') }}" href="{{ route('panel.jam-kerja.index') }}"><span class="nav-link-icon"><i class="ti ti-clock"></i></span><span class="nav-link-title">Jam Kerja</span></a></li>
                     <li class="nav-item"><a class="nav-link {{ $menu('panel.pengguna.*') }}" href="{{ route('panel.pengguna.index') }}"><span class="nav-link-icon"><i class="ti ti-user-shield"></i></span><span class="nav-link-title">Akun Panel</span></a></li>
