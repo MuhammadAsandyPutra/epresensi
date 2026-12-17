@@ -39,7 +39,23 @@
                         @elseif ($p->jenis()->bisaBerdokumen() && $p->lampiran)<div class="mt-1"><span class="badge bg-green-lt" title="Ada surat/lampiran; periksa kesahihannya">Berdokumen</span></div>@endif
                         @if ($p->hari_pinjam > 0)<div class="text-secondary small">Pinjam {{ $p->hari_pinjam }} hr dari jatah {{ \Illuminate\Support\Carbon::parse($p->tgl_izin)->year + 1 }}</div>@endif</td>
                     <td>{{ $p->tgl_izin->translatedFormat('d M Y') }}@if ($p->tgl_selesai && ! $p->tgl_selesai->isSameDay($p->tgl_izin)) – {{ $p->tgl_selesai->translatedFormat('d M Y') }}@endif
-                        <div class="text-secondary small">{{ $p->jumlah_hari }} hari kerja</div></td>
+                        <div class="text-secondary small">{{ $p->jumlah_hari }} hari kerja</div>
+                        @if ($user->isAdmin() && $p->jenis() === \App\Enums\JenisPengajuan::Cuti && in_array($p->status_approved->value, \App\Enums\StatusPengajuan::aktif(), true))
+                            <details class="mt-2">
+                                <summary class="text-primary" style="cursor:pointer">Koreksi tanggal</summary>
+                                <form class="mt-2 p-3 border rounded" style="width:260px;white-space:normal" method="POST" action="{{ route('panel.pengajuan.tanggal', $p) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="asal" value="{{ $p->tgl_izin->toDateString() }} / {{ ($p->tgl_selesai ?? $p->tgl_izin)->toDateString() }} / {{ $p->status_approved->value }}">
+                                    <label class="form-label">Mulai<input class="form-control" type="date" name="tgl_izin" required value="{{ $p->tgl_izin->toDateString() }}"></label>
+                                    <label class="form-label">Selesai<input class="form-control" type="date" name="tgl_selesai" required value="{{ ($p->tgl_selesai ?? $p->tgl_izin)->toDateString() }}"></label>
+                                    <label class="form-label">Alasan koreksi<textarea class="form-control" name="alasan" required minlength="5" maxlength="150"></textarea></label>
+                                    <p class="small text-secondary">Saldo dihitung ulang. HR dan Direksi perlu meninjau kembali.</p>
+                                    <button class="btn btn-primary btn-sm">Simpan koreksi</button>
+                                </form>
+                            </details>
+                        @endif
+                    </td>
                     <td style="max-width:280px;white-space:normal">@if ($p->lokasi_tugas)<div class="fw-bold"><i class="ti ti-map-pin"></i> {{ $p->lokasi_tugas }}</div>@endif{{ $p->keterangan }}
                         @if ($p->lampiran)<div><a href="{{ route('berkas.lampiran', $p) }}" target="_blank" rel="noopener"><i class="ti ti-paperclip"></i> Lampiran</a></div>@endif
                         @if ($p->catatan_hr)<div class="text-secondary small">Catatan Direksi: {{ $p->catatan_hr }}</div>@endif</td>

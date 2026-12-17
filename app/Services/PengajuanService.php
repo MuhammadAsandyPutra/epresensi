@@ -54,7 +54,7 @@ class PengajuanService
     }
 
     /** Validasi dan kalkulasi yang sama untuk pratinjau dan penyimpanan, tanpa menulis data. */
-    public function pratinjau(Karyawan $karyawan, array $data, ?UploadedFile $lampiran = null): array
+    public function pratinjau(Karyawan $karyawan, array $data, ?UploadedFile $lampiran = null, ?int $kecuali = null): array
     {
         $jenis = JenisPengajuan::from((int) $data['jenis']);
         $mulai = Carbon::parse($data['tgl_izin'])->startOfDay();
@@ -77,7 +77,7 @@ class PengajuanService
             if ($mulai->lt($hariIni->copy()->subDays($mundur))) {
                 throw new AturanBisnisException("Pengajuan sakit hanya dapat dibuat mundur maksimal {$mundur} hari.");
             }
-        } elseif ($mulai->lt($hariIni)) {
+        } elseif ($kecuali === null && $mulai->lt($hariIni)) {
             throw new AturanBisnisException('Tanggal pengajuan tidak boleh sebelum hari ini.');
         }
 
@@ -87,6 +87,7 @@ class PengajuanService
         }
 
         $bentrok = PengajuanIzin::query()->where('nik', $karyawan->nik)->berlaku()
+            ->when($kecuali, fn ($q) => $q->whereKeyNot($kecuali))
             ->berimpitDengan($mulai->toDateString(), $selesai->toDateString())->exists();
         if ($bentrok) {
             throw new AturanBisnisException('Sudah ada pengajuan lain pada tanggal tersebut.');
@@ -99,7 +100,7 @@ class PengajuanService
             if ($mulai->year !== $selesai->year) {
                 throw new AturanBisnisException('Pengajuan yang memotong cuti tidak boleh lintas tahun; ajukan terpisah per tahun.');
             }
-            $pinjam = $this->periksaSaldo($karyawan, $mulai->year, $hari, $jenis);
+            $pinjam = $this->periksaSaldo($karyawan, $mulai->year, $hari, $jenis, $kecuali);
         }
 
         $lokasiTugas = null;
@@ -110,8 +111,8 @@ class PengajuanService
             }
         }
 
-        $saldo = $this->rincianCuti($karyawan, $mulai->year);
-        $saldoDepan = $this->rincianCuti($karyawan, $mulai->year + 1);
+        $saldo = $this->rincianCuti($karyawan, $mulai->year, $kecuali);
+        $saldoDepan = $this->rincianCuti($karyawan, $mulai->year + 1, $kecuali);
 
         return [
             'jenis' => $jenis->value, 'jenis_label' => $jenis->label(),
@@ -164,9 +165,9 @@ class PengajuanService
      *
      * @throws AturanBisnisException
      */
-    private function periksaSaldo(Karyawan $karyawan, int $tahun, int $hari, JenisPengajuan $jenis): int
+    private function periksaSaldo(Karyawan $karyawan, int $tahun, int $hari, JenisPengajuan $jenis, ?int $kecuali): int
     {
-        $r = $this->rincianCuti($karyawan, $tahun);
+        $r = $this->rincianCuti($karyawan, $tahun, $kecuali);
         $sisa = max(0, $r['sisa']);
         if ($hari <= $sisa) {
             return 0;
@@ -174,7 +175,7 @@ class PengajuanService
 
         // Tambahan luapan ke tahun berikutnya akibat pengajuan ini (memperhitungkan luapan yang sudah ada).
         $pinjam = max(0, $r['terpakai'] + $hari - $r['jatah']) - max(0, $r['terpakai'] - $r['jatah']);
-        $sisaDepan = max(0, $this->rincianCuti($karyawan, $tahun + 1)['sisa']);
+        $sisaDepan = max(0, $this->rincianCuti($karyawan, $tahun + 1, $kecuali)['sisa']);
         if ($pinjam <= $sisaDepan) {
             return $pinjam;
         }
@@ -197,14 +198,15 @@ class PengajuanService
      *
      * @return array{jatah: int, sendiri: int, luapan: int, terpakai: int, sisa: int}  sisa dapat negatif pada data lama
      */
-    public function rincianCuti(Karyawan $karyawan, int $tahun): array
+    public function rincianCuti(Karyawan $karyawan, int $tahun, ?int $kecuali = null): array
     {
         $jatah = $karyawan->jatahCutiTahunan();
         $awal = $tahun - self::TAHUN_MUNDUR;
 
         // Satu query; batas atas "< 1 Jan tahun berikutnya" agar benar baik untuk kolom DATE maupun DATETIME.
         $perTahun = [];
-        PengajuanIzin::query()->where('nik', $karyawan->nik)->berlaku()->where('potong_cuti', true)
+        PengajuanIzin::query()->where('nik', $karyawan->nik)->berlaku()
+            ->when($kecuali, fn ($q) => $q->whereKeyNot($kecuali))->where('potong_cuti', true)
             ->where('tgl_izin', '>=', $awal.'-01-01')->where('tgl_izin', '<', ($tahun + 1).'-01-01')
             ->get(['tgl_izin', 'jumlah_hari'])
             ->each(function (PengajuanIzin $p) use (&$perTahun) {

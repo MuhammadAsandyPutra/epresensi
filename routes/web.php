@@ -30,6 +30,7 @@ Route::middleware('guest:karyawan')->group(function () {
 
 // 'sandi.diganti': karyawan yang belum mengganti sandi bawaan hanya bisa membuka Profil (lihat WajibGantiSandi).
 Route::middleware(['auth:karyawan', 'sandi.diganti'])->group(function () {
+    Route::match(["post", "delete"], "/pengingat-pulang", Karyawan\PengingatController::class)->middleware("throttle:30,1")->name("pengingat");
     Route::post('/logout', [KaryawanLoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [Karyawan\DashboardController::class, 'index'])->name('dashboard');
 
@@ -97,6 +98,9 @@ Route::prefix('panel')->name('panel.')->group(function () {
         Route::get('/kpi/csv', [Admin\KpiController::class, 'csv'])->name('kpi.csv');
         Route::get('/kpi/{karyawan}', [Admin\KpiController::class, 'show'])->name('kpi.show');
     });
+
+    Route::patch('/pengajuan/{pengajuan}/tanggal', [Admin\PengajuanController::class, 'tanggal'])
+        ->middleware(['auth:user', 'role:admin'])->name('pengajuan.tanggal');
 
     // Keputusan izin/sakit/cuti/tugas luar, lembur, dan pulang lebih awal: khusus Direksi.
     // (Ingin Admin ikut bisa memutuskan? ubah 'role:direksi' menjadi 'role:direksi,admin'

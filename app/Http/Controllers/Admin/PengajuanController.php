@@ -52,6 +52,49 @@ class PengajuanController extends Controller
         ]);
     }
 
+    public function tanggal(Request $request, PengajuanIzin $pengajuan): RedirectResponse
+    {
+        $data = $request->validate([
+            'tgl_izin' => ['required', 'date_format:Y-m-d', 'after_or_equal:1900-01-01'],
+            'tgl_selesai' => ['required', 'date_format:Y-m-d', 'after_or_equal:tgl_izin'],
+            'alasan' => ['required', 'string', 'min:5', 'max:150'],
+            'asal' => ['required', 'string'],
+        ]);
+
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($pengajuan, $data) {
+                $k = $pengajuan->karyawan()->lockForUpdate()->firstOrFail();
+                $p = PengajuanIzin::query()->berlaku()->where('status', JenisPengajuan::Cuti->value)
+                    ->lockForUpdate()->findOrFail($pengajuan->id);
+                $lama = $p->tgl_izin->toDateString().' / '.($p->tgl_selesai ?? $p->tgl_izin)->toDateString();
+                $baru = $data['tgl_izin'].' / '.$data['tgl_selesai'];
+                if ($data['asal'] !== $lama.' / '.$p->status_approved->value || $lama === $baru) {
+                    throw new AturanBisnisException('Tanggal sama atau data berubah. Periksa kembali rentang cuti.');
+                }
+                $r = $this->service->pratinjau($k, ['jenis' => JenisPengajuan::Cuti->value] + $data, null, $p->id);
+                $rentang = [$r['mulai'], $r['selesai']];
+                if (\App\Models\Presensi::where('nik', $k->nik)->whereBetween('tanggal_presensi', $rentang)->exists()
+                    || \App\Models\PresensiTahan::menunggu()->where('nik', $k->nik)->whereBetween('tanggal_presensi', $rentang)->exists()) {
+                    throw new AturanBisnisException('Tanggal cuti bertabrakan dengan presensi karyawan.');
+                }
+                $status = $p->status_approved->label();
+                if ($p->status_approved === StatusPengajuan::Disetujui) {
+                    $this->service->kembalikanKeMenunggu($p);
+                }
+                $p->update([
+                    'tgl_izin' => $r['mulai'], 'tgl_selesai' => $r['selesai'],
+                    'jumlah_hari' => $r['hari'], 'hari_pinjam' => $r['pinjam'], 'potong_cuti' => true,
+                    'diketahui_hr_oleh' => null, 'diketahui_hr_pada' => null,
+                ]);
+                LogAktivitas::catat('cuti.koreksi', "#{$p->id} {$p->nik} ($status) $lama → $baru. ".$data['alasan']);
+            });
+        } catch (AturanBisnisException $e) {
+            return back()->with('galat', $e->getMessage());
+        }
+
+        return back()->with('sukses', 'Tanggal cuti diperbarui dan menunggu keputusan Direksi.');
+    }
+
     public function putuskan(KeputusanRequest $request, PengajuanIzin $pengajuan): RedirectResponse
     {
         $setuju = $request->input('keputusan') === 'setuju';
