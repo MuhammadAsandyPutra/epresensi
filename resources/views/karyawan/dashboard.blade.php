@@ -46,6 +46,9 @@
         </form>
     </header>
 
+    @if (count(array_filter(config('pengingat'))) === 3)
+        @include('karyawan.partials.pengingat')
+    @endif
     @includeWhen($pengumumanAktif->isNotEmpty(), 'karyawan.partials.dashboard-pengumuman')
 
     <div class="dashboard-layout">
