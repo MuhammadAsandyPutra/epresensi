@@ -57,6 +57,9 @@ class PulangCepatService
             'pulang_cepat_diputuskan_oleh' => $user->getKey(),
             'pulang_cepat_diputuskan_pada' => now(),
         ]);
+        if ($keputusan === StatusPengajuan::Disetujui) {
+            app(PushKaryawan::class)->disetujui($presensi->nik, 'pulang cepat');
+        }
     }
 
     /** Kosongkan presensi pulang (jam, foto, lokasi) dan pengajuannya; jam masuk tidak tersentuh. */

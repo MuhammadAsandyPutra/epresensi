@@ -35,6 +35,9 @@ class LemburService
             'lembur_diputuskan_oleh' => $user->getKey(),
             'lembur_diputuskan_pada' => now(),
         ]);
+        if ($keputusan === StatusPengajuan::Disetujui) {
+            app(PushKaryawan::class)->disetujui($presensi->nik, 'lembur');
+        }
     }
 
     /** Direksi membatalkan keputusan sebelumnya (kembali ke Menunggu). */

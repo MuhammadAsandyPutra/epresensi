@@ -1,6 +1,6 @@
 <details style="margin:12px 0;padding:14px 16px;background:white;border:1px solid #d9e5e2;border-radius:16px;color:#16493f;font-size:14px">
-    <summary style="cursor:pointer;font-weight:600">Pengingat absen pulang</summary>
-    <p>Terima notifikasi 10 menit sebelum jam pulang dan 5 menit sesudahnya jika belum absen pulang. Aktifkan hanya di perangkat pribadi. Pengingat tetap aktif setelah keluar dari akun.</p>
+    <summary style="cursor:pointer;font-weight:600">Notifikasi E-Presensi</summary>
+    <p>Terima notifikasi 10 menit sebelum jam pulang dan 5 menit sesudahnya jika belum absen pulang. Anda juga akan menerima pemberitahuan saat Direksi menyetujui pengajuan dan pengingat mengaji setiap hari pukul 16.00 WITA. Aktifkan hanya di perangkat pribadi. Pengingat tetap aktif setelah keluar dari akun.</p>
     <button id="atur-push" type="button" disabled style="background:#096958;color:white;border:0;padding:10px 16px;border-radius:10px">Aktifkan pengingat</button>
     <span id="pesan-push" role="status"></span>
 </details>

@@ -1,10 +1,14 @@
 self.addEventListener('push', event => {
+    const body = event.data?.text() || 'Periksa status absen pulang Anda.';
+    const approval = body.startsWith('Pengajuan ');
+    const tag = approval ? undefined : body.startsWith('Waktunya mengaji') ? 'mengaji'
+        : body.startsWith('[Uji coba]') ? 'uji-admin' : 'pengingat-pulang';
     event.waitUntil(self.registration.showNotification('E-Presensi BPRS', {
-        body: event.data?.text() || 'Periksa status absen pulang Anda.',
-        tag: event.data?.text().startsWith('[Uji coba]') ? 'uji-admin' : 'pengingat-pulang'
+        body, tag, data: { izin: body.startsWith('Pengajuan Anda') }
     }));
 });
 self.addEventListener('notificationclick', event => {
     event.notification.close();
-    event.waitUntil(self.clients.openWindow(new URL('dashboard', self.registration.scope).href));
+    const path = event.notification.data?.izin ? 'presensi/izin' : 'dashboard';
+    event.waitUntil(self.clients.openWindow(new URL(path, self.registration.scope).href));
 });
