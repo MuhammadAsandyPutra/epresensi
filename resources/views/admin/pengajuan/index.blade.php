@@ -36,10 +36,13 @@
                     <td><div class="fw-bold">{{ $p->karyawan?->nama_lengkap ?? $p->nik }}</div><div class="text-secondary small">{{ $p->nik }} · {{ $p->karyawan?->departemen?->nama_dept }}</div></td>
                     <td><span class="badge bg-{{ $p->jenis()->warna() }}-lt">{{ $p->jenis()->label() }}</span>
                         @if ($p->potong_cuti)<div class="mt-1"><span class="badge bg-orange-lt" title="Memotong jatah cuti tahunan">Memotong cuti</span></div>
+                        @elseif ($p->jenis()->maternitas())
+                            <div class="text-secondary small">Tanpa potongan cuti tahunan</div>
+                            @if ($p->jenis()->value === 6)<div class="text-warning">Verifikasi surat dokter</div>@endif
                         @elseif ($p->jenis()->bisaBerdokumen() && $p->lampiran)<div class="mt-1"><span class="badge bg-green-lt" title="Ada surat/lampiran; periksa kesahihannya">Berdokumen</span></div>@endif
                         @if ($p->hari_pinjam > 0)<div class="text-secondary small">Pinjam {{ $p->hari_pinjam }} hr dari jatah {{ \Illuminate\Support\Carbon::parse($p->tgl_izin)->year + 1 }}</div>@endif</td>
                     <td>{{ $p->tgl_izin->translatedFormat('d M Y') }}@if ($p->tgl_selesai && ! $p->tgl_selesai->isSameDay($p->tgl_izin)) – {{ $p->tgl_selesai->translatedFormat('d M Y') }}@endif
-                        <div class="text-secondary small">{{ $p->jumlah_hari }} hari kerja</div>
+                        <div class="text-secondary small">@if ($p->jenis()->maternitas()){{ (int) $p->tgl_izin->diffInDays($p->tanggalAkhir()) + 1 }} hari kalender · @endif{{ $p->jumlah_hari }} hari kerja</div>
                         @if ($user->isAdmin() && $p->jenis() === \App\Enums\JenisPengajuan::Cuti && in_array($p->status_approved->value, \App\Enums\StatusPengajuan::aktif(), true))
                             <details class="mt-2">
                                 <summary class="text-primary" style="cursor:pointer">Koreksi tanggal</summary>

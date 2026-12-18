@@ -7,15 +7,37 @@
     const start = q('tgl_izin'), end = q('tgl_selesai'), reason = q('keterangan'), file = q('lampiran'), location = q('lokasi_tugas');
     let reviewed = false, busy = false, estimateRequest = null, timer;
     submit.textContent = 'Tinjau pengajuan';
+    let previousKind;
     function policy() {
         const kind = form.querySelector('input[name="jenis"]:checked')?.value;
         const tugas = kind === '4';
+        const initial = kind === '5', extension = kind === '6';
+        const note = q('info-melahirkan');
+        note.hidden = !initial && !extension;
+        note.textContent = initial
+            ? 'Pilih tanggal mulai sesuai arahan dokter atau bidan dan koordinasi dengan HR. Tanggal akhir otomatis mencakup 3 bulan kalender, termasuk hari libur.'
+            : 'Mulai sehari setelah periode yang disetujui berakhir. Lampirkan surat dokter untuk kondisi khusus ibu atau anak. Total cuti maksimal 6 bulan sejak awal.';
+        end.readOnly = initial;
+        end.required = file.required = extension;
+        form.querySelector('label[for="tgl_selesai"]').textContent = initial ? 'Tanggal selesai (otomatis)' : extension ? 'Tanggal selesai (wajib)' : 'Tanggal selesai (opsional)';
+        form.querySelector('label[for="lampiran"]').textContent = extension ? 'Surat dokter (wajib)' : 'Lampiran pendukung';
+        if (initial) {
+            end.value = '';
+            if (start.value) {
+                const d = new Date(start.value+'T00:00:00Z');
+                const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+4, 0));
+                const finish = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+3, d.getUTCDate()-1));
+                end.value = new Date(Math.min(last,finish)).toISOString().slice(0,10);
+            }
+        } else if (previousKind === '5') end.value = '';
+        if (previousKind !== kind) scheduleEstimate();
+        previousKind = kind;
         q('leave-location').hidden = !tugas;
         location.required = tugas;
         reason.required = tugas;
         q('leave-reason-label').textContent = tugas ? '(wajib)' : '(opsional)';
         q('leave-reason-count').textContent = reason.value.length + '/500 karakter';
-        q('leave-policy').textContent = tugas ? 'Tugas luar tetap memerlukan presensi dari lokasi tugas setelah disetujui.'
+        q('leave-policy').textContent = initial || extension ? 'Saldo cuti tahunan tetap utuh. Hari kerja dihitung terpisah untuk rekap presensi.' : tugas ? 'Tugas luar tetap memerlukan presensi dari lokasi tugas setelah disetujui.'
             : kind === '3' ? 'Cuti mengurangi jatah tahunan. Kekurangan dipinjam dari tahun berikutnya jika tersedia.'
             : file.files.length && reason.value.trim().length >= 5 ? 'Izin/sakit berdokumen: tidak memotong cuti, setelah validasi server.'
             : 'Izin/sakit tanpa keterangan memadai dan surat pendukung memotong jatah cuti.';
@@ -57,7 +79,7 @@
             if(!response.ok) throw new Error(Object.values(result.errors||{}).flat().join(' ')||result.message||'Pengajuan tidak valid.');
             const d=result.data;
             if(!d||!Number.isInteger(d.hari)) throw new Error('Data pratinjau tidak valid.');
-            const values={...d,potong_cuti:d.potong_cuti?d.hari+' hari':'Tidak memotong',pinjam:d.pinjam+' hari',sisa_setelah:d.sisa_setelah+' hari',lampiran:d.lampiran?'Ada dokumen':'Tidak ada',hari:d.hari+' hari'};
+            const values={...d,potong_cuti:d.potong_cuti?d.hari+' hari':'Tidak memotong',pinjam:d.pinjam+' hari',sisa_setelah:d.sisa_setelah+' hari',lampiran:d.lampiran?'Ada dokumen':'Tidak ada',hari:([5,6].includes(d.jenis)?d.hari_kalender+' hari kalender · ':'')+d.hari+' hari kerja'};
             for(const node of review.querySelectorAll('[data-review]')) node.textContent=values[node.dataset.review]??'—';
             reviewed=true;fields.hidden=true;review.hidden=false;
             q('leave-step-title').textContent='Tinjau pengajuan';q('leave-step').textContent='Langkah 2/2';q('leave-step-bar').classList.add('done');

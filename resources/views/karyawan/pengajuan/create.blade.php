@@ -19,14 +19,15 @@
                         <label class="leave-type">
                             <input type="radio" name="jenis" value="{{ $j->value }}" @checked((string) old('jenis', 3) === (string) $j->value) required>
                             <span class="leave-type-body">
-                                <ion-icon name="{{ [1=>'document-text-outline',2=>'heart-outline',3=>'calendar-outline',4=>'briefcase-outline'][$j->value] }}" class="chip-{{ $j->warna() }}" aria-hidden="true"></ion-icon>
-                                <strong>{{ $j->label() }}</strong><small>{{ [1=>'Keperluan pribadi',2=>'Kondisi kesehatan',3=>'Cuti tahunan',4=>'Keperluan pekerjaan'][$j->value] }}</small>
+                                <ion-icon name="{{ [1=>'document-text-outline',2=>'heart-outline',3=>'calendar-outline',4=>'briefcase-outline',5=>'heart-circle-outline',6=>'add-circle-outline'][$j->value] }}" class="chip-{{ $j->warna() }}" aria-hidden="true"></ion-icon>
+                                <strong>{{ $j->label() }}</strong><small>{{ [1=>'Keperluan pribadi',2=>'Kondisi kesehatan',3=>'Cuti tahunan',4=>'Keperluan pekerjaan',5=>'3 bulan kalender',6=>'Dengan surat dokter'][$j->value] }}</small>
                             </span>
                         </label>
                     @endforeach
                 </div>
             </fieldset>
             <h3>Periode pengajuan</h3>
+            <p id="info-melahirkan" class="leave-info" hidden></p>
             <div class="leave-filter">
                 <div><label for="tgl_izin">Tanggal mulai</label><input type="date" id="tgl_izin" name="tgl_izin" class="form-control" value="{{ old('tgl_izin', now()->toDateString()) }}" required></div>
                 <div><label for="tgl_selesai">Tanggal selesai (opsional)</label><input type="date" id="tgl_selesai" name="tgl_selesai" class="form-control" value="{{ old('tgl_selesai') }}"></div>
@@ -40,7 +41,7 @@
         <div id="leave-review" hidden>
             <p class="leave-muted">Periksa informasi sebelum mengirim ke Direksi.</p>
             <dl class="leave-review-list">
-                @foreach (['jenis_label'=>'Jenis pengajuan','mulai'=>'Tanggal mulai','selesai'=>'Tanggal selesai','hari'=>'Durasi hari kerja','potong_cuti'=>'Dampak cuti','pinjam'=>'Pinjaman tahun depan','sisa_setelah'=>'Saldo setelah pengajuan','tahun'=>'Tahun saldo','lampiran'=>'Lampiran','lokasi_tugas'=>'Lokasi tugas','keterangan'=>'Keterangan'] as $key=>$label)
+                @foreach (['jenis_label'=>'Jenis pengajuan','mulai'=>'Tanggal mulai','selesai'=>'Tanggal selesai','hari'=>'Durasi','potong_cuti'=>'Dampak cuti','pinjam'=>'Pinjaman tahun depan','sisa_setelah'=>'Saldo setelah pengajuan','tahun'=>'Tahun saldo','lampiran'=>'Lampiran','lokasi_tugas'=>'Lokasi tugas','keterangan'=>'Keterangan'] as $key=>$label)
                     <div><dt>{{ $label }}</dt><dd data-review="{{ $key }}">—</dd></div>
                 @endforeach
             </dl>

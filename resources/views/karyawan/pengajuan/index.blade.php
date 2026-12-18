@@ -50,8 +50,8 @@
         @endphp
         <details class="leave-record" @if($unread && isset($filter['notifikasi'])) open @endif>
             <summary>
-                <span class="leave-icon chip-{{ $p->jenis()->warna() }}"><ion-icon name="{{ [1=>'document-text-outline',2=>'heart-outline',3=>'calendar-outline',4=>'briefcase-outline'][$p->jenis()->value] }}" aria-hidden="true"></ion-icon></span>
-                <span class="leave-record-copy"><strong>{{ $p->jenis()->label() }}</strong><small>{{ $p->tgl_izin->translatedFormat('d M Y') }} @if ($p->tgl_selesai && ! $p->tgl_selesai->isSameDay($p->tgl_izin)) – {{ $p->tgl_selesai->translatedFormat('d M Y') }} @endif</small><small>{{ $p->jumlah_hari }} hari kerja</small></span>
+                <span class="leave-icon chip-{{ $p->jenis()->warna() }}"><ion-icon name="{{ [1=>'document-text-outline',2=>'heart-outline',3=>'calendar-outline',4=>'briefcase-outline',5=>'heart-circle-outline',6=>'add-circle-outline'][$p->jenis()->value] }}" aria-hidden="true"></ion-icon></span>
+                <span class="leave-record-copy"><strong>{{ $p->jenis()->label() }}</strong><small>{{ $p->tgl_izin->translatedFormat('d M Y') }} @if ($p->tgl_selesai && ! $p->tgl_selesai->isSameDay($p->tgl_izin)) – {{ $p->tgl_selesai->translatedFormat('d M Y') }} @endif</small><small>@if ($p->jenis()->maternitas()){{ (int) $p->tgl_izin->diffInDays($p->tanggalAkhir()) + 1 }} hari kalender · @endif{{ $p->jumlah_hari }} hari kerja</small></span>
                 <span class="leave-record-status"><span class="status-chip chip-{{ $s->warna() }}">{{ $s->label() }}</span>@if ($unread) <span class="leave-new">Baru</span> @endif</span>
                 <ion-icon name="chevron-down-outline" class="leave-chevron" aria-hidden="true"></ion-icon>
             </summary>
@@ -61,6 +61,8 @@
                 @if ($p->lokasi_tugas)<p><ion-icon name="location-outline"></ion-icon> {{ $p->lokasi_tugas }}</p>@endif
                 @if ($p->potong_cuti)
                     <p class="leave-info">{{ $p->jumlah_hari }} hari {{ $p->status_approved === \App\Enums\StatusPengajuan::Menunggu || $p->status_approved === \App\Enums\StatusPengajuan::Disetujui ? 'diperhitungkan dalam' : 'tidak lagi membebani' }} jatah cuti.</p>
+                @elseif ($p->jenis()->maternitas())
+                    <p class="leave-info">Tidak mengurangi saldo cuti tahunan.</p>
                 @elseif ($p->jenis()->bisaBerdokumen() && $p->lampiran)
                     <p class="leave-info">Berdokumen: tidak memotong cuti.</p>
                 @endif

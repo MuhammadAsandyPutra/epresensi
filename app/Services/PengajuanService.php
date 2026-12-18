@@ -61,6 +61,21 @@ class PengajuanService
         $selesai = ! empty($data['tgl_selesai']) ? Carbon::parse($data['tgl_selesai'])->startOfDay() : $mulai->copy();
         $hariIni = now()->startOfDay();
 
+        if ($jenis === JenisPengajuan::Melahirkan) {
+            // Hari sebelum tanggal yang sama tiga bulan kemudian. Jika tanggal itu
+            // tidak ada, gunakan hari terakhir bulan tujuan.
+            $selesai = $this->akhirPeriode($mulai, 3);
+            if (PengajuanIzin::query()->where('nik', $karyawan->nik)->berlaku()
+                ->whereIn('status', [5, 6])->whereDate('tgl_selesai', $mulai->copy()->subDay())->exists()) {
+                throw new AturanBisnisException('Untuk melanjutkan cuti melahirkan, pilih Perpanjangan Cuti Melahirkan.');
+            }
+        } elseif ($jenis === JenisPengajuan::PerpanjanganMelahirkan) {
+            if (empty($data['tgl_selesai']) || ! $lampiran) {
+                throw new AturanBisnisException('Isi tanggal selesai dan lampirkan surat dokter untuk perpanjangan.');
+            }
+            $this->validasiPerpanjangan($karyawan->nik, $mulai, $selesai);
+        }
+
         if ($selesai->lt($mulai)) {
             throw new AturanBisnisException('Tanggal selesai tidak boleh sebelum tanggal mulai.');
         }
@@ -82,7 +97,7 @@ class PengajuanService
         }
 
         $hari = $this->hitungHariKerja($karyawan, $mulai, $selesai);
-        if ($hari < 1) {
+        if ($hari < 1 && ! $jenis->maternitas()) {
             throw new AturanBisnisException('Rentang tanggal tersebut tidak mengandung hari kerja Anda.');
         }
 
@@ -115,6 +130,7 @@ class PengajuanService
         $saldoDepan = $this->rincianCuti($karyawan, $mulai->year + 1, $kecuali);
 
         return [
+            'hari_kalender' => (int) $mulai->diffInDays($selesai) + 1,
             'jenis' => $jenis->value, 'jenis_label' => $jenis->label(),
             'mulai' => $mulai->toDateString(), 'selesai' => $selesai->toDateString(),
             'tahun' => $mulai->year, 'hari' => $hari, 'keterangan' => $keterangan,
@@ -124,6 +140,32 @@ class PengajuanService
             'sisa_setelah' => max(0, $saldo['sisa'] - ($potongCuti ? $hari : 0)),
             'sisa_depan' => max(0, $saldoDepan['sisa']),
         ];
+    }
+
+    private function akhirPeriode(Carbon $mulai, int $bulan): Carbon
+    {
+        $batas = $mulai->copy()->addMonthsNoOverflow($bulan);
+
+        return $batas->day === $mulai->day ? $batas->subDay() : $batas;
+    }
+
+    private function validasiPerpanjangan(string $nik, Carbon $mulai, Carbon $selesai): void
+    {
+        $sebelum = $mulai->copy()->subDay();
+        do {
+            $p = PengajuanIzin::query()->where('nik', $nik)
+                ->where('status_approved', StatusPengajuan::Disetujui->value)
+                ->whereIn('status', [5, 6])->whereDate('tgl_selesai', $sebelum)->first();
+            if (! $p || $p->tgl_izin->gt($sebelum)) {
+                throw new AturanBisnisException('Perpanjangan harus dimulai sehari setelah cuti melahirkan yang sudah disetujui berakhir.');
+            }
+            $sebelum = $p->tgl_izin->copy()->subDay();
+        } while ($p->jenis() === JenisPengajuan::PerpanjanganMelahirkan);
+
+        $batas = $this->akhirPeriode($p->tgl_izin, 6);
+        if ($selesai->gt($batas)) {
+            throw new AturanBisnisException('Batas akhir perpanjangan adalah '.$batas->format('d-m-Y').' (enam bulan sejak mulai cuti).');
+        }
     }
 
     /** Jumlah hari kerja KARYAWAN tsb dalam rentang (sesuai jadwal, tanpa hari libur). */
@@ -153,7 +195,7 @@ class PengajuanService
     {
         return match ($jenis) {
             JenisPengajuan::Cuti => true,
-            JenisPengajuan::TugasLuar => false,
+            JenisPengajuan::TugasLuar, JenisPengajuan::Melahirkan, JenisPengajuan::PerpanjanganMelahirkan => false,
             JenisPengajuan::Izin, JenisPengajuan::Sakit => ! ($lampiran !== null && mb_strlen($keterangan) >= self::KETERANGAN_MIN),
         };
     }
@@ -257,6 +299,10 @@ class PengajuanService
             throw new AturanBisnisException('Pengajuan ini sudah diputuskan. Kembalikan ke "Menunggu" bila ingin mengubahnya.');
         }
 
+        if ($keputusan === StatusPengajuan::Disetujui && $pengajuan->jenis() === JenisPengajuan::PerpanjanganMelahirkan) {
+            $this->validasiPerpanjangan($pengajuan->nik, $pengajuan->tgl_izin, $pengajuan->tanggalAkhir());
+        }
+
         $pengajuan->update([
             'status_approved' => $keputusan->value,
             'catatan_hr' => $catatan,
@@ -287,6 +333,12 @@ class PengajuanService
     {
         if (! in_array($pengajuan->status_approved, [StatusPengajuan::Disetujui, StatusPengajuan::Ditolak], true)) {
             throw new AturanBisnisException('Hanya pengajuan yang sudah diputuskan yang dapat dikembalikan.');
+        }
+
+        if ($pengajuan->jenis()->maternitas() && PengajuanIzin::query()->where('nik', $pengajuan->nik)
+            ->berlaku()->where('status', JenisPengajuan::PerpanjanganMelahirkan->value)
+            ->whereDate('tgl_izin', $pengajuan->tanggalAkhir()->copy()->addDay())->exists()) {
+            throw new AturanBisnisException('Selesaikan atau batalkan perpanjangan terlebih dahulu.');
         }
 
         $pengajuan->update([

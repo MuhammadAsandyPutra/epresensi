@@ -25,7 +25,7 @@ class PengajuanController extends Controller
     {
         $karyawan = Auth::guard('karyawan')->user();
         $filter = $request->validate([
-            'jenis' => ['nullable', Rule::in([1, 2, 3, 4])],
+            'jenis' => ['nullable', Rule::in([1, 2, 3, 4, 5, 6])],
             'status' => ['nullable', Rule::in([0, 1, 2, 3])],
             'notifikasi' => ['nullable', 'in:1'],
         ]);

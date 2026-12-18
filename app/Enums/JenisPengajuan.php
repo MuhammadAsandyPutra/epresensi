@@ -9,6 +9,13 @@ enum JenisPengajuan: int
     case Sakit = 2;
     case Cuti = 3;
     case TugasLuar = 4;
+    case Melahirkan = 5;
+    case PerpanjanganMelahirkan = 6;
+
+    public function maternitas(): bool
+    {
+        return in_array($this, [self::Melahirkan, self::PerpanjanganMelahirkan], true);
+    }
 
     public function label(): string
     {
@@ -17,6 +24,8 @@ enum JenisPengajuan: int
             self::Sakit => 'Sakit',
             self::Cuti => 'Cuti',
             self::TugasLuar => 'Tugas Luar',
+            self::Melahirkan => 'Cuti Melahirkan',
+            self::PerpanjanganMelahirkan => 'Perpanjangan Cuti Melahirkan',
         };
     }
 
@@ -25,7 +34,7 @@ enum JenisPengajuan: int
         return match ($this) {
             self::Izin => 'info',
             self::Sakit => 'warning',
-            self::Cuti => 'primary',
+            self::Cuti, self::Melahirkan, self::PerpanjanganMelahirkan => 'primary',
             self::TugasLuar => 'purple',
         };
     }

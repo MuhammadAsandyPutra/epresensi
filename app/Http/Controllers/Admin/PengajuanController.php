@@ -23,7 +23,7 @@ class PengajuanController extends Controller
     {
         $f = $request->validate([
             'cari' => ['nullable', 'string', 'max:100'],
-            'jenis' => ['nullable', 'integer', 'in:1,2,3,4'],
+            'jenis' => ['nullable', 'integer', 'in:1,2,3,4,5,6'],
             'status' => ['nullable', 'integer', 'in:0,1,2,3'],
             'diketahui' => ['nullable', 'in:0,1'],
             'dari' => ['nullable', 'date'],
