@@ -40,6 +40,9 @@ class PresensiLuarService
                 'diputuskan_pada' => now(),
             ]);
         });
+        if ($keputusan === StatusPengajuan::Disetujui) {
+            app(PushKaryawan::class)->disetujui($tahan->nik, 'presensi luar kantor');
+        }
     }
 
     /**

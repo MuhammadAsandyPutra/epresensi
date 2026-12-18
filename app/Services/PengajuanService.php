@@ -264,6 +264,9 @@ class PengajuanService
             'diputuskan_pada' => now(),
             'notifikasi_dibaca_pada' => null,
         ]);
+        if ($keputusan === StatusPengajuan::Disetujui) {
+            app(PushKaryawan::class)->disetujui($pengajuan->nik, '');
+        }
     }
 
     /** HR/Admin menandai bahwa pengajuan ini sudah diketahui (pemberitahuan, bukan persetujuan). */

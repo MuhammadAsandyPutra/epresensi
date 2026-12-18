@@ -16,7 +16,7 @@ class IngatkanPulang extends Command
 {
     protected $signature = 'presensi:ingatkan-pulang {--dry-run}';
 
-    protected $description = 'Kirim pengingat menjelang dan setelah jam pulang';
+    protected $description = 'Kirim pengingat pulang dan mengaji';
 
     public function handle(JadwalService $jadwal, PresensiService $presensi): int
     {
@@ -25,8 +25,7 @@ class IngatkanPulang extends Command
             return self::SUCCESS;
         }
         $push = null;
-        $gagal = 0;
-        $jumlah = 0;
+        [$jumlah, $gagal] = app(\App\Services\PushKaryawan::class)->mengaji($dry);
         $karyawan = Karyawan::aktif()->whereIn('nik', DB::table('pengingat_pulang')->select('nik'));
         foreach ($karyawan->lazyById(100, 'nik') as $k) {
             $now = now();
