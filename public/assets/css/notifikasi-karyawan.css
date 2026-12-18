@@ -1,0 +1,27 @@
+#ep-push,#ep-push dialog{color:#16382e;font-size:14px;line-height:1.5;letter-spacing:normal}
+#ep-push{background:linear-gradient(120deg,#f0fbf4,white);border:1px solid #c9e1d4;border-radius:20px;margin:0 0 16px;padding:16px;box-shadow:0 4px 14px #21453208}
+#ep-push [hidden]{display:none!important}
+#ep-push .ep-line{display:flex;align-items:center;gap:12px}
+#ep-push strong{display:block;font-size:16px;letter-spacing:-.3px;font-weight:700;color:inherit}
+#ep-push small,#ep-push p{display:block;font-size:13px;line-height:1.5;color:#52675f}
+#ep-push p{margin:12px 0 16px}
+#ep-push .ep-symbol{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;background:#156047;color:#ffda8b}
+#ep-push svg{width:23px;height:23px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none}
+#ep-push button{font:inherit;font-weight:600;color:#11533c;background:transparent;border:0;padding:6px;border-radius:12px;min-height:44px;cursor:pointer;margin-left:auto;flex:none}
+#ep-push button:focus-visible{outline:3px solid #b48a36;outline-offset:2px}
+#ep-push button:disabled{opacity:.65;cursor:wait}
+#ep-push .ep-main{background:#116044;color:white;width:100%;padding:12px}
+#ep-push #ep-open:after{content:'›';margin-left:10px}
+#ep-push dialog{position:fixed;inset:auto 0 0;margin:0 auto;background:white;border:0;width:min(440px,100%);max-width:100%;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:10px 20px calc(22px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0}
+#ep-push dialog::backdrop{background:#031a12a6}
+#ep-push dialog:before{content:'';display:block;background:#d6dfda;width:40px;height:4px;border-radius:12px;margin:0 auto 10px}
+#ep-push #ep-close{font-size:23px;width:44px}
+#ep-push #ep-heading{font-size:19px}
+#ep-push .ep-detail{margin:18px 0}
+#ep-push .ep-detail strong{font-size:14px}
+#ep-push dialog .ep-symbol{background:#e1f3e9;color:#156345;border-radius:15px}
+#ep-push .ep-note{background:#faf6ea;color:#65512f;padding:12px 14px;font-size:13px;border-radius:12px;margin:20px 0 15px}
+#ep-push #ep-error{color:#9d2828}
+@media(min-width:600px){#ep-push dialog{inset:0;margin:auto;border-radius:24px}}
+@media(min-width:800px){#ep-push{display:flex;align-items:center;gap:20px}#ep-push #ep-open{width:auto;padding:12px 20px}#ep-push>.ep-line{flex:auto}#ep-push #ep-summary{margin:0;max-width:44%}}
+@media(max-width:370px){#ep-push{padding:12px}#ep-push .ep-line{gap:7px}#ep-push strong,#ep-push button{font-size:13px}#ep-push .ep-symbol{width:36px;height:36px}}
