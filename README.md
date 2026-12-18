@@ -1,469 +1,372 @@
-<div align="center">
-
 # E-Presensi BPRS
 
-**Presensi GPS + selfie, persetujuan berjenjang Direksi, dan KPI disiplin — dalam satu aplikasi Laravel.**
+**PT BPRS Barkah Gemadana** · Dokumentasi aplikasi web
 
-![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
-![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
-![Database](https://img.shields.io/badge/MySQL%20%7C%20SQLite-4479A1?logo=mysql&logoColor=white)
-![Deploy](https://img.shields.io/badge/Deploy-Hostinger-673DE6)
+Karyawan mencatat jam masuk dan pulang, mengajukan izin, serta memantau sisa cuti. Direksi memutuskan pengajuan. HR dan Admin mengelola jadwal, memeriksa catatan kehadiran, dan menyiapkan laporan bulanan.
 
-[Mulai cepat](#-mulai-cepat) · [Fitur](#-fitur) · [Alur kerja](#-alur-kerja) · [Deploy](#-deploy-ke-hostinger) · [Konfigurasi](#-konfigurasi) · [FAQ](#-pemecahan-masalah)
+[Hak akses](#hak-akses) · [Presensi](#presensi) · [Pengajuan](#pengajuan-dan-cuti) · [KPI](#kpi-disiplin) · [Instalasi](#instalasi-lokal) · [Produksi](#produksi-di-hostinger) · [Konfigurasi](#konfigurasi-dan-pemeliharaan) · [Bantuan](#pemecahan-masalah)
 
-</div>
+## Hak akses
 
----
+| Portal | Cara masuk | Fungsi utama |
+| --- | --- | --- |
+| **Karyawan** `/` | NIK atau nama pengguna beserta kata sandi. Bisa juga dengan passkey terdaftar. | Presensi, riwayat, pengajuan, pengumuman, dan profil |
+| **Panel** `/panel` | Email dan kata sandi | Pemantauan, persetujuan, laporan, dan pengaturan sesuai peran |
 
-## Ringkasan
+Ketiga peran panel dapat melihat daftar pengajuan, memantau presensi, serta mengunduh laporan dan KPI dalam format CSV.
 
-Dua portal dalam satu aplikasi:
+| Peran | Kewenangan |
+| --- | --- |
+| **Direksi** | Menyetujui atau menolak pengajuan, lembur, pulang lebih awal, dan presensi luar kantor. |
+| **HR** | Mengelola karyawan, departemen, jadwal, rotasi Sabtu, hari libur, pengumuman, QR, dan pengaturan. Mengoreksi presensi dan menandai pengajuan sebagai diketahui. |
+| **Admin** | Menjalankan fungsi HR, mengatur lokasi kantor dan jam kerja, mengelola akun panel, serta memeriksa log aktivitas. |
 
-| Portal | URL | Login | Guard | Untuk |
-|---|---|---|---|---|
-| **Karyawan** (mobile-first) | `/` | NIK + sandi | `karyawan` | Presensi, riwayat, pengajuan, profil |
-| **Panel** (desktop) | `/panel` | Email + sandi | `user` | Monitoring, persetujuan, laporan, KPI, data master |
+**Hanya Direksi yang dapat mengambil keputusan.** Tombol **Tandai diketahui** mencatat bahwa HR atau Admin telah membaca pengajuan. Status persetujuan tetap sama.
 
-Tiga peran panel dengan tanggung jawab yang jelas:
+## Presensi
 
-| Peran | Tugas utama |
-|---|---|
-| **Direksi** | Satu-satunya yang **menyetujui/menolak**: izin, sakit, cuti, tugas luar, lembur, pulang lebih awal, dan presensi luar kantor. Juga memantau dashboard, KPI, dan laporan. |
-| **HR** | Mengelola data karyawan & pengaturan, **menerima pemberitahuan** (tombol *Tandai diketahui*), dan **mengoreksi presensi** bila karyawan tidak bisa presensi. |
-| **Admin** | Semua yang dilakukan HR, ditambah lokasi kantor, jam kerja, akun panel, dan log aktivitas. |
+Buka **Presensi hari ini** di dasbor karyawan dan izinkan akses lokasi. Pilih metode yang tersedia, lalu periksa jam yang muncul setelah presensi berhasil. Aplikasi mengikuti waktu server **WITA** (`Asia/Makassar`).
 
-> [!NOTE]
-> **Status verifikasi.** Fondasi (presensi, izin/sakit/cuti, KPI) sudah berjalan di produksi. Fitur tahap berikutnya
-> (peran Direksi, tugas luar, lembur, pulang lebih awal, koreksi HR, presensi luar kantor) ditulis dengan test otomatis
-> dan pemeriksaan statis, tetapi **jalankan `php artisan test` dan uji manual** sebelum dipakai seluruh karyawan.
+| Metode | Cara menggunakan | Batas lokasi |
+| --- | --- | --- |
+| **Absen langsung** | Tekan **Absen Masuk** atau **Absen Pulang** tanpa foto atau QR. | Di dalam radius cabang yang diizinkan, dengan akurasi GPS yang valid. |
+| **QR kantor** | Pindai kode cabang dengan kamera. Aplikasi tetap memeriksa GPS. | Di dalam radius cabang yang sesuai dengan QR. |
+| **Swafoto** | Ambil foto dan kirim lokasi. | Di kantor atau di luar kantor sesuai penugasan dan izin karyawan. |
 
----
+### Presensi di luar kantor
 
-## ✨ Fitur
+| Kondisi | Hasil |
+| --- | --- |
+| Tugas luar sudah disetujui untuk hari tersebut | Karyawan tetap presensi dengan swafoto dan GPS. Sistem melewati pemeriksaan radius kantor. |
+| HR mengizinkan presensi luar kantor, tetapi belum ada tugas luar yang disetujui | Karyawan mengisi tujuan. Sistem menahan catatan sampai Direksi memutuskan. |
+| Kedua kondisi di atas tidak terpenuhi | Sistem menolak presensi di luar radius. |
 
-| | Fitur | Ringkas |
-|---|---|---|
-| 📍 | **Presensi GPS + selfie** | Validasi di server: radius kantor (Haversine), akurasi GPS, jendela jam, satu baris per karyawan per hari |
-| 📝 | **Izin / Sakit / Cuti** | Tanpa kuota bulanan: izin/sakit berdokumen bebas potong, tanpa surat memotong cuti; kekurangan saldo dipinjam dari tahun depan |
-| 🚗 | **Tugas luar** | Disetujui Direksi dulu; presensi tetap wajib (selfie + GPS) tetapi radius kantor dilewati |
-| ⏱️ | **Lembur** | Pulang melewati batas lembur → keterangan wajib → disetujui Direksi, diketahui HR |
-| 🚪 | **Pulang lebih awal** | Boleh untuk keperluan mendadak dengan alasan wajib; keputusan Direksi menyusul |
-| 📱 | **Presensi QR (tanpa foto)** | Karyawan memindai QR yang **berganti otomatis** di layar kantor; GPS tetap divalidasi diam-diam di server |
-| 🏪 | **Presensi luar kantor** | Untuk karyawan yang ditandai HR (mis. menagih angsuran): **ditahan** sampai Direksi menyetujui, lalu tercatat dengan jam asli |
-| ✏️ | **Koreksi presensi** | HR/Admin mengoreksi dengan alasan wajib; jam asli, pelaku, dan waktu tersimpan permanen |
-| 📊 | **KPI disiplin** | Skor bulanan berbobot, kategori, ekspor CSV, rumus & bobot dapat diubah dari menu Pengaturan |
-| 🗂️ | **Laporan** | Laporan presensi per karyawan, rekap bulanan, CSV aman dari formula injection |
-| 🔒 | **Keamanan** | Foto privat, rate limit, CSRF, jejak audit, retensi foto otomatis |
-| 👆 | **Login biometrik** | Karyawan masuk dengan Face ID / sidik jari / Windows Hello (WebAuthn), tanpa mengetik NIK dan sandi |
-| 🔑 | **Wajib ganti sandi bawaan** | Popup SweetAlert mengarahkan karyawan mengganti sandi dari HR, lalu menawarkan aktivasi biometrik |
-
----
-
-## 🔄 Alur kerja
-
-### Peran dan persetujuan
-
-```mermaid
-flowchart LR
-    K[Karyawan] -->|izin, sakit, cuti, tugas luar| D{Direksi}
-    K -->|pulang: lembur atau lebih awal| D
-    K -->|presensi di luar radius| D
-    D -->|setuju atau tolak| S[(Presensi dan KPI)]
-    D -.->|pemberitahuan| H[HR: tandai diketahui]
-```
-
-### Keputusan saat karyawan menekan tombol presensi
-
-```mermaid
-flowchart TD
-    A([Presensi]) --> B{"Di dalam radius atau<br/>tugas luar disetujui?"}
-    B -- Ya --> C[Tercatat langsung]
-    B -- Tidak --> D{"Ditandai HR boleh<br/>presensi luar kantor?"}
-    D -- Tidak --> E[Ditolak: di luar radius]
-    D -- Ya --> F[Wajib isi tujuan]
-    F --> G["Ditahan<br/>belum dihitung"]
-    G --> H{Direksi}
-    H -- Setuju --> I[Tercatat dengan jam asli]
-    H -- Tolak --> J[Tidak pernah tercatat]
-```
-
-### Siapa boleh melakukan apa
-
-| Aksi | Karyawan | HR | Direksi | Admin |
-|---|:-:|:-:|:-:|:-:|
-| Presensi, ajukan izin/cuti/tugas luar | ✅ | — | — | — |
-| Menyetujui / menolak (semua jenis) | — | — | ✅ | — |
-| Tandai **diketahui** | — | ✅ | — | ✅ |
-| Koreksi presensi | — | ✅ | — | ✅ |
-| QR Kantor (cetak / ganti QR) | — | ✅ | — | ✅ |
-| Monitoring, laporan, KPI (lihat) | — | ✅ | ✅ | ✅ |
-| Data karyawan, departemen, hari libur, pengaturan | — | ✅ | — | ✅ |
-| Lokasi kantor, jam kerja, akun panel, log | — | — | — | ✅ |
-
-> Ingin Admin ikut bisa menyetujui? Ubah `role:direksi` menjadi `role:direksi,admin` di `routes/web.php` dan sesuaikan `User::bolehMemutuskan()`.
-
-### Aturan per fitur
+Catatan **ditahan** belum menjadi bukti hadir dalam rekap. Jika Direksi menyetujui, sistem memakai jam asli saat karyawan melakukan presensi. Jika jam masuk masih ditahan, jam pulang ikut menunggu keputusan. Gunakan **Koreksi Presensi** untuk memperbaiki catatan yang sudah disetujui.
 
 <details>
-<summary><b>Presensi</b></summary>
+<summary><strong>Jadwal, rotasi Sabtu, dan pemeriksaan lokasi</strong></summary>
 
-Semua dicek di server dengan jam server (zona `Asia/Makassar`): lokasi terbaca → akurasi GPS ≤ batas → jarak ke kantor ≤ radius cabang →
-hari kerja dan bukan libur → tidak sedang izin/sakit/cuti yang disetujui → masuk hanya pada jendela `awal_jam_masuk`–`akhir_jam_masuk`.
-Presensi **mencurigakan** (akurasi > 50 m, atau koordinat identik tiga kali berturut-turut) diberi tanda *perlu review*; tidak ditolak otomatis.
+- Sistem memeriksa cabang utama dan cabang tambahan yang diberikan kepada karyawan. Radius mengikuti pengaturan setiap cabang.
+- Hari libur mengesampingkan jadwal. Pada hari Sabtu, anggota rotasi mengikuti kelompok yang bertugas pada tanggal tersebut. Karyawan lain mengikuti jadwal masing-masing.
+- Jika belum ada jadwal pribadi, sistem menggunakan jam kerja pertama berdasarkan kode untuk Senin–Jumat. Pastikan jam kerja tersebut sudah sesuai.
+- Presensi masuk harus berada dalam rentang waktu yang diizinkan. Sistem mencegah pencatatan ganda serta presensi saat izin, sakit, atau cuti telah disetujui.
+- Secara bawaan, sistem menolak presensi jika ketidakpastian lokasi melebihi 100 m. Jika nilainya di atas 50 m hingga 100 m, sistem dapat menandai presensi untuk ditinjau. Lokasi masuk yang sama persis dengan tiga catatan sebelumnya juga dapat ditandai.
+
 </details>
 
 <details>
-<summary><b>Izin, sakit, cuti, tugas luar</b></summary>
+<summary><strong>Pengaturan QR kantor</strong></summary>
 
-Hari kerja dihitung dari jadwal karyawan dikurangi hari libur. Tanggal tidak boleh bentrok; sakit boleh diajukan mundur N hari; rentang satu pengajuan maksimal 366 hari.
-Direksi menyetujui, menolak (alasan wajib), atau membatalkan keputusan. **Tugas luar** tidak memotong cuti, tetapi tujuan/lokasi wajib.
+HR atau Admin mengaktifkan QR di **Pengaturan**, lalu membuka **QR Kantor** untuk cabang yang dipilih.
 
-**Tidak ada kuota bulanan untuk izin/sakit.** Yang menentukan adalah dokumennya:
+| Mode | Penempatan | Masa berlaku |
+| --- | --- | --- |
+| Tetap | Cetak dan pasang di dalam kantor. | Berlaku sampai petugas memilih **Ganti QR**. Ganti juga cetakan lama. |
+| Berganti | Tampilkan pada layar yang terhubung ke internet. | Kode berubah setiap 60 detik secara bawaan. Server menerima interval saat ini dan satu interval sebelumnya. |
 
-| Pengajuan | Memotong jatah cuti tahunan? |
-|---|---|
-| Izin/sakit dengan **keterangan dan surat (lampiran)** | Tidak |
-| Izin/sakit **tanpa surat** atau **tanpa keterangan** | Ya, sebanyak hari kerjanya |
-| Cuti | Ya |
-| Tugas luar | Tidak |
+Saat QR aktif, opsi pendamping absen langsung mengikuti penugasan. Karyawan kantor melihat pemindai QR. Karyawan lapangan atau yang sedang bertugas di luar melihat opsi swafoto. Izin luar kantor tidak melonggarkan radius untuk QR maupun absen langsung.
 
-**Pinjam dari jatah tahun depan.** Bila sisa cuti tidak cukup, kekurangannya dipotong dari jatah tahun berikutnya. Contoh: sisa 2 hari, cuti 4 hari → 2 hari dari sisa,
-2 hari dipotong dari jatah tahun depan. Syaratnya jatah tahun depan masih cukup; bila tidak, pengajuan ditolak. Pengajuan yang memotong cuti tidak boleh lintas tahun
-(ajukan terpisah per tahun). Pengajuan yang ditolak atau dibatalkan mengembalikan saldo. Izin/sakit lama (sebelum aturan ini) tidak dipotong surut.
+QR dan absen langsung tidak menyimpan foto wajah. Pemeriksaan lokasi di peramban memiliki keterbatasan dalam mendeteksi manipulasi GPS. Tinjau pola yang tidak wajar melalui **Monitoring**.
+
 </details>
 
 <details>
-<summary><b>Pulang lebih awal dan lembur</b></summary>
+<summary><strong>Pulang lebih awal, lembur, dan koreksi jam</strong></summary>
 
-* **Sebelum jam pulang** (lebih awal dari jam pulang dikurangi toleransi, default 5 menit): presensi tetap diterima, alasan wajib. Pulang dalam batas toleransi dianggap normal. Status *Menunggu*; Direksi memutuskan sesudahnya. Yang **disetujui** tidak dihitung pulang cepat di KPI; yang ditolak/belum diputuskan tetap dihitung.
-  **Karyawan batal pulang?** Saat menolak presensi **hari ini**, Direksi dapat mencentang *buka kembali presensi pulang*: jam pulang yang tercatat dihapus dan karyawan presensi pulang lagi
-  pada waktu sebenarnya (GPS/foto/QR tetap berlaku), tanpa HR mengetik jam. Pakai hanya bila karyawan masih di kantor. Untuk hari sebelumnya, pakai Koreksi Presensi.
-* **Setelah jam pulang + batas lembur** (default 30 menit): keterangan lembur wajib. Status *Menunggu* → Direksi memutuskan, HR menandai diketahui.
+Misalnya, jadwal pulang pukul **17.00 WITA** dengan toleransi 5 menit dan batas lembur 30 menit.
+
+| Waktu pulang | Tindakan |
+| --- | --- |
+| Sebelum 16.55 | Isi alasan. Pulang lebih awal memengaruhi KPI sampai Direksi menyetujuinya. |
+| 16.55 hingga sebelum 17.30 | Catat kepulangan seperti biasa. |
+| Mulai 17.30 | Isi keterangan pekerjaan untuk pengajuan lembur kepada Direksi. |
+
+Jika karyawan batal pulang pada hari yang sama, Direksi dapat membuka kembali presensi pulang saat menolak pengajuan pulang lebih awal. Karyawan kemudian melakukan presensi lagi saat benar-benar pulang. Lembur lintas tengah malam belum didukung.
+
+HR atau Admin dapat mengoreksi jam pada hari kerja hingga 31 hari ke belakang dengan alasan minimal 10 karakter. Sistem menyimpan jam awal, petugas, dan waktu perubahan. Koreksi jam pulang terblokir selama pengajuan lembur atau pulang lebih awal masih menunggu atau sudah disetujui. Jika pengajuan ditolak, koreksi menghapus data pengajuan terkait dan menyimpan jejaknya di log.
+
 </details>
 
+## Pengajuan dan cuti
+
+Karyawan memilih jenis pengajuan dan tanggal, memeriksa estimasi hari kerja serta dampaknya pada saldo, lalu mengirim pengajuan. Direksi meninjau permohonan. Karyawan dapat melihat keputusan di riwayat pengajuan.
+
+| Jenis pengajuan | Dampak pada saldo cuti tahunan |
+| --- | --- |
+| Izin atau sakit dengan surat dan keterangan minimal 5 karakter | Saldo tetap. |
+| Izin atau sakit tanpa salah satu syarat tersebut | Saldo berkurang sesuai jumlah hari kerja. |
+| Cuti tahunan | Saldo berkurang sesuai jumlah hari kerja. |
+| Tugas luar | Saldo tetap. Karyawan wajib mencantumkan tujuan dan tetap presensi. |
+
+**Contoh saldo.** Karyawan mengajukan cuti 4 hari kerja dengan sisa 2 hari. Sistem memakai 2 hari dari tahun berjalan dan meminjam 2 hari dari tahun berikutnya. Jika saldo tahun berikutnya kurang dari 2 hari, pengajuan tidak dapat dikirim.
+
+- Hari libur dan hari tanpa jadwal tidak mengurangi saldo. Pengajuan aktif tidak boleh bertumpang tindih.
+- Pengajuan berstatus **Menunggu** atau **Disetujui** ikut memakai saldo bila jenisnya memotong cuti. Penolakan atau pembatalan mengembalikan saldo tersebut.
+- Pisahkan pengajuan yang memotong saldo per tahun kalender. Pengajuan sakit dapat diajukan hingga 7 hari ke belakang secara bawaan.
+
 <details>
-<summary><b>Presensi QR (tanpa foto)</b></summary>
+<summary><strong>Fitur tambahan · Cuti melahirkan dan koreksi tanggal cuti</strong></summary>
 
-Opsi untuk karyawan yang sudah berada di kantor: login, buka **Presensi dengan QR**, lalu pindai QR kantor. Tidak ada selfie.
-Nonaktif secara default; Admin menyalakannya di **Pengaturan → Presensi dengan QR**.
+Bagian ini berlaku jika pembaruan terkait sudah terpasang. Periksa daftar jenis pengajuan dan opsi **Koreksi tanggal** pada versi yang digunakan.
 
-Dua jenis QR (Pengaturan → *Jenis QR*):
+**Cuti melahirkan** berlangsung tiga bulan kalender tanpa memotong saldo tahunan. Sistem menghitung tanggal akhir secara otomatis. Misalnya, cuti yang dimulai 15 Januari berakhir 14 April. Jika tanggal yang sama tidak tersedia pada bulan tujuan, sistem memakai hari terakhir bulan tersebut.
 
-| | **Tetap** (bawaan) | **Berganti otomatis** |
-|---|---|---|
-| Cara pakai | Cetak dan tempel di **dalam** kantor (menu **QR Kantor** → Cetak) | Buka menu **QR Kantor** di tablet/monitor kantor yang selalu menyala |
-| QR berubah | **Hanya saat Admin/HR menekan *Ganti QR*** (QR lama langsung tidak berlaku, cetak ulang) | Otomatis tiap `qr.berlaku_detik` (default 60 dtk) |
-| Perangkat | Tidak perlu | Perlu layar yang menyala terus + internet |
-| Risiko foto QR dikirim ke orang lain | **Lebih tinggi**: penghalang utamanya GPS | Rendah: foto cepat kedaluwarsa |
+**Perpanjangan** memerlukan surat dokter dan tanggal akhir. Tanggal mulai harus tepat sehari setelah periode yang disetujui berakhir. Aplikasi membatasi keseluruhan periode hingga enam bulan sejak awal cuti. Rekap mengelompokkan hari kerja yang disetujui sebagai cuti.
 
-* Token bertanda tangan (HMAC dari `APP_KEY`) atas kode cabang + versi (tetap) atau slot waktu (berganti); tidak ada rahasia yang disimpan di database.
-  Hanya berlaku untuk cabang karyawan itu. **Mengganti `APP_KEY` membuat QR tetap tidak berlaku** (cetak ulang).
-* **GPS tetap berjalan dan divalidasi di server** (akurasi dan radius kantor), tetapi koordinat dan jarak tidak ditampilkan. Radius **ketat**: tugas luar dan izin
-  presensi luar kantor tidak melonggarkannya, dan presensi QR tidak pernah ditahan. Pesan galat radius tidak menyebut jarak.
-* **Saran untuk QR tetap:** tempel di tempat yang tidak terlihat dari luar kantor, ganti berkala (mis. tiap bulan) atau segera bila fotonya tersebar,
-  dan pantau tanda *perlu review* serta koordinat yang berulang di Monitoring.
-* **Tombol yang tampil mengikuti jenis karyawan** (saat presensi QR aktif): karyawan biasa (datang ke kantor) hanya melihat tombol **scan QR**;
-  karyawan yang ditandai boleh presensi luar kantor atau punya tugas luar hari itu hanya melihat tombol **selfie** (QR hanya berfungsi di dalam radius kantor).
-  Ini pengaturan tampilan di beranda dan menu bawah; server tetap memvalidasi setiap presensi. Bila QR nonaktif, semua karyawan memakai selfie.
-* Lembur dan pulang lebih awal tetap berlaku (keterangan diminta). Kolom `presensi.metode` mencatat `foto`, `qr`, atau `campuran`; tampil di Monitoring, Laporan, dan CSV.
+**Koreksi tanggal cuti tahunan** hanya tersedia bagi Admin untuk pengajuan yang menunggu atau telah disetujui. Masukkan rentang baru dan alasan minimal 5 karakter. Setelah koreksi, Direksi perlu memutuskan kembali dan HR perlu menandai ulang. Periksa rekap periode yang terdampak.
+
 </details>
 
-<details>
-<summary><b>Presensi luar kantor (menagih angsuran, kunjungan nasabah)</b></summary>
+## KPI disiplin
 
-Hanya untuk karyawan dengan centang **Boleh presensi dari luar kantor** (form karyawan). Karyawan lain tetap ditolak di luar radius.
-Presensi di luar radius **ditahan** (tabel `presensi_tahan`) dengan tujuan wajib, dan **belum dihitung** di rekap maupun KPI.
-Disetujui Direksi → dipindah ke `presensi` dengan **jam asli**; ditolak → tidak pernah tercatat. Masuk dan pulang pada hari yang sama diputuskan bersama
-bila salah satunya ditahan, dan lembur/pulang awal di dalamnya ikut disetujui. Yang sudah disetujui diubah lewat Koreksi Presensi.
-</details>
+KPI mengukur kedisiplinan kehadiran per bulan. Perhitungan mengabaikan tanggal mendatang dan hari ini jika karyawan belum presensi. Hari efektif adalah hari kerja setelah dikurangi izin, sakit, dan cuti yang disetujui.
 
-<details>
-<summary><b>Koreksi presensi</b></summary>
+| Komponen | Bobot awal | Perhitungan |
+| --- | ---: | --- |
+| Kehadiran | 40% | Hari hadir ÷ hari efektif × 100 |
+| Ketepatan waktu | 40% | Hari hadir tepat waktu ÷ hari hadir × 100 |
+| Disiplin | 20% | 100 dikurangi penalti, dengan nilai minimum 0 |
 
-Untuk karyawan yang sama sekali tidak bisa presensi atau lupa presensi pulang. Alasan minimal 10 karakter; hanya 31 hari terakhir; hanya hari kerja
-non-libur tanpa izin/cuti disetujui. Jam asli, pelaku, dan waktu koreksi tersimpan permanen, tercatat di Log Aktivitas, dan ditandai *Dikoreksi HR*
-di Monitoring, Laporan, dan CSV. Jam pulang tidak dapat dikoreksi selagi pengajuan lembur/pulang awal pada presensi itu **menunggu** atau sudah **disetujui**; bila **ditolak**, jam pulang boleh dikoreksi dan pengajuan yang ditolak itu dihapus (jejaknya ada di Log Aktivitas).
-</details>
+**Penalti bawaan** adalah 0,2 poin per menit keterlambatan, 10 poin per hari alpa, dan 2 poin per kejadian pulang lebih awal yang belum disetujui. HR atau Admin dapat menyesuaikan bobot, penalti, dan batas kategori di **Pengaturan**.
 
 <details>
-<summary><b>KPI disiplin</b></summary>
+<summary><strong>Contoh perhitungan dan kategori nilai</strong></summary>
 
-Periode bulanan; hari mendatang dan hari ini yang belum presensi tidak dihitung.
+Seorang karyawan hadir selama 20 dari 20 hari efektif. Ia terlambat dua kali dengan total 30 menit, tanpa alpa atau pulang lebih awal.
 
-```
-kehadiran% = hadir / (hari kerja − izin/sakit/cuti disetujui)
-ketepatan% = (hadir − terlambat) / hadir
-disiplin%  = 100 − menit_terlambat × 0,2 − alpa × 10 − pulang_cepat × 2
-skor       = rata-rata berbobot (default 40 / 40 / 20)
-```
-Kategori: ≥ 90 Sangat Baik · ≥ 80 Baik · ≥ 70 Cukup. Bobot dan penalti diubah dari menu **Pengaturan** tanpa deploy.
-Ini KPI **kedisiplinan**; KPI kinerja pekerjaan adalah modul terpisah.
+| Komponen | Nilai | Kontribusi |
+| --- | ---: | ---: |
+| Kehadiran | 20 ÷ 20 × 100 = 100 | 40,0 |
+| Ketepatan waktu | 18 ÷ 20 × 100 = 90 | 36,0 |
+| Disiplin | 100 − (30 × 0,2) = 94 | 18,8 |
+| **Skor akhir** | **Sangat Baik** | **94,8** |
+
+Batas kategori bawaan adalah **Sangat Baik** mulai 90, **Baik** mulai 80, **Cukup** mulai 70, dan **Perlu Pembinaan** di bawah 70. Jika bobot berubah, sistem membagi jumlah nilai tertimbang dengan total bobot.
+
+Jika tidak ada hari efektif, nilai kehadiran dan ketepatan masing-masing 100. Jika ada hari efektif tetapi karyawan tidak pernah hadir, keduanya bernilai 0.
+
 </details>
 
 ---
 
-## 🚀 Mulai cepat
+## Instalasi lokal
 
-Prasyarat: **PHP 8.3+** (ekstensi `gd`, `mbstring`, `pdo_sqlite` atau `pdo_mysql`) dan **Composer 2**.
+Proyek menggunakan **Laravel 13**, **PHP 8.4.1 atau lebih baru dalam seri 8.x**, dan **Composer 2**. Siapkan ekstensi `gd`, `mbstring`, `fileinfo`, serta `pdo_sqlite` untuk SQLite atau `pdo_mysql` untuk MySQL.
+
+> `composer.json` mengizinkan PHP mulai 8.3, tetapi beberapa paket Symfony di `composer.lock` memerlukan setidaknya 8.4.1. Periksa versi PHP yang digunakan terminal dengan `php -v`.
+
+### Menjalankan aplikasi
+
+Jalankan dari direktori yang berisi `artisan` pada **salinan baru** proyek. Contoh ini menggunakan SQLite dan terminal macOS atau Linux. Jika proyek sudah memiliki kunci aplikasi, lewati langkah pembuatan kunci.
 
 ```bash
 composer install
-cp .env.example .env
+composer check-platform-reqs
+cp -n .env.example .env
 php artisan key:generate
-touch database/database.sqlite          # Windows: type nul > database\database.sqlite
+touch database/database.sqlite
 php artisan migrate
-php artisan db:seed                     # master minimal + akun admin (sandi acak, tampil SEKALI)
-php artisan db:seed --class=DemoSeeder  # opsional: karyawan & presensi contoh
+php artisan db:seed
 php artisan serve
 ```
 
-Buka `http://localhost:8000` (karyawan) dan `http://localhost:8000/panel` (panel).
-Data demo: karyawan **1001–1006**, sandi **karyawan123**. Kamera dan GPS hanya berfungsi di `localhost` atau **HTTPS**.
+Buka [portal karyawan](http://localhost:8000/) atau [panel pengelola](http://localhost:8000/panel). Seeder membuat data awal dan akun Admin sesuai `ADMIN_EMAIL`. Jika `ADMIN_PASSWORD` kosong, catat sandi acak yang tampil saat akun dibuat, lalu segera ganti.
 
-Buat akun panel, termasuk Direksi:
+<details>
+<summary><strong>Data contoh dan akun panel untuk pengujian</strong></summary>
+
+Jalankan perintah berikut di terminal kedua dengan basis data lokal khusus pengujian. `DemoSeeder` dapat memperbarui akun dengan NIK yang sama.
 
 ```bash
-php artisan presensi:buat-pengguna direksi@bprs.test "Nama Direksi" --role=direksi
-php artisan presensi:buat-pengguna hr@bprs.test "Nama HR" --role=hr
+php artisan db:seed --class=DemoSeeder
+php artisan presensi:buat-pengguna direksi@example.test "Direksi Uji" --role=direksi
+php artisan presensi:buat-pengguna hr@example.test "HR Uji" --role=hr
 ```
-Atau lewat menu **Akun Panel** (Admin).
 
----
+Gunakan salah satu NIK `1001` hingga `1006` dengan kata sandi awal `karyawan123`. Ikuti arahan untuk mengganti kata sandi di **Profil**. Untuk menguji presensi, sesuaikan koordinat cabang dan jadwal akun uji terlebih dahulu.
 
-## ☁️ Deploy ke Hostinger
+</details>
 
-Dikerjakan lewat SSH (mis. Termius: port **65002**, user `u…`) dengan kode dari GitHub.
-
-**1. Persiapan di hPanel**
-- **PHP Configuration:** PHP **8.3+**, aktifkan `gd`, `mbstring`, `pdo_mysql`, `fileinfo`. Atur `memory_limit` **256M** dan `max_execution_time` **60**.
-- **SSH Access:** aktifkan, catat IP, port, dan username.
-- **Databases → MySQL:** buat database dan user.
-- **Subdomain:** buat, arahkan *document root* ke `…/epresensi/public`. Aktifkan **SSL**.
-
-**2. Pasang aplikasi**
+### Pengujian sebelum rilis
 
 ```bash
-cd ~/domains/domainanda.com
-git clone https://github.com/<akun>/epresensi.git
-cd epresensi
+composer test
+composer audit
+```
+
+Pastikan pengujian menggunakan basis data terpisah. Konfigurasi `phpunit.xml` menggunakan SQLite di memori. Tinjau hasil pengujian dan audit dependensi sebelum melanjutkan.
+
+- [ ] Uji akses Karyawan, HR, Direksi, dan Admin dengan akun berbeda.
+- [ ] Coba presensi di dalam dan di luar radius, termasuk saat izin lokasi ditolak.
+- [ ] Uji giliran Sabtu, hari libur, dan pengajuan yang meminjam saldo tahun berikutnya.
+- [ ] Cocokkan jam asli, hasil persetujuan, dan koreksi dengan rekap, KPI, serta ekspor CSV.
+- [ ] Periksa kamera, passkey, dan fitur tambahan yang aktif pada ponsel yang digunakan karyawan.
+
+## Produksi di Hostinger
+
+Arahkan direktori web ke `public/` dan simpan `.env` serta berkas privat di luar direktori publik. Pastikan PHP di terminal dan server web memenuhi persyaratan Composer. Gunakan HTTPS untuk mengakses aplikasi dari ponsel.
+
+<details>
+<summary><strong>1. Pemasangan pertama dan konfigurasi lingkungan</strong></summary>
+
+Siapkan basis data MySQL, unggah kode proyek, lalu buka direktori yang memuat `artisan` melalui SSH. Pastikan proses PHP dapat menulis ke `storage/` dan `bootstrap/cache/`.
+
+```bash
 composer install --no-dev --optimize-autoloader
-cp .env.example .env && nano .env
+composer check-platform-reqs --no-dev
+cp -n .env.example .env
 ```
 
-Isi `.env`:
+Sesuaikan nilai contoh berikut di `.env`. Gunakan alamat Admin dan kredensial basis data milik lingkungan tersebut.
 
-```env
+```dotenv
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://epresensi.domainanda.com
+APP_URL=https://presensi.example.com
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
-DB_DATABASE=u123_presensi
-DB_USERNAME=u123_user
-DB_PASSWORD=...
+DB_PORT=3306
+DB_DATABASE=nama_database
+DB_USERNAME=nama_pengguna
+DB_PASSWORD="ganti_dengan_sandi_database"
 SESSION_SECURE_COOKIE=true
-ADMIN_EMAIL=email@domain.com
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=
+PAKSA_GANTI_SANDI=true
+WEBAUTHN_RP_ID=presensi.example.com
 ```
+
+**Buat kunci hanya untuk instalasi baru dengan `APP_KEY` kosong.** Untuk pemindahan atau pembaruan, pertahankan kunci lama agar QR tetap dan data terenkripsi tetap dapat digunakan.
 
 ```bash
 php artisan key:generate
 php artisan migrate --force
-php artisan db:seed --force        # CATAT sandi admin yang tampil, hanya sekali
-chmod -R 775 storage bootstrap/cache
-php artisan config:cache && php artisan route:cache && php artisan view:cache
-php artisan presensi:buat-pengguna direksi@domain.com "Nama Direksi" --role=direksi
+php artisan db:seed --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
 ```
 
-**3. Cron** (hPanel → Cron Jobs, setiap menit)
+Simpan sandi awal Admin, masuk ke panel, lalu ganti sandi. Atur **Lokasi Kantor**, radius, **Jam Kerja**, dan **Hari Libur** sebelum menambahkan karyawan. Buat akun HR dan Direksi di **Akun Panel**. Gunakan data operasional yang telah diperiksa, tanpa menjalankan `DemoSeeder`.
 
-```
-php /home/u123/domains/domainanda.com/epresensi/artisan schedule:run >> /dev/null 2>&1
-```
-
-**4. Sebelum dipakai:** login `/panel` → atur **Lokasi Kantor** (koordinat akurat), **Jam Kerja**, **Hari Libur**, lalu tambah karyawan.
-Tandai karyawan yang boleh presensi luar kantor (bila ada).
+</details>
 
 <details>
-<summary><b>Update berikutnya</b></summary>
+<summary><strong>2. Penjadwalan dan retensi foto</strong></summary>
+
+Periksa `php artisan schedule:list` sebelum mengaktifkan cron. Tugas `presensi:bersihkan-foto` menghapus foto presensi yang melewati masa retensi pada tanggal 1 setiap bulan pukul 02.00 WITA. Pastikan masa retensi dan cadangan telah ditinjau.
+
+Di hPanel, atur satu pekerjaan cron setiap menit. Sesuaikan direktori proyek dan lokasi PHP berdasarkan hasil `pwd` serta `command -v php` di server.
 
 ```bash
-cd ~/domains/domainanda.com/epresensi
-git pull
+cd "$HOME/presensibprs" && php artisan schedule:run
+```
+
+Jika penjadwal sudah berjalan, gunakan pekerjaan cron yang sama untuk tugas tambahan.
+
+</details>
+
+<details>
+<summary><strong>3. Pembaruan aplikasi yang sudah berjalan</strong></summary>
+
+Cadangkan basis data, `.env`, dan berkas privat. Uji pemulihan di lingkungan terpisah. Periksa `git status`, selesaikan perubahan lokal, lalu pasang versi yang sudah diuji. Jika menggunakan Git, jalankan `git pull --ff-only` pada cabang rilis yang benar.
+
+```bash
 composer install --no-dev --optimize-autoloader
+composer check-platform-reqs --no-dev
+php artisan config:clear
+php artisan migrate:status
 php artisan migrate --force
-php artisan optimize:clear
-php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan schedule:list
 ```
-Jika `git pull` mengeluh ada perubahan lokal, jangan langsung `git reset --hard`; periksa dulu dengan `git status`.
+
+Periksa kembali kedua portal, satu catatan presensi, akses berkas privat, dan rekap. Saat berpindah dari penyimpanan lama, cocokkan lokasi foto di `storage/app/public/uploads/absensi` dengan penyimpanan privat sebelum menghapus salinan lama.
+
 </details>
 
 <details>
-<summary><b>Alternatif tanpa mengatur document root</b></summary>
+<summary><strong>Fitur tambahan · Pengingat dan notifikasi Web Push</strong></summary>
 
-Salin isi `public/` ke folder web subdomain dan ubah dua baris di `index.php`:
+Gunakan panduan ini jika proyek sudah menyertakan `config/pengingat.php`, migrasi langganan, dan paket `minishlink/web-push`.
 
-```php
-require __DIR__.'/../../epresensi/vendor/autoload.php';
-$app = require_once __DIR__.'/../../epresensi/bootstrap/app.php';
-```
-Aplikasi jangan ditaruh di `public_html` agar `.env` tidak terbuka dari web.
+1. Siapkan `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, dan `VAPID_SUBJECT` di `.env`. Gunakan alamat kontak TI yang valid untuk subjek, misalnya `mailto:it@example.com`. Simpan kunci privat hanya di server.
+2. Periksa `APP_URL`, akses HTTPS ke `/pengingat-sw.js`, dan jadwal setiap menit. Setelah mengubah konfigurasi, jalankan `php artisan config:cache`.
+3. Aktifkan pengingat dari dasbor karyawan pada perangkat pribadi. Di iPhone, tambahkan aplikasi ke Layar Utama dan buka dari ikon tersebut.
+4. Jalankan `php artisan presensi:ingatkan-pulang --dry-run` untuk memeriksa kandidat tanpa mengirim pesan. Jika tersedia, gunakan menu **Uji Notifikasi** dengan akun uji.
+
+Karyawan yang sudah masuk dan belum pulang mendapat pengingat mulai 10 menit sebelum jadwal pulang dan pengingat susulan mulai 5 menit setelahnya. Versi dengan modul notifikasi lanjutan juga mengirim kabar persetujuan Direksi dan pengingat mengaji mulai pukul 16.00 WITA. Pengingat tidak mencatat presensi otomatis.
+
 </details>
 
----
+## Konfigurasi dan pemeliharaan
 
-## ⚙️ Konfigurasi
-
-Default ada di `config/presensi.php`; sebagian dapat diubah HR/Admin dari menu **Pengaturan** (disimpan di tabel `pengaturan` dan menimpa default).
-
-| Kunci | Default | Fungsi |
-|---|---:|---|
-| `gps.akurasi_maks` | 100 m | Presensi ditolak bila akurasi GPS lebih buruk |
-| `gps.review_akurasi` | 50 m | Di atas ini diberi tanda *perlu review* |
-| `foto.maks_kb` / `retensi_bulan` | 1500 / 12 | Ukuran foto dan masa simpan |
-| `izin.sakit_mundur_hari` | 7 | Sakit boleh diajukan mundur |
-| `izin.maks_rentang_hari` | 366 | Rentang satu pengajuan |
-| `pulang.toleransi_menit` | 5 | Pulang paling lama sekian menit sebelum jam pulang tetap normal (tanpa alasan, tanpa penalti KPI); 0 = tanpa toleransi |
-| `lembur.minimal_menit` | 30 | Batas setelah jam pulang sebelum wajib keterangan lembur |
-| `qr.aktif` | nonaktif | Menyalakan presensi QR tanpa foto |
-| `qr.mode` | tetap | `tetap` (dicetak, diganti manual) atau `berganti` (otomatis di layar) |
-| `qr.berlaku_detik` | 60 | Mode berganti: QR berganti tiap sekian detik (token berlaku 1x–2x), batas 15–600 |
-| `koreksi.maks_hari_mundur` | 31 | Batas tanggal koreksi HR |
-| `cuti.jatah_tahunan` | 12 | Jatah cuti per tahun |
-| `kpi.*` | 40/40/20 | Bobot, penalti, dan batas kategori KPI |
-
----
-
-## 🧭 Struktur proyek
-
-```
-app/
-  Enums/          JenisPengajuan, StatusPengajuan, StatusHarian, KategoriKpi
-  Models/         Karyawan, Presensi, PresensiTahan, PengajuanIzin, User, ...
-  Services/       <<< ATURAN BISNIS di sini, bukan di controller >>>
-    PresensiService        validasi & pencatatan masuk/pulang, lembur, pulang awal, penahanan
-    PresensiLuarService    keputusan presensi luar kantor yang ditahan
-    QrPresensiService      token QR (tetap atau berganti, HMAC) untuk presensi tanpa foto
-    PengajuanService       saldo cuti + pinjaman tahun depan, izin berdokumen, bentrok, persetujuan
-    LemburService          keputusan lembur
-    PulangCepatService     keputusan pulang lebih awal
-    KoreksiPresensiService koreksi HR dengan jejak audit
-    JadwalService          jam kerja per hari + hari libur
-    RekapService           status harian -> dasar laporan, dashboard, KPI
-    KpiService             skor KPI
-  Http/Controllers/   Auth/  Karyawan/  Admin/  BerkasController
-  Http/Requests/      satu kelas per form
-  Http/Middleware/    EnsureUserRole, SecurityHeaders
-  Support/            Geo (Haversine), Waktu, Csv
-config/presensi.php   default kebijakan
-routes/web.php        semua URL, dikelompokkan per portal dan peran
-resources/views/      layouts/{karyawan,admin,auth} + satu folder per fitur
-tests/                Unit dan Feature
-```
-
-Konvensi: **controller → Form Request → Service → Model**. Logika baru masuk ke `Services/`. Jenis pengajuan baru = tambah case di
-`Enums/JenisPengajuan` + aturan di `PengajuanService`.
+Nilai awal berada di [config/presensi.php](config/presensi.php). Untuk parameter yang dapat diedit melalui **Pengaturan**, nilai di tabel `pengaturan` menggantikan nilai awal.
 
 <details>
-<summary><b>Migrasi dan database lama</b></summary>
+<summary><strong>Parameter dan nilai bawaan</strong></summary>
 
-Migrasi aman untuk database yang sudah berisi tabel (`hasTable`/`hasColumn`): tabel lama dibiarkan, hanya kolom baru ditambahkan. **Backup dulu**, lalu `php artisan migrate`.
+| Parameter | Nilai awal |
+| --- | --- |
+| `gps.akurasi_maks` / `gps.review_akurasi` | 100 m / 50 m |
+| `foto.maks_kb` / `foto.retensi_bulan` | 1.500 KB / 12 bulan |
+| `izin.lampiran_maks_kb` | 2.048 KB |
+| `izin.sakit_mundur_hari` / `izin.maks_rentang_hari` | 7 hari / 366 hari |
+| `cuti.jatah_tahunan` | 12 hari |
+| `pulang.toleransi_menit` / `lembur.minimal_menit` | 5 menit / 30 menit |
+| `koreksi.maks_hari_mundur` | 31 hari |
+| `qr.aktif` / `qr.mode` | Nonaktif / tetap |
+| `qr.berlaku_detik` | 60 detik, rentang 15–600 detik |
+| `kpi.bobot_kehadiran` / `kpi.bobot_ketepatan` / `kpi.bobot_disiplin` | 40 / 40 / 20 |
 
-| Migrasi | Isi |
-|---|---|
-| `…000001–000003` | Tabel master, presensi, dan pendukung |
-| `2026_11_24_000001` | Direksi, tugas luar, lembur, penanda "diketahui HR" |
-| `2026_11_24_000002` | Pulang lebih awal |
-| `2026_11_24_000003` | Koreksi presensi |
-| `2026_11_25_000004` | Presensi luar kantor (`presensi_tahan`) |
-| `2026_11_26_000005` | Aturan cuti: `potong_cuti` dan `hari_pinjam` pada pengajuan |
-| `2026_11_27_000006` | Metode presensi (`presensi.metode`: foto/qr/campuran) |
-| `2026_11_28_000007` | Versi QR per cabang (`cabang.qr_versi`) untuk QR tetap |
-| `2026_11_28_000008` | Jejak pulang dibuka kembali oleh Direksi (`presensi.pulang_dibuka_*`) |
-
-* `pengajuan_izin.status` = **jenis** (1 izin, 2 sakit, 3 cuti, 4 tugas luar); `status_approved` = keputusan (0 menunggu, 1 setuju, 2 tolak, 3 dibatalkan).
-* Pengajuan lama otomatis dianggap sudah diketahui HR agar lencana menu tidak penuh.
-* Foto lama di `storage/app/public/uploads/absensi` tidak otomatis terbaca; foto baru disimpan privat di `storage/app/private/presensi`.
-* Jadikan akun utama admin: `UPDATE users SET role='admin' WHERE email='...';`
 </details>
 
----
+<details>
+<summary><strong>Akun, passkey, dan penyimpanan berkas</strong></summary>
 
-## 🛠️ Perintah artisan
+- Portal menggunakan guard `karyawan` dan `user`. Aplikasi membatasi percobaan masuk, memperbarui sesi setelah autentikasi, dan memeriksa hak akses pada rute panel.
+- Jika `PAKSA_GANTI_SANDI=true`, pemegang sandi sementara hanya dapat membuka **Profil** atau keluar sampai sandi diganti. Reset sandi oleh HR atau Admin mencabut passkey lama.
+- Karyawan dapat mendaftarkan hingga 5 perangkat dengan konfirmasi sandi, lalu masuk dengan Face ID, sidik jari, atau Windows Hello sesuai dukungan perangkat. WebAuthn menggunakan verifikasi perangkat dan tantangan sekali pakai yang berlaku 5 menit. Server menyimpan kunci publik untuk verifikasi.
+- `WEBAUTHN_RP_ID` berisi nama domain tanpa protokol atau port. Jika kosong, aplikasi memakai host dari `APP_URL`. Perubahan ID ini dapat mengharuskan pendaftaran ulang.
+- Foto dan lampiran disimpan di `storage/app/private`. Akses berkas melalui [BerkasController](app/Http/Controllers/BerkasController.php). Hindari membuka direktori tersebut untuk akses publik.
+- Nonaktifkan akun karyawan yang sudah tidak digunakan agar riwayatnya tetap tersedia. Admin dapat meninjau perubahan melalui **Log Aktivitas**.
 
-| Perintah | Fungsi |
-|---|---|
-| `presensi:buat-pengguna {email} {nama} --role=` | Buat akun panel (`admin`, `hr`, `direksi`) |
-| `presensi:bersihkan-foto` | Hapus foto lebih tua dari masa retensi (otomatis tiap tanggal 1 pukul 02.00) |
-| `presensi:cek-berkas` | Diagnosa foto/lampiran (lokasi, izin baca) |
+</details>
 
----
+<details>
+<summary><strong>Peta kode dan basis data</strong></summary>
 
-## 🧪 Pengujian
+| Lokasi | Isi |
+| --- | --- |
+| [routes/web.php](routes/web.php) | Rute karyawan, panel, otorisasi, dan akses berkas |
+| [app/Http](app/Http) | Controller, validasi permintaan, dan middleware |
+| [app/Services](app/Services) | Aturan presensi, jadwal, pengajuan, koreksi, dan perhitungan KPI |
+| [app/Enums](app/Enums) | Jenis pengajuan, status harian, keputusan, dan kategori KPI |
+| [resources/views](resources/views) | Tampilan Blade untuk kedua portal |
+| [database/migrations](database/migrations) | Perubahan skema dan penyesuaian data lama |
+| [routes/console.php](routes/console.php) | Penjadwalan tugas Artisan |
+| [tests](tests) | Pengujian unit dan fitur |
 
-```bash
-php artisan test
-```
+Saat mengubah aturan, periksa layanan terkait dan tambahkan pengujian. `RekapService` menyusun status harian yang digunakan `KpiService`. Untuk membandingkan data, bedakan `presensi_tahan` dari `presensi`.
 
-Cakupan: Haversine dan parsing lokasi, terlambat/pulang cepat, pemisahan portal dan peran, alur presensi (radius, akurasi, jam, ganda, foto),
-pengajuan (hari kerja, saldo cuti, pinjaman tahun depan, izin berdokumen, bentrok), alur Direksi/HR, tugas luar, lembur, pulang awal, koreksi, presensi luar kantor, KPI,
-serta **pengaman memori** (loop tanggal dan kiriman foto raksasa). Sebelum rilis, uji manual dengan 5–10 karyawan di berbagai HP dan browser.
+Kolom `pengajuan_izin.status` menyimpan **jenis pengajuan**. Kolom `status_approved` menyimpan **keputusan** dengan kode 0 untuk menunggu, 1 untuk disetujui, 2 untuk ditolak, dan 3 untuk dibatalkan. Cocokkan jenis yang tersedia dengan `JenisPengajuan` pada versi terpasang.
 
----
+</details>
 
-## 🔐 Keamanan dan ketahanan
+## Pemecahan masalah
 
-* Guard dan portal terpisah, peran `admin`/`hr`/`direksi`, kata sandi ter-hash, rate limit login (5/menit) dan presensi, regenerasi sesi, CSRF di semua form/AJAX.
-* **Login biometrik (WebAuthn/passkey):** hanya autentikator perangkat (Face ID, sidik jari, Windows Hello) dengan verifikasi pengguna wajib; server hanya menyimpan kunci publik.
-  Challenge sekali pakai (5 menit), origin dan domain diperiksa, penghitung tanda tangan dipantau, pendaftaran perlu konfirmasi kata sandi, maksimal 5 perangkat per karyawan.
-  Reset sandi oleh HR **mencabut semua biometrik** karyawan itu. Passkey terikat ke domain (`WEBAUTHN_RP_ID`): jangan ganti domain tanpa memberi tahu karyawan untuk mendaftar ulang. Wajib HTTPS (kecuali `localhost`).
-* **Sandi bawaan:** sandi yang dibuat/direset HR ditandai sementara (`password_diganti_pada` kosong). Selama `PAKSA_GANTI_SANDI=true` karyawan hanya bisa membuka Profil sampai menggantinya.
-* Foto dan lampiran di **disk privat**, dibuka lewat route berotorisasi. CSV bebas formula injection. Header keamanan (nosniff, frame, referrer, permissions-policy).
-* Karyawan tidak dihapus, cukup dinonaktifkan. Setiap keputusan, koreksi, dan perubahan akun tercatat di **Log Aktivitas**.
-* **Pengaman memori:** rentang pengajuan dibatasi, loop tanggal punya batas iterasi, kiriman foto dibatasi sebelum didekode, daftar panel dipaginasi, laporan hanya per bulan.
+| Gejala | Pemeriksaan pertama |
+| --- | --- |
+| Lokasi atau kamera tidak terbaca | Buka aplikasi melalui HTTPS atau `localhost`. Periksa izin perangkat dan izin situs di peramban. |
+| Absen langsung ditolak di kantor | Periksa akurasi GPS, cabang yang diizinkan, koordinat, dan radius. Coba lagi di area terbuka. |
+| QR tidak berlaku | Pastikan QR sesuai cabang. Perbarui cetakan atau muat ulang layar QR dan periksa waktu server. |
+| Karyawan hanya bisa membuka Profil | Ganti sandi sementara. Jika passkey dicabut setelah reset, daftarkan kembali perangkat. |
+| Jam belum masuk rekap | Cek status **Ditahan**, keputusan Direksi, jadwal, dan hari libur sebelum membuat koreksi. |
+| Foto atau lampiran tidak tampil | Jalankan `php artisan presensi:cek-berkas --nik=1001` dengan NIK yang sesuai. Periksa izin disk privat. |
+| Perubahan konfigurasi belum terbaca | Periksa `.env` dan nilai di **Pengaturan**, lalu bangun ulang cache dengan `php artisan config:cache`. |
+| Halaman selain beranda mengembalikan 404 | Periksa direktori `public/`, berkas `.htaccess`, dan aturan penulisan ulang URL di server. |
+| Server mengembalikan 500 | Periksa `storage/logs/laravel.log`, versi PHP, migrasi, dan izin tulis. Pertahankan `APP_DEBUG=false` di produksi. |
 
-Yang perlu Anda lakukan di produksi: `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, HTTPS, ganti sandi admin awal, backup database terjadwal
-(dan uji restore), siapkan persetujuan karyawan untuk data wajah dan lokasi (UU PDP).
-
----
-
-## 🩺 Pemecahan masalah
-
-| Gejala | Langkah |
-|---|---|
-| Halaman 500 / putih | `tail -50 storage/logs/laravel.log` |
-| `Allowed memory size … exhausted` | Turunkan `memory_limit` ke 256M agar gagal cepat, lalu kirim baris log lengkap (file dan nomor baris) |
-| Perubahan `.env` tidak terbaca | `php artisan config:clear` lalu `config:cache` |
-| Permission denied | `chmod -R 775 storage bootstrap/cache` |
-| Halaman selain beranda 404 | Pastikan `.htaccess` dari `public/` ada di document root |
-| Kamera/GPS tidak muncul | Wajib HTTPS (atau `localhost`); beri izin lokasi dan kamera di browser |
-| Lencana menu tidak muncul / error saat deploy | Jalankan `php artisan migrate --force`, lalu `php artisan optimize:clear` |
-| Presensi karyawan ditolak "di luar radius" | Cek koordinat Lokasi Kantor; bila memang tugas lapangan, tandai karyawan **Boleh presensi dari luar kantor** |
-| Karyawan tidak bisa presensi sama sekali | HR memakai **Koreksi Presensi** (alasan wajib) |
-| "Kode QR tidak berlaku" | Mode tetap: QR yang dipindai sudah diganti, pasang yang terbaru. Mode berganti: pindai ulang yang sedang tampil dan pastikan jam server benar |
-| Karyawan semua gagal presensi QR | QR baru saja diganti: cetak dan pasang QR terbaru (QR lama tidak berlaku). Periksa juga bahwa `APP_KEY` tidak berubah |
-| Layar QR (mode berganti) berhenti memuat | Sesi login berakhir atau internet putus: muat ulang halaman dan login (gunakan akun HR khusus untuk perangkat kantor) |
-| Pemindai QR tidak membuka kamera | Izinkan akses kamera di browser, atau pindai dengan aplikasi kamera ponsel (login di browser yang sama) |
-
----
-
-## ⚠️ Batasan yang diketahui
-
-* Aplikasi web tidak dapat mendeteksi *fake GPS* sekuat aplikasi native; itulah gunanya tanda *perlu review*.
-* **Presensi QR tidak menyimpan bukti wajah.** Ia mencegah presensi dari luar kantor, tetapi tidak mencegah "titip presensi" oleh orang yang memegang akun dan ponsel rekannya di dalam kantor. Pantau lewat Monitoring dan tanda *perlu review*.
-* QR dan layar kantor bergantung pada internet dan CDN (qrcodejs, html5-qrcode).
-* Belum ada notifikasi email/WhatsApp; pemberitahuan berupa lencana dan daftar di panel.
-* Lembur dihitung per hari presensi; lembur yang melewati tengah malam belum ditangani.
-* Presensi luar kantor yang sudah disetujui tidak dapat dibatalkan dari menunya; ubah lewat Koreksi Presensi agar jejaknya jelas.
-* Pulang lebih awal belum punya batas minimal lama bekerja sejak masuk; Direksi yang menilai.
-* Aset admin (Tabler, Leaflet) dan SweetAlert/Ionicons dimuat dari CDN; ganti dengan berkas lokal bila server wajib offline.
-
----
-
-## 📜 Perbedaan dari proyek referensi
-
-* Logika dipindah dari controller (query mentah, `echo "success|..."`) ke Service/Model/Enum; respons presensi berupa JSON.
-* Jam server sebagai acuan, presensi ganda dicegah, radius dan akurasi divalidasi di server.
-* Foto tidak lagi di `public/storage`; akses lewat route berotorisasi.
-* Migrasi lengkap untuk semua tabel, plus log aktivitas, hari libur, dan pengaturan.
-* Fitur baru: cuti, saldo, dan pinjaman tahun depan, bentrok tanggal, KPI + CSV, rekap bulanan, penanda review, persetujuan Direksi, tugas luar, lembur, pulang awal, koreksi HR, presensi luar kantor.
-* Tidak dibawa: papan peringkat harian di beranda (mengungkap jam tiba rekan kerja) dan unduhan Excel berbasis header HTML (diganti CSV).
+[Kembali ke awal](#e-presensi-bprs)
