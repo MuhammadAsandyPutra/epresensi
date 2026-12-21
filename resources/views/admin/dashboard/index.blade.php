@@ -1,94 +1,164 @@
 @extends('layouts.admin')
 
 @section('judul', 'Dashboard')
-@section('aksi')<span class="text-secondary">{{ now()->translatedFormat('l, d F Y') }}</span>@endsection
+
+@push('head')
+    <link rel="stylesheet" href="{{ asset('assets/css/admin-dashboard.css') }}?v={{ @filemtime(public_path('assets/css/admin-dashboard.css')) }}">
+@endpush
 
 @section('content')
-@php $maks = max(1, $grafik->max('jumlah')); @endphp
+@php
+    $pengguna = auth('user')->user();
+    $namaDepan = str($pengguna->name)->squish()->before(' ');
+    $sekarang = now();
+    $sapaan = match (true) {
+        $sekarang->hour < 4 => 'malam',
+        $sekarang->hour < 11 => 'pagi',
+        $sekarang->hour < 15 => 'siang',
+        $sekarang->hour < 18 => 'sore',
+        default => 'malam',
+    };
+    $statistik = [
+        ['Karyawan aktif', $total, 'ti-users', 'mint', $pengguna->penerimaInfo() ? route('panel.karyawan.index') : null],
+        ['Hadir hari ini', $hadir, 'ti-user-check', 'biru', route('panel.monitoring')],
+        ['Terlambat', $terlambat, 'ti-clock', 'jingga', route('panel.monitoring')],
+        ['Izin, sakit, cuti', $izin, 'ti-calendar-event', 'ungu', route('panel.pengajuan.index')],
+    ];
+    $maksimum = (int) $grafik->max('jumlah');
+    $langkah = max(1, (int) ceil($maksimum / 4));
+@endphp
 
-<div class="row row-cards mb-3">
-    @foreach ([
-        ['Karyawan aktif', $total, 'ti-users', 'primary', route('panel.karyawan.index')],
-        ['Hadir hari ini', $hadir, 'ti-user-check', 'green', route('panel.monitoring')],
-        ['Terlambat', $terlambat, 'ti-clock-exclamation', 'orange', route('panel.monitoring')],
-        ['Izin / Sakit / Cuti', $izin, 'ti-calendar-event', 'azure', route('panel.pengajuan.index')],
-        ['Belum presensi', $belum->count(), 'ti-user-question', 'red', route('panel.monitoring')],
-        ['Pengajuan menunggu', $menunggu, 'ti-hourglass', 'yellow', route('panel.pengajuan.index', ['status' => 0])],
-    ] as [$label, $nilai, $ikon, $warna, $url])
-        <div class="col-6 col-lg-2">
-            <a href="{{ $url }}" class="card card-sm text-decoration-none">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <span class="avatar bg-{{ $warna }}-lt me-3"><i class="ti {{ $ikon }} fs-2"></i></span>
-                        <div><div class="h2 mb-0">{{ $nilai }}</div><div class="text-secondary small">{{ $label }}</div></div>
-                    </div>
-                </div>
-            </a>
-        </div>
-    @endforeach
-</div>
+<div class="dash">
+    <section class="dash-welcome" aria-labelledby="dash-sapaan">
+        <time datetime="{{ $sekarang->toDateString() }}">
+            <i class="ti ti-calendar" aria-hidden="true"></i>{{ $sekarang->translatedFormat('l, d F Y') }}
+        </time>
+        <h2 id="dash-sapaan">Selamat {{ $sapaan }}, {{ $namaDepan }}!</h2>
+        <a href="{{ route('panel.pengajuan.index', ['status' => 0]) }}">
+            <span><strong>{{ $menunggu }}</strong> pengajuan menunggu keputusan</span>
+            <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </a>
+    </section>
 
-@if ($perluReview > 0)
-    <div class="alert alert-warning"><i class="ti ti-alert-triangle me-1"></i>
-        {{ $perluReview }} presensi 7 hari terakhir ditandai <strong>perlu review</strong> (akurasi GPS rendah atau koordinat berulang). Periksa di <a href="{{ route('panel.monitoring') }}">Monitoring</a>.
+    <div class="dash-stats">
+        @foreach ($statistik as [$label, $nilai, $ikon, $warna, $url])
+            <div class="card dash-stat">
+                <span class="dash-icon dash-{{ $warna }}"><i class="ti {{ $ikon }}" aria-hidden="true"></i></span>
+                @if ($url)
+                    <a href="{{ $url }}" class="stretched-link">
+                        {{ $label }}<strong>{{ $nilai }}</strong>
+                        <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                @else
+                    <span>{{ $label }}<strong>{{ $nilai }}</strong></span>
+                @endif
+            </div>
+        @endforeach
     </div>
-@endif
 
-<div class="row row-cards">
-    <div class="col-lg-7">
-        <div class="card">
-            <div class="card-header"><h3 class="card-title">Kehadiran 7 hari terakhir</h3></div>
-            <div class="card-body">
-                <div class="d-flex align-items-end justify-content-between" style="height:180px;gap:10px">
-                    @foreach ($grafik as $g)
-                        <div class="text-center flex-fill">
-                            <div class="small fw-bold">{{ $g['jumlah'] }}</div>
-                            <div class="bg-primary rounded-top" style="height:{{ max(4, $g['jumlah'] / $maks * 130) }}px"></div>
-                            <div class="small text-secondary mt-1">{{ $g['label'] }}</div>
-                        </div>
+    @if ($perluReview > 0)
+        <div class="alert alert-warning mb-0" role="alert">
+            <i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>
+            {{ $perluReview }} presensi 7 hari terakhir ditandai <strong>perlu review</strong> (akurasi GPS rendah atau koordinat berulang). Periksa di <a href="{{ route('panel.monitoring') }}">Monitoring</a>.
+        </div>
+    @endif
+
+    <div class="dash-overview">
+        <section class="card dash-trend" aria-labelledby="dash-tren">
+            <div class="dash-head">
+                <h3 class="card-title" id="dash-tren">Tren kehadiran</h3>
+                <span class="dash-period"><i class="ti ti-calendar-week" aria-hidden="true"></i>7 hari terakhir</span>
+            </div>
+            <div class="dash-chart">
+                <div class="dash-grid" aria-hidden="true">
+                    @foreach (range(4, 0) as $tingkat)
+                        <div><span>{{ $tingkat * $langkah }}</span></div>
                     @endforeach
                 </div>
+                @if (!$maksimum)
+                    <p class="dash-no-data">Belum ada presensi dalam 7 hari terakhir.</p>
+                @endif
+                @foreach ($grafik as $hari)
+                    @php $tanggal = $sekarang->copy()->subDays($loop->remaining); @endphp
+                    <a href="{{ route('panel.monitoring', ['tanggal' => $tanggal->toDateString()]) }}"
+                       class="dash-day" @if ($loop->last) aria-current="date" @endif
+                       aria-label="Monitoring {{ $tanggal->translatedFormat('l, d F Y') }}, {{ $hari['jumlah'] }} hadir">
+                        <span class="dash-bar" style="height: {{ $hari['jumlah'] / (4 * $langkah) * 100 }}%">
+                            <strong>{{ $hari['jumlah'] }}</strong>
+                        </span>
+                        <time datetime="{{ $tanggal->toDateString() }}">
+                            {{ $tanggal->translatedFormat('D') }}
+                            <span>{{ $tanggal->format('d') }}</span>
+                        </time>
+                    </a>
+                @endforeach
             </div>
-        </div>
-    </div>
+        </section>
 
-    <div class="col-lg-5">
-        <div class="card">
-            <div class="card-header"><h3 class="card-title">Belum presensi hari ini</h3><div class="ms-auto badge bg-red-lt">{{ $belum->count() }}</div></div>
-            <div class="list-group list-group-flush" style="max-height:220px;overflow:auto">
-                @forelse ($belum as $x)
-                    <div class="list-group-item d-flex justify-content-between">
-                        <span>{{ $x['karyawan']->nama_lengkap }}</span>
-                        <span class="text-secondary small">{{ $x['karyawan']->departemen?->nama_dept }}</span>
-                    </div>
-                @empty
-                    <div class="list-group-item text-secondary">Semua karyawan sudah presensi atau tidak berjadwal.</div>
-                @endforelse
+        <section class="card dash-pending" aria-labelledby="dash-belum">
+            <div class="dash-head">
+                <h3 class="card-title" id="dash-belum">
+                    Belum presensi <span class="visually-hidden">hari ini</span>
+                    <span class="dash-count">{{ $belum->count() }}</span>
+                </h3>
+                <a href="{{ route('panel.monitoring') }}" class="dash-more" aria-label="Lihat semua di Monitoring Presensi">
+                    Lihat semua <i class="ti ti-arrow-right" aria-hidden="true"></i>
+                </a>
             </div>
-        </div>
-    </div>
-
-    @foreach ([['KPI tertinggi bulan ini', $kpiTerbaik], ['KPI perlu perhatian', $kpiTerendah]] as [$judul, $daftar])
-        <div class="col-lg-6">
-            <div class="card">
-                <div class="card-header"><h3 class="card-title">{{ $judul }}</h3><div class="ms-auto"><a href="{{ route('panel.kpi') }}">Selengkapnya</a></div></div>
-                <div class="table-responsive">
-                    <table class="table card-table table-vcenter">
-                        <tbody>
-                        @forelse ($daftar as $h)
-                            <tr>
-                                <td><a href="{{ route('panel.kpi.show', $h->karyawan) }}">{{ $h->karyawan->nama_lengkap }}</a><div class="text-secondary small">{{ $h->karyawan->departemen?->nama_dept }}</div></td>
-                                <td class="text-end"><span class="badge bg-{{ $h->kategori->warna() }}-lt">{{ $h->kategori->label() }}</span></td>
-                                <td class="text-end fw-bold" style="width:70px">{{ number_format($h->skor, 1) }}</td>
-                            </tr>
-                        @empty
-                            <tr><td class="text-secondary">Belum ada data.</td></tr>
-                        @endforelse
-                        </tbody>
-                    </table>
+            @if ($belum->isNotEmpty())
+                <ul class="dash-names" tabindex="0" aria-labelledby="dash-belum">
+                    @foreach ($belum as $baris)
+                        @php
+                            $karyawan = $baris['karyawan'];
+                            $inisial = str($karyawan->nama_lengkap)->squish()->explode(' ')->take(2)
+                                ->map(fn ($kata) => mb_strtoupper(mb_substr($kata, 0, 1)))->join('');
+                        @endphp
+                        <li>
+                            <span aria-hidden="true" class="dash-initial">{{ $inisial }}</span>
+                            <div>
+                                <strong>{{ $karyawan->nama_lengkap }}</strong>
+                                <span class="dash-dept">{{ $karyawan->departemen?->nama_dept }}</span>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            @else
+                <div class="dash-empty">
+                    <i class="ti ti-circle-check" aria-hidden="true"></i>
+                    <span>{{ $total ? 'Semua karyawan sudah presensi atau tidak berjadwal.' : 'Belum ada karyawan aktif.' }}</span>
                 </div>
-            </div>
-        </div>
-    @endforeach
+            @endif
+        </section>
+    </div>
+
+    <div class="dash-rankings">
+        @foreach ([['KPI tertinggi bulan ini', $kpiTerbaik], ['KPI perlu perhatian', $kpiTerendah]] as [$judul, $daftar])
+            <section class="card dash-ranking" aria-labelledby="dash-kpi-{{ $loop->index }}">
+                <div class="dash-head">
+                    <h3 class="card-title" id="dash-kpi-{{ $loop->index }}">{{ $judul }}</h3>
+                    <a href="{{ route('panel.kpi') }}" class="dash-more" aria-label="Lihat semua KPI karyawan">
+                        Lihat semua <i class="ti ti-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+                @if ($daftar->isNotEmpty())
+                    <ol class="dash-scores">
+                        @foreach ($daftar as $hasil)
+                            <li>
+                                <span class="dash-rank" aria-hidden="true">{{ $loop->iteration }}</span>
+                                <div>
+                                    <a href="{{ route('panel.kpi.show', $hasil->karyawan) }}">{{ $hasil->karyawan->nama_lengkap }}</a>
+                                    <span class="dash-dept">{{ $hasil->karyawan->departemen?->nama_dept }}</span>
+                                </div>
+                                <span class="dash-rating dash-rating-{{ $hasil->kategori->warna() }}">{{ $hasil->kategori->label() }}</span>
+                                <strong>{{ number_format($hasil->skor, 1, ',', '.') }}</strong>
+                            </li>
+                        @endforeach
+                    </ol>
+                @else
+                    <div class="dash-empty">Belum ada data KPI bulan ini.</div>
+                @endif
+            </section>
+        @endforeach
+    </div>
 </div>
 @endsection

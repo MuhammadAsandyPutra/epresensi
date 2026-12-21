@@ -2,7 +2,9 @@
 
 @section('judul', 'KPI Disiplin Karyawan')
 @section('aksi')
-    <a href="{{ route('panel.pengaturan') }}" class="btn btn-outline-secondary"><i class="ti ti-adjustments me-1"></i>Atur bobot</a>
+    @if (auth('user')->user()->penerimaInfo())
+        <a href="{{ route('panel.pengaturan') }}" class="btn btn-outline-secondary"><i class="ti ti-adjustments me-1"></i>Atur bobot</a>
+    @endif
     <a href="{{ route('panel.kpi.csv', request()->query()) }}" class="btn btn-primary"><i class="ti ti-download me-1"></i>Unduh CSV</a>
 @endsection
 
@@ -22,7 +24,7 @@
     <div class="card card-body text-center text-secondary py-5">Belum ada data KPI untuk periode ini.</div>
 @else
     <div class="row row-cards mb-3">
-        <div class="col-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary small">Rata-rata skor</div><div class="h1 mb-0">{{ number_format($rataRata, 1) }}</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary small">Rata-rata skor</div><div class="h1 mb-0">{{ number_format($rataRata, 1, ',', '.') }}</div></div></div></div>
         <div class="col-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary small">Sangat Baik</div><div class="h1 mb-0 text-green">{{ $hasil->filter(fn ($h) => $h->kategori === \App\Enums\KategoriKpi::SangatBaik)->count() }}</div></div></div></div>
         <div class="col-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary small">Total menit terlambat</div><div class="h1 mb-0 text-orange">{{ $hasil->sum('menitTerlambat') }}</div></div></div></div>
         <div class="col-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary small">Perlu pembinaan</div><div class="h1 mb-0 text-red">{{ $hasil->filter(fn ($h) => $h->kategori === \App\Enums\KategoriKpi::Kurang)->count() }}</div></div></div></div>
@@ -48,7 +50,7 @@
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
                                         <div class="progress progress-skor flex-fill"><div class="progress-bar bg-{{ $h->kategori->warna() }}" style="width:{{ min(100, $h->skor) }}%"></div></div>
-                                        <strong>{{ number_format($h->skor, 1) }}</strong>
+                                        <strong>{{ number_format($h->skor, 1, ',', '.') }}</strong>
                                     </div>
                                     <span class="badge bg-{{ $h->kategori->warna() }}-lt mt-1">{{ $h->kategori->label() }}</span>
                                 </td>
@@ -65,7 +67,7 @@
                 <div class="list-group list-group-flush">
                     @foreach ($perDept as $d)
                         <div class="list-group-item">
-                            <div class="d-flex justify-content-between"><span>{{ $d['nama'] }}</span><strong>{{ number_format($d['skor'], 1) }}</strong></div>
+                            <div class="d-flex justify-content-between"><span>{{ $d['nama'] }}</span><strong>{{ number_format($d['skor'], 1, ',', '.') }}</strong></div>
                             <div class="progress progress-skor mt-1"><div class="progress-bar" style="width:{{ min(100, $d['skor']) }}%"></div></div>
                             <div class="text-secondary small">{{ $d['jumlah'] }} karyawan</div>
                         </div>
@@ -73,7 +75,10 @@
                 </div>
             </div>
             <div class="card mt-3"><div class="card-body small text-secondary">
-                <strong>Cara hitung:</strong> skor = rata-rata berbobot dari kehadiran, ketepatan waktu, dan disiplin. Izin/sakit/cuti yang disetujui dan hari libur tidak mengurangi kehadiran. Ubah bobot di menu Pengaturan.
+                <strong>Skor KPI</strong> dihitung dari rata-rata berbobot kehadiran, ketepatan waktu, dan disiplin. Izin, sakit, dan cuti yang disetujui serta hari libur tidak mengurangi kehadiran.
+                @if (auth('user')->user()->penerimaInfo())
+                    Ubah bobot di menu <a href="{{ route('panel.pengaturan') }}">KPI &amp; Kebijakan</a>.
+                @endif
             </div></div>
         </div>
     </div>

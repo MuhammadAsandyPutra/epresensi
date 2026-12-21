@@ -1,0 +1,195 @@
+/* Dimuat hanya oleh auth.login-admin, setelah login.css. */
+:root {
+    --primary: #075545;
+    --primary-dark: #083e35;
+    --primary-light: #e9f4ef;
+    --text: #152f2a;
+    --muted: #546963;
+    --border: #83948e;
+    --divider: #dce6e2;
+    --surface: #fff;
+    --page: #f5f7f6;
+    --danger: #a32922;
+}
+
+.login-page {
+    min-height: 100svh;
+    background: var(--page);
+    line-height: 1.5;
+}
+
+.login-card {
+    padding: 32px 40px 20px;
+    border-color: var(--divider);
+    box-shadow: 0 16px 48px rgb(8 62 53 / 7%);
+    overflow-wrap: anywhere;
+}
+
+.brand-section {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    column-gap: 8px;
+    text-align: left;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--divider);
+    position: relative;
+}
+
+.brand-logo {
+    grid-row: 1 / 3;
+    height: 80px;
+    margin: auto;
+}
+
+.brand-title {
+    align-self: end;
+    line-height: 1.25;
+}
+
+.brand-subtitle {
+    margin: 4px 0 0;
+}
+
+.gold-line {
+    position: absolute;
+    bottom: -2px;
+    margin: 0;
+}
+
+.alert-danger { color: var(--danger); }
+.alert-success { color: var(--primary-dark); }
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-size: 22px;
+    line-height: 1.3;
+    letter-spacing: -.5px;
+}
+
+.section-heading p, .form-label, .catatan-login {
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+.form-control {
+    font-size: 16px;
+    height: 48px;
+    padding-inline-start: 44px;
+    background: var(--surface);
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.form-control[aria-invalid="true"] {
+    border-color: var(--danger);
+}
+
+.login-card svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.input-icon {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 14px;
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.input-wrapper:focus-within .input-icon {
+    color: var(--primary);
+}
+
+.password-wrapper .form-control {
+    padding-inline-end: 48px;
+}
+
+.password-toggle {
+    right: 2px;
+    width: 44px;
+    height: 44px;
+    padding: 12px;
+    color: var(--muted);
+    border-radius: 8px;
+}
+
+.password-toggle:hover {
+    color: var(--primary);
+    background: var(--primary-light);
+}
+
+input[type="password"] + .password-toggle .eye-slash {
+    display: none;
+}
+
+.btn-login {
+    height: 48px;
+    margin-top: 4px;
+    font-size: 16px;
+    box-shadow: none;
+}
+
+.catatan-login {
+    margin: 12px 0 0;
+}
+
+.catatan-login a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 8px;
+}
+
+.catatan-login a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.login-card :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.password-toggle:focus-visible {
+    outline-offset: -2px;
+}
+
+@media (max-width: 480px) {
+    .login-card { padding: 24px 20px 12px; }
+    .brand-section { grid-template-columns: 64px 1fr; }
+    .brand-logo { height: 64px; }
+    .brand-title { font-size: 20px; }
+}
+
+@media (max-width: 360px) {
+    .brand-section { display: block; text-align: center; }
+    .brand-logo { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .form-control, .btn-login { transition: none; }
+    .btn-login:hover { transform: none; }
+}

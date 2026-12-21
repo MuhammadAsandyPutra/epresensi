@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="680" height="180" viewBox="0 0 680 180">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#197467"/><stop offset=".68" stop-color="#8bc4a4"/><stop offset="1" stop-color="#e8daa1"/>
+    </linearGradient>
+    <linearGradient id="fog">
+      <stop stop-color="#075545"/><stop offset=".18" stop-color="#075545" stop-opacity=".95"/><stop offset=".64" stop-color="#075545" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#4eaa92"/><stop offset="1" stop-color="#137365"/></linearGradient>
+    <linearGradient id="roof" x2=".8" y2="1"><stop stop-color="#ffe3a0"/><stop offset="1" stop-color="#c68e46"/></linearGradient>
+    <g id="tower">
+      <path d="M0 0h12L10-52h-8zM2-57h8v-20h-8z" fill="#125648"/>
+      <path d="M0-53l-2-5h16l-2 5zM1-75l-2-4h14l-2 4zM2-80q-1-5 4-10 5 5 4 10z" fill="url(#roof)"/>
+      <path d="M6-89v-7m-2 26v9m4-9v9M4-48v38" stroke="#ffe4a5" stroke-width="1.2"/>
+      <path d="M9-73h1v14H9zM8-52l1 52h3l-2-52z" fill="#073f3b"/>
+    </g>
+    <g id="arch">
+      <path fill="#08493e" d="M0 0v-11q0-4 5-7 5 3 5 7V0z"/>
+      <path fill="#70ac88" d="M0 0v-11q0-4 5-7-3 3-3 7V0z"/>
+    </g>
+    <g id="house">
+      <path fill="#165c50" d="M0 0v-18h38v18z"/>
+      <path fill="#217564" d="M0-18l9-9 9 9V0H0z"/>
+      <path fill="#0c4d46" d="M-3-16L9-29h23l11 13H19L9-26z"/>
+      <path stroke="#e9be73" stroke-width="3" d="M4-9h3m3 0h3m8 0h5m4 0h5"/>
+    </g>
+    <g id="palm" fill="#064a42">
+      <path d="M0 0Q4-22-3-44 7-25 5 0z"/>
+      <path d="M-2-42q-13-17-25-3 11-7 20 1-19-3-19 12 7-11 20-10-12 2-10 18 1-7 13-16 6 4 9 15 3-8-5-17 14 0 19 11 1-14-18-14 14-7 21 1-5-15-23-3 3-9 11-12-13-1-13 15-7-14-16-12 10 4 16 16z"/>
+    </g>
+    <g id="boat">
+      <path fill="#063d38" d="M0 0q40 6 84-2l-9 9H14Q7 6 0 0z"/>
+      <path d="M4 1q39 5 77-1" fill="none" stroke="#ffc872" stroke-width="1.8"/>
+      <path fill="#0a5347" d="M25 2v-12h36V1z"/>
+      <path fill="#f4c77d" d="M20-10l6-4h33l8 4zM28-8h8v6h-8zM39-8h8v6h-8zM50-8h8v6h-8z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h680v180H0z"/>
+  <circle cx="421" cy="76" r="67" fill="#ffe7a6" opacity=".09"/>
+  <circle cx="421" cy="76" r="50" fill="#ffe7a6" opacity=".14"/>
+  <circle cx="421" cy="76" r="34" fill="#ffdf91"/>
+  <g fill="#ecf7cd" opacity=".3">
+    <path d="M235 38h68q-12-7-26-4-12-16-26 0zM507 37h88q-15-6-30-5-16-18-27 0-15-2-31 5zM355 64h66l-14-3q-19-13-32-1zM600 65h90V50q-26-6-44 9-17-3-46 6z"/>
+  </g>
+  <path fill="#60a489" d="M0 97L200 64l60 26 45-11 31 9 36-7 75 23 70-32 70 20 64-16 29 10v48H0z"/>
+  <path fill="#498d78" d="M45 102l130-34 87 40 83-11 55 10 50-14 37 4 63-4 65 12 65-21v52H45z"/>
+  <path fill="#357c6d" d="M80 137v-21h90v-14h22v9h12V85h14v19h9V94h14v17h41V95h10v14h18v-8h21V89h9v19h11v-7h11v16h41v-8h13v6h8V98h11v6h7v9h25V96h9v7h13v6h80V86h16v20h39V80h14v22h13V89h29v51z"/>
+  <g fill="none" stroke="#e4eac3" stroke-linecap="round" stroke-width="1.6">
+    <path d="M308 49q6-1 9 4 0-6 7-8m-37 17q4-1 6 2 1-3 5-5m48-27q5 0 7 3 1-5 7-6m94 19q6 0 9 4 2-6 8-6"/>
+  </g>
+  <!-- River crossing -->
+  <g stroke="#195e54" fill="none">
+    <path d="M153 120q114-101 235 0m-220 0q100-88 204 0" stroke-width="4"/>
+    <path d="M191 93v26m16-34v33m15-41v41m16-45v45m16-48v48m16-49v49m16-48v48m16-44v44m16-39v39m16-33v33m16-24v24"/>
+    <path d="M112 120h342m-285 2v16m202-16v16" stroke-width="6"/>
+    <path d="M155 117q114-100 231 0M119 116h312" stroke="#e3c182" stroke-width="1.6"/>
+  </g>
+  <use xlink:href="#house" transform="translate(386 137) scale(.65)"/>
+  <use xlink:href="#house" transform="translate(411 137) scale(.84)"/>
+  <use xlink:href="#house" transform="translate(440 137)"/>
+  <use xlink:href="#house" transform="translate(600 137) scale(.8)"/>
+  <use xlink:href="#palm" transform="translate(450 135) scale(.7)"/>
+  <!-- Mosque -->
+  <use xlink:href="#tower" transform="translate(478 136) scale(.98)"/>
+  <use xlink:href="#tower" transform="translate(585 136) scale(1.24)"/>
+  <path d="M490 135v-32h94v32z" fill="#217163"/>
+  <path fill="#f2c37b" d="M483 105l12-8h76l16 8z"/>
+  <path d="M502 100V87h63v13z" fill="#175244"/>
+  <path fill="url(#roof)" d="M501 87C491 62 523 63 534 42c10 21 42 20 32 45z"/>
+  <path d="M534 42q-27 24-16 44h-13q-7-17 29-44z" fill="#fff2be" opacity=".63"/>
+  <path d="M534 43q21 20 14 44h15q4-17-29-44z" fill="#bc843c" opacity=".55"/>
+  <path d="M534 45V30m-36 58h72" stroke="#ffdd91" stroke-width="2"/>
+  <circle cx="534" cy="37" r="3" fill="#ffdf91"/>
+  <path d="M510 134v-32l24-10 24 10v32z" fill="#328373"/>
+  <g transform="translate(491 130)">
+    <use xlink:href="#arch"/><use xlink:href="#arch" x="14"/><use xlink:href="#arch" x="28"/>
+    <use xlink:href="#arch" transform="translate(39 0) scale(1.25 1.5)"/>
+    <use xlink:href="#arch" x="54"/><use xlink:href="#arch" x="68"/><use xlink:href="#arch" x="82"/>
+  </g>
+  <use xlink:href="#palm" transform="translate(622 135) scale(1.2)"/>
+  <use xlink:href="#palm" transform="translate(651 132) scale(1.68)"/>
+  <path d="M0 130h215l29 6h118l32-4 67 1q10-8 23-1h80l25-5 25 2q13-15 28-11 7-15 38-16v43H0z" fill="#0d564a"/>
+  <path fill="url(#water)" d="M0 138h680v42H0z"/>
+  <path d="M596 138h84v42h-50l-19-6 23-4-51-5 33-7-58-6 10-3-42-4zM333 138l-149 9 50 5-116 13 56 15H0v-42z" fill="#126455"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M383 141h62m-48 4h63m-84 5h56m-27 4h42m-73 6h28m8 4h22m-1 7h24" stroke="#efda90" stroke-width="2" opacity=".84"/>
+    <path d="M317 143h37m-62 9h56m152-9h32m13 5h34m-108 7h36m12 2h58m-267 9h38m82-18h41m21 25h42m-209 3h65m95-12h88m-349-2h55m309 15h67" stroke="#9bdaba" stroke-width="1.5" opacity=".6"/>
+    <path d="M288 169h92m77-16h47m2 19h65" stroke="#0d5147" stroke-width="2"/>
+  </g>
+  <use xlink:href="#boat" transform="translate(290 159)"/>
+  <use xlink:href="#boat" transform="translate(505 164) scale(.78)"/>
+  <use xlink:href="#boat" transform="translate(498 148) scale(-.5 .5)"/>
+  <path d="M0 0h680v180H0z" fill="url(#fog)"/>
+</svg>
