@@ -4,10 +4,13 @@
 
 @push('head')
     <link rel="stylesheet" href="{{ asset('assets/css/login-admin.css') }}?v={{ @filemtime(public_path('assets/css/login-admin.css')) }}">
+    <script src="{{ asset('assets/js/tema-admin.js') }}?v={{ filemtime(public_path('assets/js/tema-admin.js')) }}"></script>
+    <link rel="stylesheet" href="{{ asset('assets/css/tema-admin.css') }}?v={{ filemtime(public_path('assets/css/tema-admin.css')) }}">
 @endpush
 
 @section('form')
     <div class="section-heading">
+        @include('partials.tombol-tema-admin')
         <h2>Masuk ke panel</h2>
         <p>Untuk admin, HR, dan direksi.</p>
     </div>

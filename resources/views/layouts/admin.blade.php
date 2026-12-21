@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script src="{{ asset('assets/js/tema-admin.js') }}?v={{ filemtime(public_path('assets/js/tema-admin.js')) }}"></script>
     <title>@yield('judul', 'Panel') | {{ config('app.name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('assets/img/favicon.png') }}">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +17,7 @@
     <script src="{{ asset('assets/js/skeleton.js') }}?v={{ @filemtime(public_path('assets/js/skeleton.js')) }}" data-fallback-photo="{{ asset('assets/img/no_photo.png') }}"></script>
     <script defer src="{{ asset('assets/js/admin.js') }}?v={{ @filemtime(public_path('assets/js/admin.js')) }}"></script>
     @stack('head')
+    <link rel="stylesheet" href="{{ asset('assets/css/tema-admin.css') }}?v={{ filemtime(public_path('assets/css/tema-admin.css')) }}">
 </head>
 <body class="panel">
     @php
@@ -48,6 +50,7 @@
             <button id="panel-find" class="panel-find" type="button" aria-haspopup="dialog" aria-label="Cari menu">
                 <i class="ti ti-search" aria-hidden="true"></i><span>Cari menu...</span><kbd>Ctrl K</kbd>
             </button>
+            @include('partials.tombol-tema-admin')
             <details class="panel-pop">
                 <summary class="panel-icon" aria-label="Notifikasi, {{ $inboxCount }} pengajuan"><i class="ti ti-bell" aria-hidden="true"></i>
                     @if ($inboxCount)<span class="panel-dot"></span>@endif

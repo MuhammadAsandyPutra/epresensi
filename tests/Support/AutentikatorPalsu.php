@@ -27,7 +27,7 @@ class AutentikatorPalsu
         $detail = openssl_pkey_get_details($this->kunci);
         $cose = $this->rsa
             ? self::map([1 => self::int(3), 3 => self::int(-257), -1 => self::bytes($detail['rsa']['n']), -2 => self::bytes($detail['rsa']['e'])])
-            : self::map([1 => self::int(2), 3 => self::int(-7), -1 => self::int(1), -2 => self::bytes($detail['ec']['x']), -3 => self::bytes($detail['ec']['y'])]);
+            : self::kunciCoseP256($detail['ec']['x'], $detail['ec']['y']);
         $flag = $ubah['flag'] ?? 0x45; // UP + UV + AT
         $authData = hash('sha256', $ubah['rpId'] ?? $this->rpId, true).chr($flag).pack('N', $this->signCount)
             .str_repeat("\0", 16).pack('n', strlen($this->idKredensial)).$this->idKredensial.$cose;
@@ -66,6 +66,18 @@ class AutentikatorPalsu
             'challenge' => Base64Url::encode($ubah['challenge'] ?? $challenge),
             'origin' => $ubah['origin'] ?? $this->origin,
             'crossOrigin' => false,
+        ]);
+    }
+
+    public static function kunciCoseP256(string $x, string $y): string
+    {
+        // OpenSSL dapat menghilangkan byte nol di awal. COSE P-256 memerlukan 32 byte per koordinat.
+        return self::map([
+            1 => self::int(2),
+            3 => self::int(-7),
+            -1 => self::int(1),
+            -2 => self::bytes(str_pad($x, 32, "\0", STR_PAD_LEFT)),
+            -3 => self::bytes(str_pad($y, 32, "\0", STR_PAD_LEFT)),
         ]);
     }
 

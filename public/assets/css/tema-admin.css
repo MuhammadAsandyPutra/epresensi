@@ -1,0 +1,231 @@
+/* Hanya dimuat pada login panel dan halaman yang memakai layouts.admin. */
+.tema-admin {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #3d5550;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.tema-admin:not([hidden]) { display: inline-grid; place-items: center; }
+.tema-admin:hover { color: #075545; background: #e6f4ee; }
+.tema-admin:focus-visible { outline: 3px solid #13856c; outline-offset: 2px; }
+.tema-admin svg {
+    width: 21px;
+    height: 21px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+.tema-admin[aria-pressed=false] .tema-matahari,
+.tema-admin[aria-pressed=true] .tema-bulan { display: none; }
+.section-heading .tema-admin { float: right; margin: 0 0 4px 8px; background: var(--primary-light); }
+@media print { .tema-admin { display: none !important; } }
+
+:root[data-bs-theme=dark] {
+    color-scheme: dark;
+    --panel-bg: #0c1519;
+    --panel-surface: #142126;
+    --panel-raised: #1c2e34;
+    --panel-ink: #edf6f4;
+    --panel-muted: #aabfc0;
+    --panel-line: #2c4146;
+    --panel-soft: #1c3d39;
+    --panel-green: #70e1be;
+    --panel-danger: #ffaaa6;
+    --panel-warning: #ffcb83;
+    --panel-blue: #9ecbff;
+    --panel-purple: #ceb6ff;
+    --tblr-primary: var(--panel-green);
+    --tblr-primary-rgb: 112,225,190;
+    --tblr-body-color: var(--panel-ink);
+    --tblr-body-color-rgb: 237,246,244;
+    --tblr-body-bg: var(--panel-bg);
+    --tblr-body-bg-rgb: 12,21,25;
+    --tblr-bg-forms: var(--panel-bg);
+    --tblr-bg-surface: var(--panel-surface);
+    --tblr-bg-surface-secondary: var(--panel-raised);
+    --tblr-bg-surface-tertiary: var(--panel-bg);
+    --tblr-bg-surface-dark: var(--panel-bg);
+    --tblr-secondary-bg: var(--panel-raised);
+    --tblr-secondary-rgb: 170,191,192;
+    --tblr-secondary-color: var(--panel-muted);
+    --tblr-muted: var(--panel-muted);
+    --tblr-border-color: var(--panel-line);
+    --tblr-border-color-translucent: var(--panel-line);
+    --tblr-link-color: var(--panel-green);
+    --tblr-link-color-rgb: 112,225,190;
+    --tblr-link-hover-color: #a6f5d9;
+    --tblr-link-hover-color-rgb: 166,245,217;
+    --tblr-active-bg: var(--panel-soft);
+    --tblr-disabled-color: #95a7aa;
+    --skeleton-base: var(--panel-raised);
+    --skeleton-highlight: #31474c;
+    --text: var(--panel-ink);
+    --muted: var(--panel-muted);
+    --divider: var(--panel-line);
+    --primary: var(--panel-green);
+    --primary-light: var(--panel-soft);
+    --primary-dark: var(--panel-ink);
+    --border: #60787b;
+    --danger: var(--panel-danger);
+}
+:root[data-bs-theme=dark] .tema-admin { color: #ffda90; }
+:root[data-bs-theme=dark] .tema-admin:hover { background: #40372b; }
+:root[data-bs-theme=dark] :focus-visible { outline-color: var(--panel-green); }
+
+/* Login */
+:root[data-bs-theme=dark] :is(body,.login-page) { background: var(--panel-bg); }
+:root[data-bs-theme=dark] .login-card {
+    background: var(--panel-surface);
+    border-color: var(--panel-line);
+    box-shadow: 0 18px 64px #0003;
+}
+:root[data-bs-theme=dark] .brand-logo { border-radius: 12px; }
+:root[data-bs-theme=dark] :is(.section-heading h2,.form-label) { color: var(--panel-ink); }
+
+/* Formulir, dialog dan tabel */
+:root[data-bs-theme=dark] :is(.form-control,.form-select,.input-group-text) {
+    color: var(--panel-ink);
+    background-color: var(--panel-bg);
+    border-color: #60787b;
+}
+:root[data-bs-theme=dark] :is(.form-control,.form-select):disabled {
+    color: var(--panel-muted);
+    background-color: var(--panel-raised);
+}
+:root[data-bs-theme=dark] :is(.form-control,.form-select):focus {
+    border-color: var(--panel-green);
+    box-shadow: 0 0 0 3px #70e1be28;
+}
+:root[data-bs-theme=dark] input::placeholder { color: #9eb3b5; }
+:root[data-bs-theme=dark] .form-control[aria-invalid=true] { border-color: var(--panel-danger); }
+:root[data-bs-theme=dark] .form-check-input { border-color: #78999c; }
+:root[data-bs-theme=dark] .form-check-input:checked { background-color: #10755f; }
+:root[data-bs-theme=dark] :is(.modal-content,.dropdown-menu,.card,.list-group-item) {
+    background-color: var(--panel-surface);
+    border-color: var(--panel-line);
+    color: var(--panel-ink);
+}
+:root[data-bs-theme=dark] .table {
+    --tblr-table-striped-bg: #18292f;
+    --tblr-table-hover-bg: var(--panel-raised);
+    --tblr-table-border-color: var(--panel-line);
+}
+:root[data-bs-theme=dark] .table thead th { background: var(--panel-raised); color: #c7d9da; }
+:root[data-bs-theme=dark] .card-table tbody td { border-color: var(--panel-line); }
+:root[data-bs-theme=dark] .card-table tbody tr:hover { background-color: #1b3135; }
+:root[data-bs-theme=dark] .table .bg-light { background: var(--panel-raised) !important; }
+:root[data-bs-theme=dark] .table-responsive { scrollbar-color: #425b60 transparent; }
+:root[data-bs-theme=dark] :is(.text-secondary,.text-muted,.subheader) { color: var(--panel-muted) !important; }
+:root[data-bs-theme=dark] :is(.btn-primary,.btn-login,.btn-success,.page-item.active .page-link) {
+    background: var(--panel-green);
+    border-color: var(--panel-green);
+    color: #08241e;
+}
+:root[data-bs-theme=dark] :is(.btn-primary,.btn-login,.btn-success):hover { background: #a6f5d9; color: #08241e; }
+:root[data-bs-theme=dark] .btn-danger { background: #ab3640; color: white; }
+:root[data-bs-theme=dark] .btn-link { color: var(--panel-green); }
+:root[data-bs-theme=dark] .btn-outline-primary { color: var(--panel-green); border-color: #408b7a; }
+:root[data-bs-theme=dark] .btn-outline-primary:hover { background: var(--panel-soft); }
+:root[data-bs-theme=dark] .btn-outline-secondary { color: #d4e2e4; border-color: #536e74; }
+:root[data-bs-theme=dark] .btn-outline-secondary:hover { background: #32494f; }
+:root[data-bs-theme=dark] .btn-outline-danger { color: var(--panel-danger); border-color: #925158; }
+:root[data-bs-theme=dark] .btn-outline-danger:hover { background: #512b32; }
+:root[data-bs-theme=dark] .btn-outline-warning { color: var(--panel-warning); border-color: #886338; }
+:root[data-bs-theme=dark] .btn-outline-warning:hover { background: #493623; }
+:root[data-bs-theme=dark] .page-link { color: var(--panel-green); }
+:root[data-bs-theme=dark] .page-item.disabled .page-link { color: var(--panel-muted); }
+
+/* Status dan pesan */
+:root[data-bs-theme=dark] :is(.text-red,.text-danger) { color: var(--panel-danger) !important; }
+:root[data-bs-theme=dark] :is(.text-orange,.text-warning) { color: var(--panel-warning) !important; }
+:root[data-bs-theme=dark] :is(.text-green,.text-primary) { color: var(--panel-green) !important; }
+:root[data-bs-theme=dark] :is(.alert-success,.bg-success-lt,.bg-green-lt,.bg-primary-lt) {
+    background-color: #173d35 !important; color: var(--panel-green) !important;
+}
+:root[data-bs-theme=dark] :is(.alert-danger,.bg-red-lt,.bg-danger-lt) {
+    background-color: #46292e !important; color: var(--panel-danger) !important;
+}
+:root[data-bs-theme=dark] :is(.alert-info,.bg-blue-lt,.bg-info-lt,.bg-azure-lt) {
+    background-color: #1d354f !important; color: var(--panel-blue) !important;
+}
+:root[data-bs-theme=dark] :is(.alert-warning,.bg-warning-lt,.bg-orange-lt,.bg-yellow-lt) {
+    background-color: #423324 !important; color: var(--panel-warning) !important;
+}
+:root[data-bs-theme=dark] .bg-lime-lt { color: #c6e995 !important; }
+:root[data-bs-theme=dark] .bg-purple-lt { color: var(--panel-purple) !important; }
+:root[data-bs-theme=dark] .bg-secondary-lt { background-color: #2c4146 !important; color: #d4e2e4 !important; }
+:root[data-bs-theme=dark] .alert a { color: inherit; text-decoration: underline; }
+:root[data-bs-theme=dark] #kotakQr { background: white !important; color: #172e29; }
+:root[data-bs-theme=dark] .form-hint { color: var(--panel-muted); }
+:root[data-bs-theme=dark] .form-label.required::after { color: var(--panel-danger); }
+:root[data-bs-theme=dark] .modal-footer { background-color: var(--panel-surface); }
+:root[data-bs-theme=dark] .btn:not([class*="btn-"]), :root[data-bs-theme=dark] .btn.btn-icon {
+    color: var(--panel-ink);
+    background-color: var(--panel-raised);
+    border-color: #536e74;
+}
+:root[data-bs-theme=dark] .leaflet-container { color-scheme: light; color: #172e29; }
+
+/* Bilah atas dan navigasi */
+.panel-top h1, .panel-home { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 355px) {
+    .panel-top { padding-inline: 8px; gap: 0; }
+    .panel-top h1 { font-size: 16px; }
+    .panel-top .panel-notices { right: -44px; }
+    .panel-top #panel-toggle { margin-left: 0; }
+}
+:root[data-bs-theme=dark] :is(.panel-side,.panel-top,.panel-find kbd,.panel-skip,.dash-no-data) {
+    background: var(--panel-surface);
+}
+:root[data-bs-theme=dark] .panel-logo { border-radius: 8px; }
+:root[data-bs-theme=dark] :is(.panel-popover,.panel-search) {
+    background: var(--panel-surface);
+    box-shadow: 0 12px 42px #0006;
+}
+:root[data-bs-theme=dark] .panel-search::backdrop,
+:root[data-bs-theme=dark] .panel-shade { background: #030a0eb8; }
+:root[data-bs-theme=dark] #menu-samping,
+:root[data-bs-theme=dark] .dash-names { scrollbar-color: #3a555a transparent; }
+:root[data-bs-theme=dark] #menu-samping h2,
+:root[data-bs-theme=dark] :is(.panel-side .nav-link,.panel-search a) i { color: var(--panel-muted); }
+:root[data-bs-theme=dark] :is(.panel-side .nav-link,.panel-search a,.panel-icon) { color: #d3e4e3; }
+:root[data-bs-theme=dark] :is(.panel-side .nav-link,.panel-search a,.panel-popover a,.panel-icon,.panel-find):hover,
+:root[data-bs-theme=dark] .panel-side .nav-link.active,
+:root[data-bs-theme=dark] .panel-initial { background: var(--panel-soft); color: var(--panel-green); }
+:root[data-bs-theme=dark] .panel-side .nav-link.active i { color: inherit; }
+:root[data-bs-theme=dark] .panel-dot { border-color: var(--panel-surface); background: #ff806d; }
+:root[data-bs-theme=dark] .panel-popover button { color: var(--panel-danger); }
+:root[data-bs-theme=dark] .panel-popover button:hover { background: #46292e; }
+
+/* Dasbor dan daftar karyawan */
+:root[data-bs-theme=dark] .dash { --dash-accent: var(--panel-green); }
+:root[data-bs-theme=dark] .dash-welcome { --panel-green: #075545; box-shadow: inset 0 0 0 1px #ffffff12; }
+:root[data-bs-theme=dark] .dash-day:not([aria-current], :hover, :focus-visible) .dash-bar { background: #2ea68e; }
+:root[data-bs-theme=dark] :is(.dash-rating-success,.dash-mint,.rotasi-label-B),
+:root[data-bs-theme=dark] .dash-names li:nth-child(4n+1) .dash-initial,
+:root[data-bs-theme=dark] .staff-list tr:nth-child(4n+1) span.staff-avatar { background: #173d35; color: var(--panel-green); }
+:root[data-bs-theme=dark] :is(.dash-biru,.rotasi-label-A),
+:root[data-bs-theme=dark] .dash-names li:nth-child(4n+2) .dash-initial,
+:root[data-bs-theme=dark] .staff-list tr:nth-child(4n+2) span.staff-avatar { background: #1d354f; color: var(--panel-blue); }
+:root[data-bs-theme=dark] :is(.dash-jingga,.dash-rating-warning,.rotasi-label-libur),
+:root[data-bs-theme=dark] .dash-names li:nth-child(4n+3) .dash-initial,
+:root[data-bs-theme=dark] .staff-list tr:nth-child(4n+3) span.staff-avatar { background: #423324; color: var(--panel-warning); }
+:root[data-bs-theme=dark] .dash-ungu,
+:root[data-bs-theme=dark] .dash-names li:nth-child(4n) .dash-initial,
+:root[data-bs-theme=dark] .staff-list tr:nth-child(4n) span.staff-avatar { background: #362d4a; color: var(--panel-purple); }
+:root[data-bs-theme=dark] :is(.dash-count,.panel-count,.dash-rating-danger) { background: #46292e; color: var(--panel-danger); }
+:root[data-bs-theme=dark] .dash-rating-lime { background: #2c3d27; color: #c6e995; }
+:root[data-bs-theme=dark] .rotasi-label-reguler { background: var(--panel-raised); color: var(--panel-muted); }
+:root[data-bs-theme=dark] .rotasi-hari[aria-pressed=true] { border-color: var(--panel-blue); box-shadow: inset 0 0 0 1px var(--panel-blue); }
+@media screen and (max-width: 767.98px) {
+    :root[data-bs-theme=dark] .panel .staff-list.card { background: transparent; }
+    :root[data-bs-theme=dark] .staff-list tr { background: var(--panel-surface); }
+}

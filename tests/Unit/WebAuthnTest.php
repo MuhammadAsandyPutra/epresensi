@@ -46,13 +46,23 @@ class WebAuthnTest extends TestCase
 
     public function test_pendaftaran_dan_login_sah(): void
     {
-        $a = new AutentikatorPalsu();
+        $a = new AutentikatorPalsu;
         $kred = $this->daftar($a);
 
         $this->assertSame($a->idKredensial, $kred['credential_id']);
         $this->assertSame(-7, $kred['alg']);
         $this->assertSame(1, $this->masuk($a, $kred, 0));
         $this->assertSame(2, $this->masuk($a, $kred, 1));
+    }
+
+    public function test_koordinat_p256_mempertahankan_byte_nol_di_awal(): void
+    {
+        $x = str_repeat("\xA5", 31);
+        $y = str_repeat("\x5A", 30);
+        [$kunci] = Cbor::decode(AutentikatorPalsu::kunciCoseP256($x, $y));
+
+        $this->assertSame("\0".$x, $kunci[-2]);
+        $this->assertSame("\0\0".$y, $kunci[-3]);
     }
 
     public function test_rs256_windows_hello_sah(): void
@@ -67,20 +77,20 @@ class WebAuthnTest extends TestCase
 
     public function test_tanda_tangan_rusak_ditolak(): void
     {
-        $a = new AutentikatorPalsu();
+        $a = new AutentikatorPalsu;
         $kred = $this->daftar($a);
         $this->harusGagal(fn () => $this->masuk($a, $kred, 0, ['rusakkanTandaTangan' => true]), 'tanda tangan rusak');
     }
 
     public function test_kunci_milik_perangkat_lain_ditolak(): void
     {
-        $kred = $this->daftar(new AutentikatorPalsu());
-        $this->harusGagal(fn () => $this->masuk(new AutentikatorPalsu(), $kred, 0), 'perangkat lain');
+        $kred = $this->daftar(new AutentikatorPalsu);
+        $this->harusGagal(fn () => $this->masuk(new AutentikatorPalsu, $kred, 0), 'perangkat lain');
     }
 
     public function test_challenge_salah_ditolak_saat_login_dan_daftar(): void
     {
-        $a = new AutentikatorPalsu();
+        $a = new AutentikatorPalsu;
         $this->harusGagal(fn () => $this->daftar($a, null, ['challenge' => random_bytes(32)]), 'challenge daftar');
         $kred = $this->daftar($a);
         $this->harusGagal(fn () => $this->masuk($a, $kred, 0, ['challenge' => random_bytes(32)]), 'challenge login');
@@ -94,7 +104,7 @@ class WebAuthnTest extends TestCase
 
     public function test_tanpa_verifikasi_pengguna_ditolak(): void
     {
-        $a = new AutentikatorPalsu();
+        $a = new AutentikatorPalsu;
         $this->harusGagal(fn () => $this->daftar($a, null, ['flag' => 0x41]), 'daftar tanpa UV');
         $kred = $this->daftar($a);
         $this->harusGagal(fn () => $this->masuk($a, $kred, 0, ['flag' => 0x01]), 'login tanpa UV');
@@ -102,14 +112,14 @@ class WebAuthnTest extends TestCase
 
     public function test_tipe_clientdata_salah_ditolak(): void
     {
-        $a = new AutentikatorPalsu();
+        $a = new AutentikatorPalsu;
         $kred = $this->daftar($a);
         $this->harusGagal(fn () => $this->masuk($a, $kred, 0, ['tipe' => 'webauthn.create']), 'tipe salah');
     }
 
     public function test_penghitung_mundur_ditolak_tetapi_nol_nol_boleh(): void
     {
-        $a = new AutentikatorPalsu();
+        $a = new AutentikatorPalsu;
         $kred = $this->daftar($a);
         $this->harusGagal(fn () => $this->masuk($a, $kred, 10, ['signCount' => 5]), 'sign count mundur');
         $this->assertSame(0, $this->masuk($a, $kred, 0, ['signCount' => 0]));
