@@ -73,11 +73,6 @@ class PengajuanController extends Controller
                     throw new AturanBisnisException('Tanggal sama atau data berubah. Periksa kembali rentang cuti.');
                 }
                 $r = $this->service->pratinjau($k, ['jenis' => JenisPengajuan::Cuti->value] + $data, null, $p->id);
-                $rentang = [$r['mulai'], $r['selesai']];
-                if (\App\Models\Presensi::where('nik', $k->nik)->whereBetween('tanggal_presensi', $rentang)->exists()
-                    || \App\Models\PresensiTahan::menunggu()->where('nik', $k->nik)->whereBetween('tanggal_presensi', $rentang)->exists()) {
-                    throw new AturanBisnisException('Tanggal cuti bertabrakan dengan presensi karyawan.');
-                }
                 $status = $p->status_approved->label();
                 if ($p->status_approved === StatusPengajuan::Disetujui) {
                     $this->service->kembalikanKeMenunggu($p);

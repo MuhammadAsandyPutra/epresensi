@@ -2,6 +2,14 @@
 
 @section('judul', 'Izin, Sakit, Cuti & Tugas Luar')
 
+@if (auth('user')->user()->isAdmin())
+    @section('aksi')
+        <a href="{{ route('panel.pengajuan.cuti.create') }}" class="btn btn-primary">
+            <i class="ti ti-calendar-plus me-2" aria-hidden="true"></i>Input cuti karyawan
+        </a>
+    @endsection
+@endif
+
 @section('content')
 @php $user = auth('user')->user(); @endphp
 <form method="GET" class="card card-body mb-3">

@@ -6,14 +6,19 @@ use App\Enums\JenisPengajuan;
 use App\Enums\StatusPengajuan;
 use App\Exceptions\AturanBisnisException;
 use App\Models\HariLibur;
-use App\Models\RotasiSabtu;
 use App\Models\Karyawan;
+use App\Models\LogAktivitas;
 use App\Models\PengajuanIzin;
 use App\Models\Pengaturan;
+use App\Models\Presensi;
+use App\Models\PresensiTahan;
+use App\Models\RotasiSabtu;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /** Aturan pengajuan izin, sakit, dan cuti beserta alur persetujuannya. */
 class PengajuanService
@@ -35,9 +40,40 @@ class PengajuanService
      *
      * @throws AturanBisnisException
      */
-    public function ajukan(Karyawan $karyawan, array $data, ?UploadedFile $lampiran = null): PengajuanIzin
+    public function ajukan(Karyawan $karyawan, array $data, ?UploadedFile $lampiran = null, ?User $admin = null): PengajuanIzin
     {
-        $r = $this->pratinjau($karyawan, $data, $lampiran);
+        $path = null;
+        try {
+            return DB::transaction(function () use ($karyawan, $data, $lampiran, $admin, &$path) {
+                // Antrekan input panel dan portal untuk NIK yang sama sebelum membaca saldo.
+                $k = Karyawan::query()->lockForUpdate()->findOrFail($karyawan->nik);
+                $r = $this->pratinjau($k, $data, $lampiran, admin: $admin);
+                if ($lampiran) {
+                    $path = $lampiran->store('lampiran/'.$r['tahun'], config('presensi.foto.disk'));
+                    if (! $path) {
+                        throw new AturanBisnisException('Lampiran gagal disimpan. Silakan unggah kembali.');
+                    }
+                }
+                if ($admin) {
+                    $r['keterangan'] = 'Dicatat oleh admin · '.$r['keterangan'];
+                }
+                $p = $this->simpan($k, $r, $path);
+                if ($admin) {
+                    LogAktivitas::catat('cuti.input', "#{$p->id} · {$k->nik} · {$r['jenis_label']} · {$r['mulai']} s.d. {$r['selesai']} · {$r['hari']} hari kerja");
+                }
+
+                return $p;
+            });
+        } catch (\Throwable $e) {
+            if ($path) {
+                Storage::disk(config('presensi.foto.disk'))->delete($path);
+            }
+            throw $e;
+        }
+    }
+
+    private function simpan(Karyawan $karyawan, array $r, ?string $path): PengajuanIzin
+    {
         return PengajuanIzin::query()->create([
             'nik' => $karyawan->nik,
             'tgl_izin' => $r['mulai'],
@@ -49,14 +85,22 @@ class PengajuanService
             'lokasi_tugas' => $r['lokasi_tugas'],
             'potong_cuti' => $r['potong_cuti'],
             'hari_pinjam' => $r['pinjam'],
-            'lampiran' => $lampiran?->store('lampiran/'.$r['tahun'], config('presensi.foto.disk')),
+            'lampiran' => $path,
         ]);
     }
 
     /** Validasi dan kalkulasi yang sama untuk pratinjau dan penyimpanan, tanpa menulis data. */
-    public function pratinjau(Karyawan $karyawan, array $data, ?UploadedFile $lampiran = null, ?int $kecuali = null): array
+    public function pratinjau(Karyawan $karyawan, array $data, ?UploadedFile $lampiran = null, ?int $kecuali = null, ?User $admin = null): array
     {
         $jenis = JenisPengajuan::from((int) $data['jenis']);
+        if ($admin) {
+            if (! $admin->isAdmin() || ($jenis !== JenisPengajuan::Cuti && ! $jenis->cutiKhusus())) {
+                throw new AturanBisnisException('Input melalui panel hanya untuk cuti oleh admin.');
+            }
+            if (! $karyawan->aktif) {
+                throw new AturanBisnisException('Pilih karyawan yang masih aktif.');
+            }
+        }
         $mulai = Carbon::parse($data['tgl_izin'])->startOfDay();
         $selesai = ! empty($data['tgl_selesai']) ? Carbon::parse($data['tgl_selesai'])->startOfDay() : $mulai->copy();
         $hariIni = now()->startOfDay();
@@ -92,13 +136,13 @@ class PengajuanService
             if ($mulai->lt($hariIni->copy()->subDays($mundur))) {
                 throw new AturanBisnisException("Pengajuan sakit hanya dapat dibuat mundur maksimal {$mundur} hari.");
             }
-        } elseif ($kecuali === null && $mulai->lt($hariIni)) {
+        } elseif ($admin === null && $kecuali === null && $mulai->lt($hariIni)) {
             throw new AturanBisnisException('Tanggal pengajuan tidak boleh sebelum hari ini.');
         }
 
         $hari = $this->hitungHariKerja($karyawan, $mulai, $selesai);
         if ($hari < 1 && ! $jenis->maternitas()) {
-            throw new AturanBisnisException('Rentang tanggal tersebut tidak mengandung hari kerja Anda.');
+            throw new AturanBisnisException('Rentang tanggal tersebut tidak mengandung hari kerja sesuai jadwal.');
         }
 
         if ($jenis === JenisPengajuan::Menikah) {
@@ -113,6 +157,10 @@ class PengajuanService
             ->berimpitDengan($mulai->toDateString(), $selesai->toDateString())->exists();
         if ($bentrok) {
             throw new AturanBisnisException('Sudah ada pengajuan lain pada tanggal tersebut.');
+        }
+
+        if ($admin || $kecuali !== null) {
+            $this->pastikanTanpaPresensi($karyawan->nik, $mulai->toDateString(), $selesai->toDateString());
         }
 
         $keterangan = trim((string) ($data['keterangan'] ?? ''));
@@ -147,6 +195,15 @@ class PengajuanService
             'sisa_setelah' => max(0, $saldo['sisa'] - ($potongCuti ? $hari : 0)),
             'sisa_depan' => max(0, $saldoDepan['sisa']),
         ];
+    }
+
+    private function pastikanTanpaPresensi(string $nik, string $mulai, string $selesai): void
+    {
+        $periode = [$mulai, $selesai];
+        if (Presensi::where('nik', $nik)->whereBetween('tanggal_presensi', $periode)->exists()
+            || PresensiTahan::menunggu()->where('nik', $nik)->whereBetween('tanggal_presensi', $periode)->exists()) {
+            throw new AturanBisnisException('Tanggal cuti bertabrakan dengan presensi karyawan. Periksa juga presensi luar kantor yang masih menunggu.');
+        }
     }
 
     private function akhirPeriode(Carbon $mulai, int $bulan): Carbon
@@ -304,6 +361,11 @@ class PengajuanService
         }
         if ($pengajuan->status_approved !== StatusPengajuan::Menunggu) {
             throw new AturanBisnisException('Pengajuan ini sudah diputuskan. Kembalikan ke "Menunggu" bila ingin mengubahnya.');
+        }
+
+        // Presensi bisa masuk sesudah pengajuan, sebelum keputusan Direksi.
+        if ($keputusan === StatusPengajuan::Disetujui && ($pengajuan->jenis() === JenisPengajuan::Cuti || $pengajuan->jenis()->cutiKhusus())) {
+            $this->pastikanTanpaPresensi($pengajuan->nik, $pengajuan->tgl_izin->toDateString(), $pengajuan->tanggalAkhir()->toDateString());
         }
 
         if ($keputusan === StatusPengajuan::Disetujui && $pengajuan->jenis() === JenisPengajuan::PerpanjanganMelahirkan) {
