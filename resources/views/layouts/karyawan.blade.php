@@ -20,6 +20,7 @@
 </head>
 
 <body>
+    @include('partials.splash')
     @php $adaHeader = trim($__env->yieldContent('header')) !== ''; @endphp
 
     @if ($adaHeader)

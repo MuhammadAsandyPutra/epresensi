@@ -21,6 +21,7 @@
     @stack('head')
 </head>
 <body>
+    @include('partials.splash')
 <main class="login-page">
     <div class="login-container">
         <div class="login-card">

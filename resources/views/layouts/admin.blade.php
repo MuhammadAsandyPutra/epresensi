@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/tema-admin.css') }}?v={{ filemtime(public_path('assets/css/tema-admin.css')) }}">
 </head>
 <body class="panel">
+    @include('partials.splash')
     @php
         $panelUser = auth('user')->user();
         $badgeLabel = $panelUser->isDireksi() ? 'Menunggu keputusan Anda' : 'Belum diketahui HR';
