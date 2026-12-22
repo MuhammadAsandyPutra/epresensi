@@ -6,6 +6,7 @@ use App\Models\HariLibur;
 use App\Models\JadwalKaryawan;
 use App\Models\JamKerja;
 use App\Models\Karyawan;
+use App\Models\LiburSabtu;
 use App\Models\RotasiSabtu;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -18,6 +19,11 @@ class JadwalService
     public function untukTanggal(Karyawan $karyawan, CarbonInterface $tanggal): ?JamKerja
     {
         if (HariLibur::query()->whereDate('tanggal', $tanggal->toDateString())->exists()) {
+            return null;
+        }
+
+        if ($tanggal->isSaturday() && LiburSabtu::query()->aktif()->where('nik', $karyawan->nik)
+            ->where('tanggal', $tanggal->toDateString())->exists()) {
             return null;
         }
 

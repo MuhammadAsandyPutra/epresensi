@@ -4,9 +4,9 @@
 
 @section('content')
 <div class="alert alert-info">
-    Gunakan hanya bila karyawan <strong>sama sekali tidak bisa presensi</strong> (HP rusak, aplikasi error, dll.) atau lupa presensi pulang.
-    Alasan wajib diisi. Jam asli, nama Anda, dan waktu koreksi tersimpan permanen dan ditandai <em>Dikoreksi HR</em> di Monitoring dan Laporan.
-    Koreksi hanya untuk {{ $maksMundur }} hari terakhir.
+    <div>Pilih karyawan dan tanggal untuk memperbaiki jam presensi. Jika karyawan libur pada satu Sabtu tertentu,
+        pilih <strong>Tandai libur Sabtu</strong> tanpa mengisi jam. Batas koreksi {{ $maksMundur }} hari ke belakang.
+        Alasan, petugas, dan waktu perubahan tersimpan di Log Aktivitas.</div>
 </div>
 
 <form method="GET" class="card card-body mb-3">
@@ -21,8 +21,12 @@
     </div>
 </form>
 
-@if ($karyawan)
-<form method="POST" action="{{ route('panel.koreksi.store') }}" class="card mb-3" onsubmit="return confirm('Simpan koreksi presensi {{ $karyawan->nama_lengkap }} tanggal {{ $tanggal }}?')">
+@if ($sabtu)
+    @include('admin.koreksi.libur-sabtu')
+@endif
+
+@if ($tampilkanJam)
+<form method="POST" action="{{ route('panel.koreksi.store') }}" class="card mb-3" onsubmit="return confirm('Simpan perubahan jam untuk karyawan dan tanggal yang dipilih?')">
     @csrf
     <input type="hidden" name="nik" value="{{ $karyawan->nik }}">
     <input type="hidden" name="tanggal" value="{{ $tanggal }}">
@@ -60,7 +64,7 @@
 @endif
 
 <div class="card">
-    <div class="card-header"><h3 class="card-title">30 koreksi terakhir</h3></div>
+    <div class="card-header"><h3 class="card-title">30 koreksi jam terakhir</h3></div>
     <div class="table-responsive">
         <table class="table card-table table-vcenter">
             <thead><tr><th>Dikoreksi</th><th>Karyawan</th><th>Tanggal</th><th>Jam asli</th><th>Jam sekarang</th><th>Alasan</th><th>Oleh</th></tr></thead>
@@ -82,4 +86,29 @@
         </table>
     </div>
 </div>
+@if ($riwayatLibur->isNotEmpty())
+<details class="card mt-3" id="riwayat-libur">
+    <summary class="card-body fw-bold" style="cursor:pointer">Riwayat koreksi libur Sabtu · {{ $riwayatLibur->count() }} terakhir</summary>
+    <div class="list-group list-group-flush">
+        @foreach ($riwayatLibur as $item)
+            <div class="list-group-item">
+                <div class="d-flex align-items-start gap-2 flex-wrap">
+                    <div class="flex-fill">
+                        <strong>{{ $item->karyawan?->nama_lengkap ?? $item->nik }}</strong>
+                        <span class="text-secondary"> · {{ $item->nik }} · {{ \Illuminate\Support\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</span>
+                        <span class="badge bg-{{ $item->aktif ? 'green' : 'secondary' }}-lt">{{ $item->aktif ? 'Libur' : 'Dibatalkan' }}</span>
+                    </div>
+                    <a href="{{ route('panel.koreksi.index', ['nik' => $item->nik, 'tanggal' => $item->tanggal]) }}" class="btn btn-sm btn-outline-secondary">Tampilkan</a>
+                </div>
+                <div class="text-break">{{ $item->alasan }}</div>
+                <small class="text-secondary">{{ $item->pembuat?->name }} · {{ $item->created_at->format('d/m/Y H:i') }} WITA</small>
+                @if ($item->dibatalkan_pada)
+                    <div class="text-break mt-2">Pembatalan · {{ $item->alasan_batal }}</div>
+                    <small class="text-secondary">{{ $item->pembatal?->name }} · {{ $item->dibatalkan_pada->format('d/m/Y H:i') }} WITA</small>
+                @endif
+            </div>
+        @endforeach
+    </div>
+</details>
+@endif
 @endsection

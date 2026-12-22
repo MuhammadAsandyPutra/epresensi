@@ -130,6 +130,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
         // Koreksi presensi (karyawan tidak bisa presensi sama sekali / lupa pulang)
         Route::get('/koreksi-presensi', [Admin\KoreksiPresensiController::class, 'index'])->name('koreksi.index');
         Route::post('/koreksi-presensi', [Admin\KoreksiPresensiController::class, 'store'])->name('koreksi.store');
+        Route::post('/koreksi-presensi/libur-sabtu', [Admin\KoreksiPresensiController::class, 'liburSabtu'])->name('koreksi.libur-sabtu');
 
         // Layar QR kantor (presensi tanpa foto): dibuka di perangkat kantor
         Route::get('/qr-kantor', [Admin\QrKantorController::class, 'index'])->name('qr-kantor');

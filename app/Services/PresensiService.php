@@ -15,6 +15,7 @@ use App\Support\Geo;
 use App\Support\Waktu;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -96,6 +97,27 @@ class PresensiService
     public function catat(Karyawan $karyawan, string $lokasi, ?float $akurasi, ?string $fotoDataUrl, ?string $ip = null, ?string $keteranganLembur = null, ?string $alasanPulangCepat = null, ?string $alasanLuarKantor = null, string $metode = 'foto', ?string $tokenQr = null): array
     {
         $sekarang = now();
+        $catat = fn () => $this->prosesCatat($karyawan, $lokasi, $akurasi, $fotoDataUrl, $ip,
+            $keteranganLembur, $alasanPulangCepat, $alasanLuarKantor, $metode, $tokenQr, $sekarang);
+
+        // Pada hari Sabtu, koreksi libur dan presensi harus membaca jadwal secara bergiliran.
+        // Absen GPS sudah memegang kunci yang sama di PresensiController.
+        if ($sekarang->isSaturday() && $metode !== 'gps') {
+            return DB::transaction(function () use ($karyawan, $catat) {
+                Karyawan::query()->lockForUpdate()->findOrFail($karyawan->nik);
+
+                return $catat();
+            });
+        }
+
+        return $catat();
+    }
+
+    private function prosesCatat(
+        Karyawan $karyawan, string $lokasi, ?float $akurasi, ?string $fotoDataUrl, ?string $ip,
+        ?string $keteranganLembur, ?string $alasanPulangCepat, ?string $alasanLuarKantor,
+        string $metode, ?string $tokenQr, \Illuminate\Support\Carbon $sekarang,
+    ): array {
         $tanggal = $sekarang->toDateString();
         $jam = $sekarang->format('H:i:s');
 

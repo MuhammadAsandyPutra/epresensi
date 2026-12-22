@@ -9,6 +9,7 @@ use App\Models\HariLibur;
 use App\Models\JadwalKaryawan;
 use App\Models\JamKerja;
 use App\Models\Karyawan;
+use App\Models\LiburSabtu;
 use App\Models\PengajuanIzin;
 use App\Models\Pengaturan;
 use App\Models\PresensiTahan;
@@ -94,9 +95,16 @@ class RekapService
                 $tahan[$t->nik][$t->tanggal_presensi->toDateString()] = $t;
             });
 
+        // Ambil seluruh pengecualian sekali untuk satu laporan, tanpa menampilkan alasan internal.
+        $liburSabtu = [];
+        foreach (LiburSabtu::query()->aktif()->whereIn('nik', $niks)
+            ->whereBetween('tanggal', [$mulai, $selesai])->get(['nik', 'tanggal']) as $item) {
+            $liburSabtu[$item->nik][$item->tanggal] = true;
+        }
+
         $rotasi = RotasiSabtu::untukRentang($awal, $akhir);
 
-        return compact('jamKerja', 'jadwal', 'rotasi', 'presensi', 'dikecualikan', 'tugasLuar', 'tahan', 'libur');
+        return compact('jamKerja', 'jadwal', 'rotasi', 'presensi', 'dikecualikan', 'tugasLuar', 'tahan', 'libur', 'liburSabtu');
     }
 
     /**
@@ -147,6 +155,9 @@ class RekapService
 
         if (isset($ctx['libur'][$tglStr])) {
             return [...$baris, 'status' => StatusHarian::Libur, 'keterangan' => $ctx['libur'][$tglStr]];
+        }
+        if (isset($ctx['liburSabtu'][$nik][$tglStr])) {
+            return [...$baris, 'status' => StatusHarian::Libur, 'keterangan' => 'Libur Sabtu perorangan'];
         }
         if ($kodeJam === null) {
             return [...$baris, 'status' => StatusHarian::TanpaJadwal];

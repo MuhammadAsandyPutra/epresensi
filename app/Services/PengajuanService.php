@@ -7,6 +7,7 @@ use App\Enums\StatusPengajuan;
 use App\Exceptions\AturanBisnisException;
 use App\Models\HariLibur;
 use App\Models\Karyawan;
+use App\Models\LiburSabtu;
 use App\Models\LogAktivitas;
 use App\Models\PengajuanIzin;
 use App\Models\Pengaturan;
@@ -239,10 +240,13 @@ class PengajuanService
         $libur = HariLibur::query()->whereBetween('tanggal', [$mulai->toDateString(), $selesai->toDateString()])
             ->get()->map(fn ($h) => $h->tanggal->toDateString())->all();
 
+        $liburSabtu = LiburSabtu::query()->aktif()->where('nik', $karyawan->nik)
+            ->whereBetween('tanggal', [$mulai->toDateString(), $selesai->toDateString()])
+            ->pluck('tanggal')->flip();
         $rotasi = RotasiSabtu::untukRentang($mulai, $selesai);
         $jumlah = 0;
         for ($tgl = $mulai->copy(); $tgl->lte($selesai); $tgl->addDay()) {
-            if (! in_array($tgl->toDateString(), $libur, true)
+            if (! $liburSabtu->has($tgl->toDateString()) && ! in_array($tgl->toDateString(), $libur, true)
                 && JadwalService::kodePada($karyawan->nik, $tgl, $peta, $rotasi) !== null) {
                 $jumlah++;
             }
@@ -402,6 +406,14 @@ class PengajuanService
     {
         if (! in_array($pengajuan->status_approved, [StatusPengajuan::Disetujui, StatusPengajuan::Ditolak], true)) {
             throw new AturanBisnisException('Hanya pengajuan yang sudah diputuskan yang dapat dikembalikan.');
+        }
+
+        // Sebelum membuka kembali pengajuan lama, pastikan durasi tersimpan masih benar.
+        if ($pengajuan->status_approved === StatusPengajuan::Ditolak
+            && LiburSabtu::query()->where('nik', $pengajuan->nik)
+                ->whereBetween('tanggal', [$pengajuan->tgl_izin->toDateString(), $pengajuan->tanggalAkhir()->toDateString()])->exists()
+            && (int) $pengajuan->jumlah_hari !== $this->hitungHariKerja($pengajuan->karyawan, $pengajuan->tgl_izin, $pengajuan->tanggalAkhir())) {
+            throw new AturanBisnisException('Jumlah hari kerja berubah akibat koreksi libur Sabtu. Buat pengajuan baru agar durasinya sesuai.');
         }
 
         if ($pengajuan->jenis()->maternitas() && PengajuanIzin::query()->where('nik', $pengajuan->nik)
