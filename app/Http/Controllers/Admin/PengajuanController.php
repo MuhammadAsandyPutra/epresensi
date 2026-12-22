@@ -13,6 +13,7 @@ use App\Services\PengajuanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PengajuanController extends Controller
@@ -23,7 +24,7 @@ class PengajuanController extends Controller
     {
         $f = $request->validate([
             'cari' => ['nullable', 'string', 'max:100'],
-            'jenis' => ['nullable', 'integer', 'in:1,2,3,4,5,6'],
+            'jenis' => ['nullable', 'integer', Rule::in(array_column(JenisPengajuan::cases(), 'value'))],
             'status' => ['nullable', 'integer', 'in:0,1,2,3'],
             'diketahui' => ['nullable', 'in:0,1'],
             'dari' => ['nullable', 'date'],

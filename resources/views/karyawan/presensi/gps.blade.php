@@ -1,3 +1,4 @@
+@include('karyawan.presensi.proses')
 <section style="padding:14px;border:1px solid #cce6dc;background:#f7fcfa;border-radius:16px;margin-bottom:14px">
     <strong style="color:#175849">Absen langsung di kantor</strong>
     <p id="gps-info" role="status" style="font-size:13px;line-height:1.5;color:#385850;margin:6px 0 12px">
@@ -19,6 +20,7 @@
     const info = document.getElementById('gps-info');
     const note = document.getElementById('gps-note');
     const extra = document.getElementById('gps-extra');
+    const proses = window.ProsesPresensi;
     let field, busy = false;
     function show(message, error = false) {
         info.textContent = message;
@@ -54,25 +56,24 @@
         busy = button.disabled = true;
         let saved = false;
         try {
-            show('Mencari lokasi Anda… Pilih Izinkan jika diminta.');
-            const {coords} = await new Promise((resolve, reject) =>
-                navigator.geolocation.getCurrentPosition(resolve, reject,
-                    {enableHighAccuracy:true, maximumAge:0, timeout:18000}));
+            proses.tampil('Mencari lokasi…', 'Pilih Izinkan jika browser meminta akses lokasi.');
+            const {coords} = await new Promise((resolve, reject) => {
+                // Timeout GPS bawaan tidak selalu menghitung waktu menunggu izin.
+                const batas = setTimeout(() => reject({code: 3}), 25000);
+                navigator.geolocation.getCurrentPosition(
+                    p => { clearTimeout(batas); resolve(p); },
+                    e => { clearTimeout(batas); reject(e); },
+                    {enableHighAccuracy:true, maximumAge:0, timeout:18000}
+                );
+            });
             const data = {
                 jenis: @json($jenis), tanggal: @json(now()->toDateString()),
                 lokasi: coords.latitude + ',' + coords.longitude, akurasi: coords.accuracy
             };
             if (field) data[field] = note.value.trim();
-            show('Memeriksa lokasi dan menyimpan presensi…');
-            const response = await fetch(@json(route('presensi.gps')), {
-                method:'POST', headers:{'Accept':'application/json','Content-Type':'application/json',
-                    'X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},
-                body:JSON.stringify(data)
-            });
-            if ([401,419].includes(response.status)) return show('Sesi berakhir. Muat ulang dan masuk kembali.', true);
-            if (response.status === 429) return show('Terlalu banyak percobaan. Tunggu satu menit.', true);
-            const result = await response.json();
-            if (response.ok && result.ok) {
+            const result = await proses.simpan(@json(route('presensi.gps')), data);
+            if (result.ok) {
+                proses.tampil('Presensi berhasil', result.pesan, 'sukses');
                 saved = true;
                 show(result.pesan);
                 setTimeout(() => location.reload(), 2200);
@@ -84,13 +85,17 @@
                 field = early ? 'alasan_pulang_cepat' : 'keterangan_lembur';
                 document.getElementById('gps-label').textContent = early ? 'Alasan pulang lebih awal' : 'Keterangan lembur';
                 extra.hidden = false;
+                proses.tutup();
                 note.focus();
             }
         } catch (e) {
             show([1,2,3].includes(e.code) ? window.pesanLokasi(e) :
                 'Status belum dapat dipastikan. Muat ulang dashboard untuk memeriksa presensi.', true);
         } finally {
-            if (!saved) busy = button.disabled = false;
+            if (!saved) {
+                busy = button.disabled = false;
+                proses.tutup();
+            }
         }
     };
 })();

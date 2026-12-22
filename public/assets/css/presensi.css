@@ -13,8 +13,31 @@ body { background: #f2f5f3; color: var(--teks); }
 .btn-primary { background: var(--hijau); border-color: var(--hijau); }
 .btn-primary:hover, .btn-primary:focus { background: var(--hijau-tua); border-color: var(--hijau-tua); }
 .text-primary { color: var(--hijau) !important; }
-.appBottomMenu .item.active .col, .appBottomMenu .item.active strong, .appBottomMenu .item.active ion-icon { color: var(--hijau) !important; }
-.appBottomMenu .action-button.large { background: var(--hijau) !important; }
+/* Menu karyawan. Status aktif mengikuti rute, termasuk saat kembali melalui riwayat browser. */
+.appBottomMenu { box-shadow: 0 -4px 18px rgba(16,59,42,.06); }
+.appBottomMenu .item { min-width: 0; font-size: 10px; }
+.appBottomMenu .item .col { padding: 0 2px; }
+.appBottomMenu .nav-ikon {
+    position: relative; display: grid; place-items: center; margin: 0 auto;
+    width: min(52px, 95%); height: 28px; border-radius: 16px;
+}
+.appBottomMenu .item .nav-ikon ion-icon { margin: 0; font-size: 22px; color: #55675f; }
+.appBottomMenu .item strong { margin-top: 3px; color: #465b51; }
+.appBottomMenu .item.active .nav-ikon { background: #d6f1e2; }
+.appBottomMenu .item.active .nav-ikon ion-icon,
+.appBottomMenu .item.active strong { color: var(--hijau) !important; font-weight: 700; }
+.appBottomMenu .nav-ikon .badge { right: 0; top: -2px; transform: translateX(10%); padding: 3px !important; }
+.appBottomMenu .action-button.large {
+    background: var(--hijau) !important; box-shadow: 0 0 0 3px white, 0 4px 12px rgba(16,59,42,.18);
+}
+.appBottomMenu .nav-presensi.active .action-button.large {
+    background: var(--hijau-tua) !important; box-shadow: 0 0 0 3px white, 0 0 0 6px var(--emas);
+}
+.appBottomMenu .item:focus-visible { outline: 2px solid var(--hijau); outline-offset: -2px; border-radius: 12px; }
+@media (max-width: 359px) {
+    .appBottomMenu .item { font-size: 9px; }
+    .appBottomMenu .item .action-button.large { width: 50px; height: 50px; margin-top: -12px; }
+}
 #appCapsule { padding-top: 56px; padding-bottom: 80px; }
 #appCapsule.tanpa-header { padding-top: 0; }
 
