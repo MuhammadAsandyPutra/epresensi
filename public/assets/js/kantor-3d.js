@@ -4,8 +4,11 @@
     if (!visual) return;
     const header = visual.closest('header');
     const canvas = visual.querySelector('canvas');
+    const car = visual.querySelector('.mobil-kantor')?.getContext?.('2d');
     const button = visual.querySelector('.putar-kantor');
     const g = canvas.getContext('2d');
+    // Saat langsung masuk dashboard, tunggu pembuka agar lintasan pertama terlihat.
+    if (car && document.getElementById('ep-splash')) car.canvas.style.animationDelay = '1.4s';
     const compact = window.matchMedia('(prefers-reduced-motion: reduce)');
     const periods = ['pagi', 'siang', 'sore', 'malam'];
     let phase = -1, angle = .5, drag = null, frame = null;
@@ -190,6 +193,91 @@
         if (lx > 20 && lx < ox - 115) lamp(lx, ly, 67);
     }
 
+    // Satu sprite kecil untuk jalur di sisi kantor. Pakai proyeksi jalan agar roda
+    // tetap menyentuh aspal saat sudut pandang atau ukuran kartu berubah.
+    function paintCar(P, width, scale, sin, cos) {
+        if (!car) return;
+        const sprite = car.canvas;
+        const unit = scale * visual.clientHeight / canvas.height;
+        const lane = -137;
+        const [cx, cy] = P(0, lane, 0);
+        const position = x => {
+            const y = cy - (x - cx) * .24 * sin / cos;
+            return 'translate3d(' + (x - 55) * unit + 'px,' + (y - 274 + 24) * unit + 'px,0)';
+        };
+        // Pada sudut lebar, akhiri perjalanan sebelum aspal terpotong di cakrawala.
+        const horizon = sin > 0 ? cx + (cy - 166) * cos / (.24 * sin) : Infinity;
+        const end = Math.min(width * .71 + 48, horizon);
+        sprite.style.width = 148 * unit + 'px';
+        sprite.style.height = 64 * unit + 'px';
+        sprite.style.setProperty('--dari', position(-88));
+        sprite.style.setProperty('--ke', position(end));
+        sprite.style.setProperty('--siklus', Math.max(10, (end + 88) / 42) + 's');
+
+        car.setTransform(2, 0, 0, 2, 0, 0);
+        car.clearRect(0, 0, 148, 64);
+        car.translate(55 - cx, 40 - cy);
+        const point = (x, y, z) => P(x, lane + y, z);
+        function panel(color, ...points) {
+            car.beginPath();
+            for (const vertex of points) car.lineTo(...point(...vertex));
+            car.closePath();
+            car.fillStyle = car.strokeStyle = color;
+            car.fill();
+            car.lineWidth = .35;
+            car.stroke();
+        }
+        function wheel(x, y) {
+            car.save();
+            car.translate(...point(x, y, 4.6));
+            car.transform(cos, -.24 * sin, 0, .97, 0, 0);
+            for (const [r, fill] of [[4.9, '#142332'], [3.1, '#a3b4bb'], [2.2, '#465c6a'], [1, '#d7e0dd']]) {
+                car.beginPath();
+                car.arc(0, 0, r, 0, Math.PI * 2);
+                car.fillStyle = fill;
+                car.fill();
+            }
+            car.restore();
+        }
+
+        const roof = lights ? '#c1cbd7' : '#fffef5';
+        const paint = lights ? '#91a8bd' : '#e9efeb';
+        const rear = lights ? '#657f96' : '#afc5c7';
+        const glass = lights ? '#173046' : '#234456';
+        const trim = '#142c38';
+        if (lights) {
+            const beam = car.createLinearGradient(...point(27, 0, 0), ...point(85, 0, 0));
+            beam.addColorStop(0, '#fff2ab99');
+            beam.addColorStop(1, '#fff2ab00');
+            panel(beam, [26,-8,0],[85,-18,0],[85,18,0],[26,8,0]);
+        }
+        panel('#071c2f66', [-32,-9,0],[22,-13,0],[31,-6,0],[30,9,0],[-29,12,0]);
+        wheel(-19, 9);
+        wheel(19, 9);
+        // Bodi, kap mesin, kaca dan lampu.
+        panel(trim, [-29,-11,3],[29,-11,3],[29,-11,7],[-29,-11,7]);
+        panel(rear, [-29,-11,4],[-29,11,4],[-29,11,13],[-29,-11,13]);
+        panel(paint, [-29,-11,5],[29,-11,5],[30,-11,9],[26,-11,12],[12,-11,14],[-29,-11,13]);
+        panel(roof, [12,-11,14],[26,-11,12],[26,11,12],[12,11,14]);
+        panel(paint, [-29,-11,13],[-24,-9,22],[-19,-8,24],[2,-8,24],[14,-11,13]);
+        panel(rear, [-29,-11,13],[-29,11,13],[-24,9,22],[-24,-9,22]);
+        panel(roof, [-24,-9,22],[-24,9,22],[-19,8,24],[2,8,24],[2,-8,24],[-19,-8,24]);
+        panel(glass, [2,-8,23],[2,8,23],[13,10,14],[13,-10,14]);
+        panel(glass, [-28,-9,14],[-28,9,14],[-24,8,21],[-24,-8,21]);
+        panel(glass, [-24,-10,14],[-21,-9,21],[-8,-9,22],[-8,-10,14]);
+        panel(glass, [-6,-10,14],[-6,-9,22],[1,-9,22],[10,-10,14]);
+        panel('#8ecdda55', [-20,-9,21],[-14,-9,21],[-19,-10,14],[-23,-10,14]);
+        panel('#107663', [-27,-11,6],[27,-11,6],[27,-11,7],[-27,-11,8]);
+        panel(trim, [8,-12,13],[12,-12,13],[11,-12,15],[8,-12,15]);
+        panel(trim, [-29,-4,7],[-29,4,7],[-29,4,10],[-29,-4,10]);
+        for (const side of [-1,1]) {
+            panel(lights ? '#ff5142' : '#b53732', [-29,side*5,10],[-29,side*11,10],[-29,side*11,13],[-29,side*5,13]);
+        }
+        panel(lights ? '#fffbd1' : '#ffdc90', [24,-11,9],[30,-11,9],[26,-11,12],[23,-11,12]);
+        wheel(-19, -11);
+        wheel(19, -11);
+    }
+
     function draw() {
         if (phase < 0 || document.hidden || !visible) return;
         const scale = Math.min(canvas.width / 440, canvas.height / 274);
@@ -201,6 +289,7 @@
         const P = (x, y, z) => [ox + x*k - y*s, 204 - (x*s + y*k)*.24 - z*.97];
         city(width, height);
         street(P, width, ox);
+        paintCar(P, width, scale, s, k);
      function face(points,col){g.fillStyle=col;g.beginPath();points.forEach(([x,y,z])=>g.lineTo(...P(x,y,z)));g.closePath();g.fill();g.strokeStyle=col;g.lineWidth=.42;g.stroke()}
      function box(x,y,z,w,d,h,top,front,side){
      const a=x+w,b=y+d,u=z+h

@@ -148,3 +148,24 @@
     html:not(.kurangi-gerak) .koridor-kantor::before { transition: top .8s ease; }
 }
 @keyframes awan-koridor { from { transform: translateX(-4%); } to { transform: translateX(6%); } }
+
+/* Bergerak di bawah gradasi identitas, tanpa menahan ketukan atau geseran. */
+.koridor-kantor .mobil-kantor {
+    display: none;
+    inset: auto auto 0 0;
+    transform: translateX(-110%);
+}
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.kurangi-gerak) .koridor-kantor .mobil-kantor[style] {
+        display: block;
+        animation: mobil-melintas var(--siklus) linear infinite;
+    }
+    html:not(.kurangi-gerak) .koridor-kantor.jeda .mobil-kantor[style] {
+        animation-play-state: paused;
+    }
+}
+@keyframes mobil-melintas {
+    0% { transform: var(--dari); opacity: 1; }
+    34% { opacity: 1; }
+    40%, 100% { transform: var(--ke); opacity: 0; }
+}
