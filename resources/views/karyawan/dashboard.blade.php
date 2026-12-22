@@ -20,11 +20,8 @@
 @endphp
 
 <div class="dashboard" data-dashboard-url="{{ route('dashboard') }}">
-    <header class="kepala-beranda dashboard-header">
-        <div class="kantor-visual" hidden data-waktu="{{ $waktuKantor->timestamp }}">
-            <div class="kantor-awan" aria-hidden="true"></div>
-            <canvas width="600" height="480" role="img" aria-label="Miniatur kantor BPRS"></canvas>
-        </div>
+    <header class="kepala-beranda dashboard-header" data-time="{{ ['pagi' => 0, 'siang' => 1, 'sore' => 2, 'malam' => 3][$salam] }}">
+        @include('karyawan.partials.kantor-sungai')
         <div class="dashboard-profile">
             <a class="avatar-link" href="{{ route('profil.edit') }}" aria-label="Buka profil">
                 <img src="{{ $karyawan->foto ? route('berkas.profil', $karyawan) : asset('assets/img/no_photo.png') }}"
@@ -37,12 +34,16 @@
                 <div class="meta">{{ $karyawan->jabatan }}{{ $karyawan->departemen ? ' · '.$karyawan->departemen->nama_dept : '' }}</div>
             </div>
         </div>
-        <div class="kantor-panel" hidden>
+        <div class="kantor-panel">
             <time><span>{{ $waktuKantor->format('H:i') }}</span> <small>WITA</small></time>
         </div>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit" class="keluar" aria-label="Keluar"><ion-icon name="log-out-outline" aria-hidden="true"></ion-icon></button>
+            <button type="submit" class="keluar" aria-label="Keluar">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M10 12h11m-5-5 5 5-5 5"/>
+                </svg>
+            </button>
         </form>
     </header>
 
@@ -130,12 +131,7 @@
                         <p class="dashboard-muted">{{ now()->translatedFormat('F Y') }}</p>
                     </div>
                 </div>
-                <div class="grid-ringkas">
-                    <div class="sel"><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><div class="angka">{{ $ringkasan['hadir'] }}</div><div class="label">Hadir</div></div>
-                    <div class="sel dashboard-late"><ion-icon name="time-outline" aria-hidden="true"></ion-icon><div class="angka">{{ $ringkasan['terlambat'] }}</div><div class="label">Terlambat</div></div>
-                    <div class="sel dashboard-leave"><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon><div class="angka">{{ $ringkasan['izin'] + $ringkasan['cuti'] }}</div><div class="label">Izin/Cuti</div></div>
-                    <div class="sel dashboard-absent"><ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon><div class="angka">{{ $ringkasan['alpa'] }}</div><div class="label">Tanpa ket.</div></div>
-                </div>
+                @include('karyawan.partials.grafik-presensi')
             </section>
 
             @include('karyawan.partials.dashboard-achievement')
@@ -144,6 +140,10 @@
                 <div class="dashboard-leave-icon"><ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon></div>
                 <div class="dashboard-leave-copy">
                     <h2>Sisa cuti {{ now()->year }}</h2>
+                    @php $jatahTahunan = $karyawan->jatahCutiTahunan(); @endphp
+                    @if ($jatahTahunan > 0)
+                        <progress class="saldo-gerak" aria-label="Sisa cuti tahunan" max="{{ $jatahTahunan }}" value="{{ $sisaCuti }}"></progress>
+                    @endif
                     <p class="dashboard-muted">{{ $menunggu > 0 ? $menunggu.' pengajuan menunggu persetujuan' : 'Tidak ada pengajuan menunggu' }}</p>
                 </div>
                 <div class="dashboard-leave-count">{{ $sisaCuti }}<small> hari</small></div>

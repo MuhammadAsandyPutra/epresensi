@@ -1,0 +1,57 @@
+/* Hanya dimuat di portal karyawan. Data dan tindakan tidak bergantung pada animasi. */
+.rekap-bulan {
+    display: flex; align-items: center; justify-content: space-around;
+    gap: clamp(12px, 5%, 30px); margin: 18px 0 12px;
+}
+.rekap-cincin {
+    flex: none; width: min(43%, 156px); aspect-ratio: 1; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.rekap-cincin svg { position: absolute; inset: 0; width: 100%; transform: rotate(-90deg); }
+.rekap-cincin strong { font-size: clamp(22px, 6vw, 30px); line-height: 1.15; }
+.rekap-cincin span { font-size: 11px; color: var(--dashboard-muted); }
+.rekap-rincian { flex: 1; max-width: 230px; display: grid; gap: 8px; }
+.rekap-rincian > div { display: flex; align-items: center; gap: 7px; line-height: 1.5; font-size: 13px; }
+.rekap-rincian i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.rekap-rincian b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.saldo-gerak { display: block; width: 100%; height: 7px; border: 0; accent-color: #0b8060; margin: 7px 0; }
+.pilihan-gerak { min-height: 44px; display: flex; align-items: center; gap: 10px; margin: 0; cursor: pointer; }
+.pilihan-gerak input { width: 20px; height: 20px; accent-color: var(--hijau); }
+@media (max-width: 359px) {
+    .rekap-cincin span { font-size: 10px; }
+    .rekap-rincian > div { font-size: 12px; gap: 5px; }
+}
+@keyframes gerak-muncul { from { opacity: .4; transform: translateY(7px); } }
+@keyframes gerak-isi { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes gerak-cincin { from { stroke-dasharray: 0 100; } }
+@keyframes gerak-menu { from { transform: translateX(var(--jarak-menu)); } }
+@keyframes gerak-ikon { 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.kurangi-gerak) :is(.dashboard-attendance, .histori-hero, .leave-hero, .profil-saya .identitas,
+        .histori-record[open] .histori-detail, .leave-record[open] .leave-detail, .leave-notice) {
+        animation: gerak-muncul .23s ease-out;
+    }
+    html:not(.kurangi-gerak) :is(.saldo-gerak, .leave-balance progress) { animation: gerak-isi .55s ease-out; }
+    html:not(.kurangi-gerak) .rekap-cincin circle[pathLength] { animation: gerak-cincin .65s cubic-bezier(.22,.7,.2,1); }
+    html:not(.kurangi-gerak) .histori-chevron { transition: transform .18s ease-out; }
+    html:not(.kurangi-gerak) .appBottomMenu .item.active .nav-ikon.geser-menu {
+        isolation: isolate; background: transparent;
+    }
+    html:not(.kurangi-gerak) .nav-ikon.geser-menu::before {
+        content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+        background: #d6f1e2; animation: gerak-menu .29s cubic-bezier(.2,.75,.25,1);
+    }
+    html:not(.kurangi-gerak) .appBottomMenu .item.active ion-icon { animation: gerak-ikon .27s ease-out; }
+    html:not(.kurangi-gerak) :is(.appBottomMenu .item .col, .tombol-hijau, .leave-action, .histori-day) {
+        transition: transform .14s ease-out;
+    }
+    html:not(.kurangi-gerak) :is(.appBottomMenu .item:active .col, .tombol-hijau:active, .leave-action:active, .histori-day:active) {
+        transform: scale(.965);
+    }
+}
+html.kurangi-gerak :is(.kantor-visual *, .dashboard-feed-skeleton span, [data-skeleton-page] .skeleton-navigation *) {
+    animation: none !important; transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    .kantor-visual * { animation: none !important; transition: none !important; }
+}

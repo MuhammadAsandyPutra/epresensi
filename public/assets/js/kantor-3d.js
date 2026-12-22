@@ -1,55 +1,202 @@
 (() => {
     'use strict';
-    const visual = document.querySelector('.kantor-visual');
+    const visual = document.querySelector('.koridor-kantor');
     if (!visual) return;
     const header = visual.closest('header');
-    const panel = header.querySelector('.kantor-panel');
     const canvas = visual.querySelector('canvas');
+    const button = visual.querySelector('.putar-kantor');
     const g = canvas.getContext('2d');
-    if (!g) return;
+    const compact = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const periods = ['pagi', 'siang', 'sore', 'malam'];
+    let phase = -1, angle = .5, drag = null, frame = null;
+    let visible = true, lights = false, timer;
 
-    const skies = [['#58b9bb','#ffe7a3'], ['#309bd2','#bfeee7'], ['#ad6175','#ffb657'], ['#102347','#45558b']];
-    const periods = ['pagi','siang','sore','malam'];
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let phase = -1, angle = .35, drag = null, visible = true;
-
-    function motion() {
-        const night = phase === 3;
-        visual.querySelector('.kantor-awan').hidden = night;
-        visual.classList.toggle('kantor-bergerak', !reduced.matches && !night && visible && !document.hidden);
-    }
-    reduced.addEventListener?.('change', motion);
-
-    // Waktu awal dari Laravel. Jam di sini hanya untuk tampilan.
+    // Titik awal dari server. Jam ini hanya untuk tampilan, bukan waktu pencatatan presensi.
     const offset = Number(visual.dataset.waktu) * 1000 - Date.now();
-    let timer;
-    function update() {
+    function update(force = false) {
         clearTimeout(timer);
+        visual.classList.toggle('jeda', !visible || document.hidden);
         if (document.hidden) return;
         const wita = new Date(Date.now() + offset + 8 * 3600000);
         const hour = wita.getUTCHours();
         const next = hour < 5 || hour >= 19 ? 3 : hour < 11 ? 0 : hour < 15 ? 1 : 2;
-        panel.querySelector('time span').textContent = wita.toISOString().slice(11, 16);
-        if (phase !== next) {
+        header.querySelector('time span').textContent = wita.toISOString().slice(11, 16);
+        const lit = hour < 5 || hour > 17 || (hour === 17 && wita.getUTCMinutes() >= 30);
+        if (phase !== next || lights !== lit) {
+            lights = lit;
             phase = next;
-            header.style.setProperty('--langit', skies[phase][0]);
-            header.style.setProperty('--ufuk', skies[phase][1]);
+            header.dataset.time = String(phase);
             header.querySelector('.sapaan').textContent = 'Selamat ' + periods[phase] + ',';
-            draw();
-            motion();
+            force = true;
         }
+        if (force && g && visible) resize();
         timer = setTimeout(update, 60050 - wita.getUTCSeconds() * 1000 - wita.getUTCMilliseconds());
     }
+    function resume() {
+        update(true);
+    }
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('pageshow', resume);
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            resume();
+        }).observe(visual);
+    }
+    update();
+    if (!g) { canvas.hidden = true; return; }
+    button.hidden = false;
+    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(visual);
+    else window.addEventListener('resize', resize);
 
-    // Proyeksi ortografis. Gambar ulang hanya saat sudut atau suasana berubah.
     function oval(x,y,w,h,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fill()}
-    function draw(){
-     g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,300,240)
-     const night=phase===3,s=Math.sin(angle),k=Math.cos(angle)
-     const sunY=[55,45,77,45][phase]
-     for(let r of [43,32,21])oval(240,sunY,r,r,r===21?(night?'#f5f4ff':'#fff6c5'):'#fff2c325')
-     if(night){for(let i=0;i<26;i++)oval(34+i*61%259,15+i*41%88,1,1,'#fff9')}
-     const P=(x,y,z)=>[151+x*k-y*s,198-(x*s+y*k)*.24-z*.97]
+    // Kanvas memakai koordinat prototipe 440 × 274. Layar lebar memperluas koridor,
+    // sedangkan nama panjang menambah ruang langit tanpa meregangkan fasad.
+    function resize() {
+        const ratio = Math.min(2, window.devicePixelRatio || 1);
+        const w = Math.round(visual.clientWidth * ratio);
+        const h = Math.round(visual.clientHeight * ratio);
+        if (!w || !h) return;
+        if (w !== canvas.width) canvas.width = w;
+        if (h !== canvas.height) canvas.height = h;
+        draw();
+    }
+
+    function poly(points, color) {
+        g.beginPath();
+        for (const point of points) g.lineTo(...point);
+        g.closePath();
+        g.fillStyle = color;
+        g.fill();
+    }
+
+    function line(x, y, a, b, color, width = 1) {
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(a, b);
+        g.strokeStyle = color;
+        g.lineWidth = width;
+        g.stroke();
+    }
+
+    function glow(x, y, r, tint) {
+        const grad = g.createRadialGradient(x, y, 0, x, y, r);
+        grad.addColorStop(0, tint);
+        grad.addColorStop(1, '#ffe6a300');
+        oval(x, y, r, r, grad);
+    }
+
+    function lamp(x, y, h) {
+        const top = y - h;
+        oval(x, y, 5, 1.5, '#14383e88');
+        line(x, y, x, top, '#374953', 2.4);
+        line(x, y, x, y - 10, '#273f48', 4.5);
+        line(x, top, x - 10, top - 3, '#374953', 2.2);
+        oval(x - 12, top - 3, 6, 2.5, '#354c4c');
+        oval(x - 12, top - 1, 5, 1.6, lights ? '#ffe4a0' : '#f5f1cc');
+        if (lights) {
+            glow(x - 12, top, 21, '#ffca6599');
+            glow(x - 12, top, 9, '#ffde8fbb');
+        }
+    }
+
+    function city(width, height) {
+        const evening = phase >= 2;
+        if (phase === 3) {
+            for (let i = 0; i < 48; i++) {
+                oval(i * 73 % width, i * 43 % (height - 185) - height + 274, .8, .8, '#fffae2ad');
+            }
+        }
+        // Siluet gedung jauh dan deretan ruko.
+        for (let i = 0; i * 23 < width + 10; i++) {
+            const x = i * 23 - 8, h = 30 + (i * 47 % 60);
+            g.fillStyle = evening ? '#534e6e77' : '#59889866';
+            g.fillRect(x, 176 - h, 22, h);
+            if (i % 3 === 0) g.fillRect(x + 4, 170 - h, 12, 6);
+            for (let k = 0; k < h - 10; k += 9) {
+                for (let j = 0; j < 3; j++) {
+                    g.fillStyle = lights && (j + k + i) % 4 === 1 ? '#ffe0a3bb' : '#4e4c6b35';
+                    g.fillRect(x + 3 + 6 * j, 180 - h + k, 3, 4);
+                }
+            }
+        }
+        for (let i = 0; i * 63 < width + 15; i++) {
+            const x = i * 63 - 15, y = 131 + i % 3 * 11;
+            g.fillStyle = evening ? '#394b60' : '#8dadaf';
+            g.fillRect(x, y, 61, 60);
+            g.fillStyle = evening ? '#617582' : '#ccded2';
+            g.fillRect(x, y, 61, 3);
+            for (let j = 0; j < 5; j++) {
+                g.fillStyle = lights && (i + j) % 3 === 0 ? '#fbd09a' : '#284358';
+                g.fillRect(x + 5 + 11 * j, y + 7, 7, 10);
+            }
+            g.fillStyle = evening ? '#28394b' : '#487077';
+            g.fillRect(x + 2, y + 21, 58, 5);
+        }
+        for (let i = 0; i * 16 < width + 16; i++) {
+            const r = 11 + (i * 7 % 15), x = i * 16;
+            oval(x, 172, r, r, evening ? '#263e48' : '#4d9c69');
+            oval(x + 3, 175, r, r * .77, evening ? '#203943' : '#277459');
+        }
+        g.fillStyle = evening ? '#304949' : '#69a555';
+        g.fillRect(0, 176, width, 100);
+    }
+
+    function street(P, width, ox) {
+        // Bidang tanah memakai proyeksi yang sama dengan pagar, teras, dan gedung.
+        function plane(x1, y1, x2, y2, col) {
+            poly([P(x1, y1, 0), P(x2, y1, 0), P(x2, y2, 0), P(x1, y2, 0)], col);
+        }
+        const evening = phase >= 2;
+        const edge = Math.ceil(width);
+        g.save();
+        g.beginPath();
+        g.rect(0, 169, width, 106);
+        g.clip();
+        plane(-edge, 0, edge, -edge, evening ? '#395350' : '#83b956');
+        plane(-edge, -70, edge, -92, evening ? '#a79d91' : '#d7d5be');
+        plane(-edge, -92, edge, -101, evening ? '#737984' : '#a2a592');
+        plane(-edge, -101, edge, -edge, evening ? '#354459' : '#607178');
+        plane(-edge, -104, edge, -107, '#fbefbd');
+        plane(-edge, -235, edge, -238, '#ecdfae');
+        plane(-edge, -239, edge, -edge, evening ? '#243743' : '#397b4e');
+        for (let x = -edge; x < edge; x += 54) {
+            plane(x, -168, x + 27, -173, '#ecede0');
+            plane(x, -92, x + 25, -100, evening ? '#586376' : '#83908d');
+        }
+        for (let x = -56; x <= 6; x += 11) plane(x, -114, x + 6, -152, '#d8d8cb');
+        plane(-35, -47, 28, -101, evening ? '#b7aa99' : '#e6d7b9');
+        for (let i = 0; i < 5; i++) plane(-35, -66 - i * 7, 28, -67 - i * 7, '#968b7780');
+        poly([P(-86,-62,0), P(-164,-25,0), P(-133,61,0), P(74,65,0), P(90,-57,0)], '#073b3e42');
+        g.restore();
+        for (const side of [-1, 1]) {
+            for (let i = 0; i < 18; i++) {
+                const [x, y] = P(side * (99 + i * 9), -54, 0);
+                if (y < 171 || x < -10 || x > width + 10) continue;
+                const r = 6 + i % 4;
+                oval(x, y, 10, 2, '#19433e');
+                oval(x, y - 5, r + 2, r * .82, evening ? '#184446' : '#196849');
+                oval(x + 1, y - 8, r, r * .69, evening ? '#346058' : '#62a644');
+                oval(x + 2, y - 10, r * .65, r * .4, evening ? '#4e7866' : '#a4ce53');
+            }
+        }
+        lamp(ox + 97, 187, 68);
+        lamp(ox + 255, 185, 54);
+        const [lx, ly] = P(-175, -83, 0);
+        if (lx > 20 && lx < ox - 115) lamp(lx, ly, 67);
+    }
+
+    function draw() {
+        if (phase < 0 || document.hidden || !visible) return;
+        const scale = Math.min(canvas.width / 440, canvas.height / 274);
+        const width = canvas.width / scale, height = canvas.height / scale;
+        const ox = width * .285;
+        g.setTransform(scale, 0, 0, scale, 0, canvas.height - 274 * scale);
+        g.clearRect(0, 274 - height, width, height);
+        const night = lights, s = Math.sin(angle), k = Math.cos(angle);
+        const P = (x, y, z) => [ox + x*k - y*s, 204 - (x*s + y*k)*.24 - z*.97];
+        city(width, height);
+        street(P, width, ox);
      function face(points,col){g.fillStyle=col;g.beginPath();points.forEach(([x,y,z])=>g.lineTo(...P(x,y,z)));g.closePath();g.fill();g.strokeStyle=col;g.lineWidth=.42;g.stroke()}
      function box(x,y,z,w,d,h,top,front,side){
      const a=x+w,b=y+d,u=z+h
@@ -84,8 +231,7 @@
             }
         }
         // Pelataran dan jalan masuk.
-        oval(150,205,110,22,'#002e353a');
-        box(-90,-66,-9,180,132,9,...green);
+        box(-90,-66,-1,180,132,1,...green);
         box(-89,-65,0,178,130,2,'#e7d6b9','#ccb898','#968b77');
         for(let y=-60;y<-14;y+=10) box(-58,y,2,119,.42,.1,'#cabab0','#cabab0','#cabab0');
         for(const x of [-86,66]) box(x,-58,2,20,112,3,'#92ba69','#658d4f','#4d7450');
@@ -144,33 +290,69 @@
             for(const z of [3,19]) box(x,-56,z,w,1.6,1.3,...red);
             for(const a of [x,x+w-1]) box(a,-56,2,1.4,1.6,18,...red);
         }
-     if(night||phase===2){g.globalCompositeOperation='source-atop';g.fillStyle=night?'#14245242':'#ff822720';g.fillRect(0,0,300,240);g.globalCompositeOperation='source-over'}
+        if (phase >= 2 || lights) {
+            g.globalCompositeOperation = 'source-atop';
+            g.fillStyle = phase === 3 ? '#08163347' : lights ? '#24316327' : '#ff82271c';
+            g.fillRect(0, 0, width, 274);
+            g.globalCompositeOperation = 'source-over';
+        }
+        if (lights) {
+            glow(...P(-9,-26,38),26,'#ffe89688');
+            glow(...P(-9,-54,0),39,'#ffd78455');
+        }
     }
 
-    function rotate(delta) {
-        angle = Math.max(0, Math.min(.92, angle + delta));
-        draw();
+    const clamp = value => Math.max(0,Math.min(.68,value));
+    function turn(goal) {
+        cancelAnimationFrame(frame);
+        goal = clamp(goal);
+        const from = angle, start = performance.now();
+        function step(now) {
+            const stop = compact.matches || document.documentElement.classList.contains('kurangi-gerak');
+            const u = stop ? 1 : Math.min(1,Math.max(0,(now-start)/470));
+            angle = from + (goal-from)*(1-(1-u)**3);
+            draw();
+            if (u < 1) frame = requestAnimationFrame(step);
+        }
+        step(start);
     }
-    canvas.addEventListener('pointerdown', event => {
+    const switchView = () => turn(angle > .45 ? .14 : .66);
+    // Klik asli mencakup keyboard dan pembaca layar. Sesudah digeser, lewati klik lanjutan.
+    let dragged = false;
+    button.addEventListener('pointerdown', event => {
         if (!event.isPrimary || event.button !== 0) return;
-        canvas.setPointerCapture(event.pointerId);
-        drag = event.clientX;
+        cancelAnimationFrame(frame);
+        button.focus({preventScroll:true});
+        button.setPointerCapture(event.pointerId);
+        dragged = false;
+        drag = {id:event.pointerId,x:event.clientX,angle};
     });
-    canvas.addEventListener('pointermove', event => {
-        if (drag === null || !event.isPrimary) return;
-        rotate((event.clientX - drag) * .009);
-        drag = event.clientX;
+    button.addEventListener('pointermove',event => {
+        if (event.pointerId !== drag?.id) return;
+        const dx = event.clientX - drag.x;
+        if (Math.abs(dx) > 4) dragged = true;
+        if (dragged) {
+            angle = clamp(drag.angle + dx*.009);
+            draw();
+        }
     });
-    canvas.addEventListener('lostpointercapture', () => { drag = null; });
-    document.addEventListener('visibilitychange', () => { update(); motion(); });
-    window.addEventListener('pageshow', update);
-    update();
-    header.classList.add('kantor-aktif');
-    visual.hidden = panel.hidden = false;
-    if ('IntersectionObserver' in window) {
-        new IntersectionObserver(([entry]) => {
-            visible = entry.isIntersecting;
-            motion();
-        }).observe(visual);
-    }
+    button.addEventListener('pointerup',event => {
+        if (event.pointerId !== drag?.id) return;
+        drag = null;
+    });
+    button.addEventListener('lostpointercapture',event => {
+        if (drag?.id === event.pointerId) drag = null;
+    });
+    button.addEventListener('click', event => {
+        if (!dragged || event.detail === 0) switchView();
+        dragged = false;
+    });
+    button.addEventListener('keydown',event => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        if (event.key==='ArrowLeft') turn(angle-.2);
+        else if (event.key==='ArrowRight') turn(angle+.2);
+        else if (event.key==='Home') turn(0);
+        else if (event.key==='End') turn(.68);
+    });
 })();

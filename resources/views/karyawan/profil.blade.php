@@ -20,6 +20,15 @@
     </dl>
 </section>
 
+<section class="kartu" data-opsi-gerak hidden>
+    <h2><ion-icon name="options-outline" aria-hidden="true"></ion-icon>Tampilan</h2>
+    <label class="pilihan-gerak">
+        <input type="checkbox" data-gerak aria-describedby="info-gerak">
+        <span>Kurangi gerakan</span>
+    </label>
+    <small id="info-gerak">Terapkan di browser ini untuk semua menu karyawan.</small>
+</section>
+
 <form method="POST" action="{{ route('profil.update') }}" enctype="multipart/form-data" class="form-mobile">
     <section class="kartu">
     <h2><ion-icon name="person-outline"></ion-icon>Data pribadi</h2>

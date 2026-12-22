@@ -1,7 +1,11 @@
 {{-- Satu dialog untuk GPS, foto dan QR. showModal juga mengunci fokus di dalam dialog. --}}
 <dialog id="proses-presensi" aria-labelledby="proses-judul" aria-describedby="proses-pesan">
     <div class="proses-kartu">
-        <div id="proses-ikon" aria-hidden="true"></div>
+        <div id="proses-ikon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+                <path pathLength="1" d="M8 25 L19 36 L40 12"/>
+            </svg>
+        </div>
         <div role="status" aria-live="polite" aria-atomic="true">
             <h2 id="proses-judul"></h2>
             <p id="proses-pesan"></p>
@@ -33,12 +37,29 @@
     #proses-judul { font-size: 18px; line-height: 1.3; color: var(--hijau); margin: 0; font-weight: 700; }
     #proses-pesan { font-size: 14px; line-height: 1.5; color: #51645a; margin: 7px 0 0; overflow-wrap: anywhere; }
     #proses-ikon {
-        width: 42px; height: 42px; margin: 0 auto 16px; border-radius: 50%; border: 4px solid #d9eee3;
-        border-top-color: var(--hijau); animation: putar-presensi .85s linear infinite;
+        position: relative; display: grid; place-items: center; width: 76px; height: 76px;
+        margin: 8px auto 22px; border-radius: 50%; color: var(--hijau); background: #e3f5ec;
     }
-    #proses-ikon.sukses { animation: none; background: #e3f5ec; border: 0; color: var(--hijau); font: bold 26px/42px sans-serif; }
+    #proses-ikon:not(.sukses) svg { display: none; }
+    #proses-ikon.sukses svg { width: 44px; }
+    #proses-ikon:not(.sukses)::before {
+        content: ""; width: 40px; height: 40px; border: 4px solid #b6ddca;
+        border-top-color: var(--hijau); border-radius: 50%;
+    }
+    #proses-ikon::after {
+        content: ""; position: absolute; inset: 0; border: 2px solid #209571;
+        border-radius: 50%; opacity: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        html:not(.kurangi-gerak) #proses-presensi[open] .proses-kartu { animation: gerak-muncul .2s ease-out; }
+        html:not(.kurangi-gerak) #proses-ikon:not(.sukses)::before { animation: putar-presensi .85s linear infinite; }
+        html:not(.kurangi-gerak) #proses-ikon::after { animation: denyut-presensi 1.35s ease-out infinite; }
+        html:not(.kurangi-gerak) #proses-ikon.sukses::after { animation-iteration-count: 1; }
+        html:not(.kurangi-gerak) #proses-ikon.sukses path { animation: centang-presensi .42s ease-out; stroke-dasharray: 1; }
+    }
     @keyframes putar-presensi { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { #proses-ikon { animation: none; } }
+    @keyframes denyut-presensi { from { opacity: .52; } to { opacity: 0; transform: scale(1.5); } }
+    @keyframes centang-presensi { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
     #proses-aksi { display: flex; gap: 10px; margin-top: 18px; }
     #proses-aksi button { flex: 1; min-height: 44px; }
     #proses-form, #wadah-pemindai { margin-top: 14px; }

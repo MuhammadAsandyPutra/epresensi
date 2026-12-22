@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="{{ asset('assets/css/skeleton.css') }}?v={{ @filemtime(public_path('assets/css/skeleton.css')) }}">
     <script src="{{ asset('assets/js/skeleton.js') }}?v={{ @filemtime(public_path('assets/js/skeleton.js')) }}" data-fallback-photo="{{ asset('assets/img/no_photo.png') }}"></script>
     @stack('head')
+    <link rel="stylesheet" href="{{ asset('assets/css/gerak-karyawan.css') }}?v={{ @filemtime(public_path('assets/css/gerak-karyawan.css')) }}">
+    <script src="{{ asset('assets/js/gerak-karyawan.js') }}?v={{ @filemtime(public_path('assets/js/gerak-karyawan.js')) }}"></script>
 </head>
 
 <body>

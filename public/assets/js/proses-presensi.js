@@ -20,7 +20,6 @@
         pesan.textContent = detail;
         ikon.hidden = !['proses', 'sukses'].includes(mode);
         ikon.classList.toggle('sukses', mode === 'sukses');
-        ikon.textContent = mode === 'sukses' ? '✓' : '';
         form.hidden = mode !== 'tanya';
         form.querySelector('small').hidden = true;
         if (pemindai) pemindai.hidden = mode !== 'pindai';
