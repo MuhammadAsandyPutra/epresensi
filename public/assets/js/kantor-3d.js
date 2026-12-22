@@ -10,6 +10,8 @@
     // Saat langsung masuk dashboard, tunggu pembuka agar lintasan pertama terlihat.
     if (car && document.getElementById('ep-splash')) car.canvas.style.animationDelay = '1.4s';
     const compact = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const holiday = visual.dataset.libur === '1';
+    const activity = window.aktivitasKantor?.(visual, compact);
     const periods = ['pagi', 'siang', 'sore', 'malam'];
     let phase = -1, angle = .5, drag = null, frame = null;
     let visible = !('IntersectionObserver' in window), lights = false, timer;
@@ -21,9 +23,11 @@
         visual.classList.toggle('jeda', !visible || document.hidden);
         if (!visible || document.hidden) {
             cancelAnimationFrame(frame);
+            activity?.pause();
             return;
         }
         const wita = new Date(Date.now() + offset + 8 * 3600000);
+        activity?.update(wita);
         const hour = wita.getUTCHours();
         const next = hour < 5 || hour >= 19 ? 3 : hour < 11 ? 0 : hour < 15 ? 1 : 2;
         header.querySelector('time span').textContent = wita.toISOString().slice(11, 16);
@@ -212,7 +216,7 @@
         sprite.style.height = 64 * unit + 'px';
         sprite.style.setProperty('--dari', position(-88));
         sprite.style.setProperty('--ke', position(end));
-        sprite.style.setProperty('--siklus', Math.max(10, (end + 88) / 42) + 's');
+        visual.style.setProperty('--siklus', Math.max(10, (end + 88) / 42) + 's');
 
         car.setTransform(2, 0, 0, 2, 0, 0);
         car.clearRect(0, 0, 148, 64);
@@ -289,7 +293,7 @@
         const P = (x, y, z) => [ox + x*k - y*s, 204 - (x*s + y*k)*.24 - z*.97];
         city(width, height);
         street(P, width, ox);
-        paintCar(P, width, scale, s, k);
+        if (!holiday) paintCar(P, width, scale, s, k);
      function face(points,col){g.fillStyle=col;g.beginPath();points.forEach(([x,y,z])=>g.lineTo(...P(x,y,z)));g.closePath();g.fill();g.strokeStyle=col;g.lineWidth=.42;g.stroke()}
      function box(x,y,z,w,d,h,top,front,side){
      const a=x+w,b=y+d,u=z+h
@@ -345,7 +349,7 @@
             box(-28,-14.7,z-1,53,1,29,'#ab633a','#bb7047','#aa5b38');
             box(-29,-15.5,z,53,1,28,...white);
             for(let j=0;j<6;j++) for(let row=0;row<2;row++){
-                const lit=night && (j+Math.floor(z/10))%4!==0;
+                const lit=night && !holiday && (j+Math.floor(z/10))%4!==0;
                 const pane=lit?(row?'#ffdf88':'#ffeabc'):glass[(row+j%2)%2+1];
                 const x=-28+j*8.65,h=z+1+row*13.5;
                 face([[x,-15.6,h],[x+7.6,-15.6,h],[x+7.6,-15.6,h+12.4],[x,-15.6,h+12.4]],pane);
@@ -377,12 +381,19 @@
         box(-24,-27,2,36,8,1.5,...white);
         tree(-75,23,14);
         tree(-76,-30,12);
-        // Pagar geser terbuka di tengah.
-        for(const [x,w] of [[-61,37],[10,42]]){
-            for(let j=0;j<=w;j+=3) box(x+j,-56,3,.85,1,16,...red);
-            for(const z of [3,19]) box(x,-56,z,w,1.6,1.3,...red);
-            for(const a of [x,x+w-1]) box(a,-56,2,1.4,1.6,18,...red);
+        // Pada hari tanpa jadwal, kedua daun pagar bertemu di tengah.
+        const gates = holiday ? [[-44,37],[-7,42]] : [[-61,37],[10,42]];
+        const bars = [];
+        function bar(x,z,w,d,h) {
+            bars.push([x,z,w,d,h]);
+            box(x,-56,z,w,d,h,...red);
         }
+        for (const [x,w] of gates) {
+            for (let j=0; j<=w; j+=3) bar(x+j,3,.85,1,16);
+            for (const z of [3,19]) bar(x,z,w,1.6,1.3);
+            for (const a of [x,x+w-1]) bar(a,2,1.4,1.6,18);
+        }
+        activity?.draw(P, scale * visual.clientHeight / canvas.height, width, s, k, lights, bars);
         if (phase >= 2 || lights) {
             g.globalCompositeOperation = 'source-atop';
             g.fillStyle = phase === 3 ? '#08163347' : lights ? '#24316327' : '#ff82271c';

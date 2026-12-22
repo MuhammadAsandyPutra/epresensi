@@ -8,6 +8,7 @@ use App\Http\Requests\Karyawan\PresensiQrRequest;
 use App\Models\Pengaturan;
 use App\Services\PresensiService;
 use App\Services\QrPresensiService;
+use App\Support\AktivitasKantor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,6 +55,8 @@ class PresensiQrController extends Controller
         } catch (AturanBisnisException $e) {
             return response()->json(['ok' => false, 'pesan' => $e->getMessage(), 'kode' => $e->kode], 422);
         }
+
+        AktivitasKantor::tandai($request, $hasil);
 
         return response()->json(['ok' => true, ...$hasil]);
     }

@@ -11,6 +11,7 @@ use App\Services\KontenDashboardService;
 use App\Services\PengajuanService;
 use App\Services\PresensiService;
 use App\Services\RekapService;
+use App\Support\AktivitasKantor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +47,8 @@ class DashboardController extends Controller
 
         $hariIni = now()->startOfDay();
         $awalBulan = $hariIni->copy()->startOfMonth();
-        $baris = $rekap->baris($karyawan, $rekap->muat(collect([$karyawan]), $awalBulan, $hariIni), $awalBulan, $hariIni);
+        $konteks = $rekap->muat(collect([$karyawan]), $awalBulan, $hariIni);
+        $baris = $rekap->baris($karyawan, $konteks, $awalBulan, $hariIni);
 
         $hitung = fn (StatusHarian ...$s) => $baris->filter(fn ($b) => in_array($b['status'], $s, true))->count();
 
@@ -64,6 +66,7 @@ class DashboardController extends Controller
             'pengumumanAktif' => Pengumuman::untukDashboard(),
             'tombol' => $presensi->tombolPresensi($karyawan), // tombol presensi: QR (karyawan biasa) atau selfie (lapangan)
             'hariIni' => $baris->last(),
+            'kantor' => AktivitasKantor::beranda($request, $karyawan, $baris->last(), $konteks),
             'ringkasan' => $ringkasan,
             'riwayat' => $baris->filter(fn ($b) => $b['presensi'])->reverse()->take(7)->values(),
             'sisaCuti' => $pengajuan->sisaCuti($karyawan, $hariIni->year),

@@ -169,3 +169,66 @@
     34% { opacity: 1; }
     40%, 100% { transform: var(--ke); opacity: 0; }
 }
+
+/* Aktivitas di pelataran memakai lapisan terpisah di bawah profil dan kontrol. */
+.koridor-kantor .orang-kantor, .koridor-kantor .motor-kantor {
+    display: none;
+    inset: auto auto 0 0;
+}
+.koridor-kantor .kawanan {
+    display: none;
+    position: absolute;
+    top: 9%;
+    left: -64px;
+    width: 58px;
+    height: 24px;
+    pointer-events: none;
+}
+.kawanan i { position: absolute; top: 10px; left: 46px; }
+.kawanan i:nth-child(2) { top: 2px; left: 19px; transform: scale(.78); }
+.kawanan i:nth-child(3) { top: 20px; left: 7px; transform: scale(.65); }
+.kawanan i::before, .kawanan i::after {
+    content: "";
+    position: absolute;
+    height: 5px;
+    width: 9px;
+    border-top: 2px solid #214957;
+    border-radius: 60% 80% 0 0;
+    transform-origin: left center;
+}
+.kawanan i::before { scale: -1 1; }
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.kurangi-gerak) .koridor-kantor .orang-kantor[style] { display: block; }
+    html:not(.kurangi-gerak) .koridor-kantor.operasional .motor-kantor[style] {
+        display: block;
+        animation: motor-melintas var(--siklus) linear infinite;
+    }
+    html:not(.kurangi-gerak) [data-time="0"] .koridor-kantor::before {
+        animation: matahari-terbit 4.8s ease-out both;
+    }
+    html:not(.kurangi-gerak) [data-time="0"] .kawanan {
+        display: block;
+        animation: burung-pagi 19s linear infinite;
+    }
+    html:not(.kurangi-gerak) .kawanan i::before,
+    html:not(.kurangi-gerak) .kawanan i::after { animation: kepak .6s ease-in-out infinite alternate; }
+    .kawanan i:nth-child(2)::before, .kawanan i:nth-child(2)::after { animation-delay: -.28s !important; }
+    .kawanan i:nth-child(3)::before, .kawanan i:nth-child(3)::after { animation-delay: -.52s !important; }
+    .koridor-kantor.jeda::before, .koridor-kantor.jeda .motor-kantor,
+    .koridor-kantor.jeda .kawanan, .koridor-kantor.jeda .kawanan i::before,
+    .koridor-kantor.jeda .kawanan i::after { animation-play-state: paused !important; }
+}
+@keyframes matahari-terbit {
+    from { transform: translate(-50%, 105%); opacity: .45; }
+    to { transform: translate(-50%, -50%); opacity: 1; }
+}
+@keyframes burung-pagi {
+    0% { transform: translate(0,12px); }
+    15% { transform: translate(min(33vw,370px),-6px); }
+    34%,100% { transform: translate(min(82vw,930px),5px); }
+}
+@keyframes kepak { from { transform: rotate(-38deg); } to { transform: rotate(21deg); } }
+@keyframes motor-melintas {
+    0%,52% { transform: var(--kanan); }
+    85%,100% { transform: var(--kiri); }
+}

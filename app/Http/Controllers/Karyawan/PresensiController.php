@@ -12,6 +12,7 @@ use App\Models\PengajuanIzin;
 use App\Models\Presensi;
 use App\Services\JadwalService;
 use App\Services\PresensiService;
+use App\Support\AktivitasKantor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -76,6 +77,8 @@ class PresensiController extends Controller
             return response()->json(['ok' => false, 'pesan' => $e->getMessage(), 'kode' => $e->kode], 422);
         }
 
+        AktivitasKantor::tandai($request, $hasil);
+
         return response()->json(['ok' => true, ...$hasil]);
     }
 
@@ -95,6 +98,8 @@ class PresensiController extends Controller
         } catch (AturanBisnisException $e) {
             return response()->json(['ok' => false, 'pesan' => $e->getMessage(), 'kode' => $e->kode], 422);
         }
+
+        AktivitasKantor::tandai($request, $hasil);
 
         return response()->json(['ok' => true, ...$hasil]);
     }
