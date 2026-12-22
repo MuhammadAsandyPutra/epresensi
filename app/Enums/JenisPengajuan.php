@@ -11,6 +11,25 @@ enum JenisPengajuan: int
     case TugasLuar = 4;
     case Melahirkan = 5;
     case PerpanjanganMelahirkan = 6;
+    case Menikah = 7;
+
+    public function cutiKhusus(): bool
+    {
+        return $this->maternitas() || $this === self::Menikah;
+    }
+
+    public function ikon(): string
+    {
+        return match ($this) {
+            self::Izin => 'document-text-outline',
+            self::Sakit => 'heart-outline',
+            self::Cuti => 'calendar-outline',
+            self::TugasLuar => 'briefcase-outline',
+            self::Melahirkan => 'heart-circle-outline',
+            self::PerpanjanganMelahirkan => 'add-circle-outline',
+            self::Menikah => 'rose-outline',
+        };
+    }
 
     public function maternitas(): bool
     {
@@ -23,6 +42,7 @@ enum JenisPengajuan: int
             self::Izin => 'Izin',
             self::Sakit => 'Sakit',
             self::Cuti => 'Cuti',
+            self::Menikah => 'Cuti Menikah',
             self::TugasLuar => 'Tugas Luar',
             self::Melahirkan => 'Cuti Melahirkan',
             self::PerpanjanganMelahirkan => 'Perpanjangan Cuti Melahirkan',
@@ -34,7 +54,7 @@ enum JenisPengajuan: int
         return match ($this) {
             self::Izin => 'info',
             self::Sakit => 'warning',
-            self::Cuti, self::Melahirkan, self::PerpanjanganMelahirkan => 'primary',
+            self::Cuti, self::Menikah, self::Melahirkan, self::PerpanjanganMelahirkan => 'primary',
             self::TugasLuar => 'purple',
         };
     }

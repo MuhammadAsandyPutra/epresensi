@@ -43,6 +43,7 @@
     @endif
 
     @if ($bisa)
+        @include('karyawan.presensi.proses')
         <div class="small text-muted mb-2">
             {{ $jamKerja->nama_jam_kerja }} · masuk {{ \App\Support\Waktu::hm($jamKerja->jam_masuk) }}
             (presensi {{ \App\Support\Waktu::hm($jamKerja->awal_jam_masuk) }}–{{ \App\Support\Waktu::hm($jamKerja->akhir_jam_masuk) }}) ·
@@ -79,7 +80,7 @@
     const AKURASI_MAKS = {{ (int) $akurasiMaks }};
     const URL_SIMPAN = @json(route('presensi.store'));
     const URL_BERANDA = @json(route('dashboard'));
-    const CSRF = document.querySelector('meta[name="csrf-token"]').content;
+    const proses = window.ProsesPresensi;
 
     const video = document.getElementById('video');
     const tombol = document.getElementById('tombol');
@@ -183,10 +184,6 @@
         return kanvas.toDataURL('image/jpeg', 0.8);
     }
 
-    const TEKS_TOMBOL = @json($sesi['sudahMasuk'] ? 'Presensi Pulang' : 'Presensi Masuk');
-    let fotoTerakhir = null;
-    let jawaban = {}; // isian yang diminta server: keterangan_lembur / alasan_pulang_cepat / alasan_luar_kantor
-
     // Pertanyaan yang dapat diajukan server sebelum presensi diterima (kode galat -> isian).
     const MINTA = {
         lembur: { kolom: 'keterangan_lembur', judul: 'Keterangan lembur', isi: 'Tulis pekerjaan yang dilakukan selama lembur' },
@@ -194,61 +191,24 @@
         luar_kantor: { kolom: 'alasan_luar_kantor', judul: 'Tujuan di luar kantor', isi: 'Mis. menagih angsuran nasabah di Pasar X' },
     };
 
-    function selesaiKirim() {
-        mengirim = false;
-        document.getElementById('teksTombol').textContent = TEKS_TOMBOL;
+    tombol.addEventListener('click', async () => {
+        if (mengirim || !kameraSiap || !posisi?.dalam || !posisi.akurat) return;
+        mengirim = true;
         perbarui();
-    }
-
-    async function kirim() {
-        mengirim = true; perbarui();
-        document.getElementById('teksTombol').textContent = 'Mengirim…';
-
+        let berpindah = false;
         try {
-            const res = await fetch(URL_SIMPAN, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
-                body: JSON.stringify({ lokasi: posisi.lat + ',' + posisi.lng, akurasi: posisi.akurasi, foto: fotoTerakhir, ...jawaban }),
-            });
-            const json = await res.json().catch(() => ({}));
-
-            if (res.ok && json.ok) {
-                await Swal.fire({
-                    icon: json.ditahan ? 'info' : 'success',
-                    title: json.ditahan ? 'Presensi Ditahan' : (json.jenis === 'masuk' ? 'Presensi Masuk Berhasil' : 'Presensi Pulang Berhasil'),
-                    text: json.pesan,
-                    timer: json.ditahan ? undefined : 2800, showConfirmButton: !!json.ditahan, confirmButtonText: 'Mengerti',
-                });
-                location.href = URL_BERANDA;
-                return;
+            proses.tampil('Menyiapkan foto…');
+            const data = { lokasi: posisi.lat + ',' + posisi.lng, akurasi: posisi.akurasi, foto: ambilFoto() };
+            berpindah = await proses.kirim(URL_SIMPAN, data, MINTA, URL_BERANDA);
+        } catch {
+            proses.tutup();
+            setStatus('salah', 'alert-circle-outline', 'Foto gagal diambil. Periksa kamera dan coba lagi.');
+        } finally {
+            if (!berpindah) {
+                mengirim = false;
+                perbarui();
             }
-
-            // Server meminta keterangan (lembur / pulang awal / tujuan luar kantor): tanyakan, lalu kirim ulang foto yang sama.
-            if (MINTA[json.kode]) {
-                const m = MINTA[json.kode];                  // `mengirim` tetap true selama kotak isian terbuka
-                const hasil = await Swal.fire({
-                    icon: 'question', title: m.judul, text: json.pesan,
-                    input: 'textarea', inputPlaceholder: m.isi, inputAttributes: { maxlength: 500 }, inputValue: jawaban[m.kolom] || '',
-                    showCancelButton: true, confirmButtonText: 'Lanjutkan', cancelButtonText: 'Batal',
-                    inputValidator: (v) => (!v || v.trim().length < 5) ? 'Minimal 5 karakter.' : null,
-                });
-                if (hasil.isConfirmed) { jawaban[m.kolom] = hasil.value.trim(); return kirim(); }
-                selesaiKirim();                              // dibatalkan
-                return;
-            }
-
-            Swal.fire({ icon: 'error', title: 'Presensi gagal', text: json.pesan || json.message || 'Terjadi kesalahan. Coba lagi.' });
-        } catch (e) {
-            Swal.fire({ icon: 'error', title: 'Tidak ada koneksi', text: 'Periksa jaringan Anda lalu coba lagi.' });
         }
-        selesaiKirim();
-    }
-
-    tombol.addEventListener('click', () => {
-        if (!posisi || mengirim) return;
-        fotoTerakhir = ambilFoto();
-        jawaban = {};
-        kirim();
     });
 })();
 </script>

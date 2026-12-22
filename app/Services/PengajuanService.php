@@ -101,6 +101,13 @@ class PengajuanService
             throw new AturanBisnisException('Rentang tanggal tersebut tidak mengandung hari kerja Anda.');
         }
 
+        if ($jenis === JenisPengajuan::Menikah) {
+            $batas = (int) config('presensi.izin.menikah_maks_hari');
+            if ($hari > $batas) {
+                throw new AturanBisnisException("Cuti menikah maksimal {$batas} hari kerja per pengajuan. Sesuaikan tanggal selesai.");
+            }
+        }
+
         $bentrok = PengajuanIzin::query()->where('nik', $karyawan->nik)->berlaku()
             ->when($kecuali, fn ($q) => $q->whereKeyNot($kecuali))
             ->berimpitDengan($mulai->toDateString(), $selesai->toDateString())->exists();
@@ -195,7 +202,7 @@ class PengajuanService
     {
         return match ($jenis) {
             JenisPengajuan::Cuti => true,
-            JenisPengajuan::TugasLuar, JenisPengajuan::Melahirkan, JenisPengajuan::PerpanjanganMelahirkan => false,
+            JenisPengajuan::TugasLuar, JenisPengajuan::Melahirkan, JenisPengajuan::PerpanjanganMelahirkan, JenisPengajuan::Menikah => false,
             JenisPengajuan::Izin, JenisPengajuan::Sakit => ! ($lampiran !== null && mb_strlen($keterangan) >= self::KETERANGAN_MIN),
         };
     }

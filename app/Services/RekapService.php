@@ -170,7 +170,7 @@ class RekapService
             return [...$baris, 'status' => match ($jenis) {
                 JenisPengajuan::Izin => StatusHarian::Izin,
                 JenisPengajuan::Sakit => StatusHarian::Sakit,
-                JenisPengajuan::Cuti, JenisPengajuan::Melahirkan, JenisPengajuan::PerpanjanganMelahirkan => StatusHarian::Cuti,
+                JenisPengajuan::Cuti, JenisPengajuan::Melahirkan, JenisPengajuan::PerpanjanganMelahirkan, JenisPengajuan::Menikah => StatusHarian::Cuti,
                 JenisPengajuan::TugasLuar => StatusHarian::Belum, // tidak pernah terjadi: tugas luar tidak dikecualikan
             }];
         }

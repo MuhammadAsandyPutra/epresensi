@@ -48,7 +48,10 @@
 .leave-fieldset{border:0;padding:0;margin:16px 0;min-width:0}.leave-fieldset legend{font-size:14px;font-weight:700;margin:0 0 8px}
 .leave-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .leave-type{position:relative;cursor:pointer;min-width:0}.leave-type input{position:absolute;left:10px;top:10px;opacity:0}
-.leave-type-body{padding:12px;border-radius:12px;border:1px solid var(--garis);display:flex;flex-direction:column;gap:5px;min-height:100px}
+.leave-type:last-child:nth-child(odd){grid-column:1/-1}
+.leave-type:last-child:nth-child(odd) .leave-type-body{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-content:center;min-height:0}
+.leave-type:last-child:nth-child(odd) ion-icon{grid-row:span 2;align-self:center}
+.leave-type-body{height:100%;line-height:1.45;padding:12px;border-radius:12px;border:1px solid var(--garis);display:flex;flex-direction:column;gap:5px;min-height:100px}
 .leave-type-body ion-icon{font-size:22px;padding:8px;border-radius:10px;align-self:flex-start}.leave-type-body small{color:#596b61;font-size:11px}
 .leave-type input:checked + .leave-type-body{border:2px solid var(--hijau);padding:11px;background:#f1f7f3}
 .leave-type input:focus-visible + .leave-type-body{outline:2px solid var(--hijau);outline-offset:2px}

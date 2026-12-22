@@ -36,7 +36,7 @@
                     <td><div class="fw-bold">{{ $p->karyawan?->nama_lengkap ?? $p->nik }}</div><div class="text-secondary small">{{ $p->nik }} · {{ $p->karyawan?->departemen?->nama_dept }}</div></td>
                     <td><span class="badge bg-{{ $p->jenis()->warna() }}-lt">{{ $p->jenis()->label() }}</span>
                         @if ($p->potong_cuti)<div class="mt-1"><span class="badge bg-orange-lt" title="Memotong jatah cuti tahunan">Memotong cuti</span></div>
-                        @elseif ($p->jenis()->maternitas())
+                        @elseif ($p->jenis()->cutiKhusus())
                             <div class="text-secondary small">Tanpa potongan cuti tahunan</div>
                             @if ($p->jenis()->value === 6)<div class="text-warning">Verifikasi surat dokter</div>@endif
                         @elseif ($p->jenis()->bisaBerdokumen() && $p->lampiran)<div class="mt-1"><span class="badge bg-green-lt" title="Ada surat/lampiran; periksa kesahihannya">Berdokumen</span></div>@endif

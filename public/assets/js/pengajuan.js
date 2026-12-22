@@ -10,7 +10,8 @@
     let previousKind;
     function policy() {
         const kind = form.querySelector('input[name="jenis"]:checked')?.value;
-        const tugas = kind === '4';
+        const tugas = kind === '4', menikah = kind === '7';
+        q('info-menikah').hidden = !menikah;
         const initial = kind === '5', extension = kind === '6';
         const note = q('info-melahirkan');
         note.hidden = !initial && !extension;
@@ -37,7 +38,7 @@
         reason.required = tugas;
         q('leave-reason-label').textContent = tugas ? '(wajib)' : '(opsional)';
         q('leave-reason-count').textContent = reason.value.length + '/500 karakter';
-        q('leave-policy').textContent = initial || extension ? 'Saldo cuti tahunan tetap utuh. Hari kerja dihitung terpisah untuk rekap presensi.' : tugas ? 'Tugas luar tetap memerlukan presensi dari lokasi tugas setelah disetujui.'
+        q('leave-policy').textContent = initial || extension || menikah ? 'Saldo cuti tahunan tetap utuh. Hari kerja dihitung terpisah untuk rekap presensi.' : tugas ? 'Tugas luar tetap memerlukan presensi dari lokasi tugas setelah disetujui.'
             : kind === '3' ? 'Cuti mengurangi jatah tahunan. Kekurangan dipinjam dari tahun berikutnya jika tersedia.'
             : file.files.length && reason.value.trim().length >= 5 ? 'Izin/sakit berdokumen: tidak memotong cuti, setelah validasi server.'
             : 'Izin/sakit tanpa keterangan memadai dan surat pendukung memotong jatah cuti.';

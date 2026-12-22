@@ -19,14 +19,15 @@
                         <label class="leave-type">
                             <input type="radio" name="jenis" value="{{ $j->value }}" @checked((string) old('jenis', 3) === (string) $j->value) required>
                             <span class="leave-type-body">
-                                <ion-icon name="{{ [1=>'document-text-outline',2=>'heart-outline',3=>'calendar-outline',4=>'briefcase-outline',5=>'heart-circle-outline',6=>'add-circle-outline'][$j->value] }}" class="chip-{{ $j->warna() }}" aria-hidden="true"></ion-icon>
-                                <strong>{{ $j->label() }}</strong><small>{{ [1=>'Keperluan pribadi',2=>'Kondisi kesehatan',3=>'Cuti tahunan',4=>'Keperluan pekerjaan',5=>'3 bulan kalender',6=>'Dengan surat dokter'][$j->value] }}</small>
+                                <ion-icon name="{{ $j->ikon() }}" class="chip-{{ $j->warna() }}" aria-hidden="true"></ion-icon>
+                                <strong>{{ $j->label() }}</strong><small>{{ [1=>'Keperluan pribadi',2=>'Kondisi kesehatan',3=>'Cuti tahunan',4=>'Keperluan pekerjaan',5=>'3 bulan kalender',6=>'Dengan surat dokter',7=>'Maks. '.config('presensi.izin.menikah_maks_hari').' hari kerja'][$j->value] }}</small>
                             </span>
                         </label>
                     @endforeach
                 </div>
             </fieldset>
             <h3>Periode pengajuan</h3>
+            <p id="info-menikah" class="leave-info" hidden>Untuk pernikahan Anda sendiri. Pilih maksimal {{ config('presensi.izin.menikah_maks_hari') }} hari kerja per pengajuan. Hari libur dan hari di luar jadwal tidak dihitung.</p>
             <p id="info-melahirkan" class="leave-info" hidden></p>
             <div class="leave-filter">
                 <div><label for="tgl_izin">Tanggal mulai</label><input type="date" id="tgl_izin" name="tgl_izin" class="form-control" value="{{ old('tgl_izin', now()->toDateString()) }}" required></div>
