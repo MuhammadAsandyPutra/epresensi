@@ -6,8 +6,8 @@
     <p class="histori-muted">Pilih badge untuk melihat syarat dan progres pencapaian Anda.</p>
 
     @if ($pencapaian['baru'])
-        <div class="achievement-notice" role="status">
-            <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+        <div class="achievement-notice" role="status" data-badge-baru>
+            <span class="medali-baru" aria-hidden="true"><ion-icon name="{{ $pencapaian['baru'][0]['ikon'] }}"></ion-icon></span>
             <div><strong>Selamat, pencapaian baru tercatat!</strong><p>{{ implode(', ', array_column($pencapaian['baru'], 'nama')) }}</p></div>
         </div>
     @endif
@@ -16,7 +16,7 @@
         @foreach ($pencapaian['badge'] as $badge)
             <details class="achievement-badge {{ $badge['terbuka'] ? 'is-earned' : 'is-locked' }}">
                 <summary>
-                    <span class="achievement-emblem" aria-hidden="true">
+                    <span class="achievement-emblem" aria-hidden="true" @if ($badge['baru']) data-badge-baru @endif>
                         <ion-icon name="{{ $badge['ikon'] }}"></ion-icon>
                         @unless ($badge['terbuka'])
                             <ion-icon class="achievement-lock" name="lock-closed"></ion-icon>

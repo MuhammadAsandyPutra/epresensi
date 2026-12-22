@@ -12,10 +12,7 @@
                 <p>Rekor terbaik: {{ $streak['kehadiran_terbaik'] }} hari kerja</p>
             </div>
             <div class="histori-flame" aria-hidden="true">
-                <svg width="48" height="58" viewBox="0 0 48 58" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M26 2C32 16 13 20 20 31C26 29 32 20 32 16C47 29 51 53 29 56C7 60-1 36 10 24C10 34 16 34 16 34C8 18 26 12 26 2Z" fill="#E7B15D"/>
-                    <path d="M25 33C25 40 34 42 33 48C32 57 16 57 16 48C16 41 23 40 25 33Z" fill="#FFF0C5"/>
-                </svg>
+                @include('karyawan.partials.api-streak')
             </div>
         </div>
         <div class="histori-streak-progress-label">

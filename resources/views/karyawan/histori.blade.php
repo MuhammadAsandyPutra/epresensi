@@ -163,7 +163,8 @@
                                             <strong>Bukti {{ strtolower($nama) }}</strong>
                                             @if ($foto)
                                                 <a href="{{ route('berkas.presensi', [$p, $jenis]) }}" target="_blank" rel="noopener">
-                                                    <img src="{{ route('berkas.presensi', [$p, $jenis]) }}" alt="Foto presensi {{ strtolower($nama) }}" loading="lazy" decoding="async">
+                                                    <img data-foto-presensi alt="Foto presensi {{ strtolower($nama) }}" decoding="async" hidden>
+                                                    <noscript>Lihat foto presensi {{ strtolower($nama) }}</noscript>
                                                 </a>
                                             @endif
                                             @if ($lokasi) <small>Lokasi: {{ $lokasi }}</small> @endif
@@ -188,5 +189,6 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('assets/js/konten-terlihat.js') }}?v={{ @filemtime(public_path('assets/js/konten-terlihat.js')) }}" defer></script>
 <script src="{{ asset('assets/js/histori.js') }}?v={{ @filemtime(public_path('assets/js/histori.js')) }}" defer></script>
 @endpush

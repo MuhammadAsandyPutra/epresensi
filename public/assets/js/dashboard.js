@@ -93,8 +93,10 @@
         const buttons = section.querySelectorAll('[data-kategori]');
         let category = 'ekonomi';
         let currentRequest = null;
+        let started = false;
 
         async function load() {
+            started = true;
             currentRequest?.abort();
             const request = new AbortController();
             currentRequest = request;
@@ -148,8 +150,11 @@
                 load();
             });
         }
-        load();
+        window.saatTerlihat(section, () => {
+            if (!started) load();
+        });
     }
+
     const achievement = dashboard.querySelector('[data-dashboard-achievement]');
     if (achievement) {
         const skeleton = achievement.querySelector('[data-achievement-loading]');
@@ -196,11 +201,26 @@
                     emblem.parentElement.title = 'Lencana terbaru · ' + terbaru;
                     emblem.parentElement.setAttribute('aria-label', 'Buka profil. Lencana terbaru ' + terbaru);
                     emblem.hidden = false;
+                } else if (emblem) {
+                    emblem.hidden = true;
+                    emblem.parentElement.removeAttribute('title');
+                    emblem.parentElement.setAttribute('aria-label', 'Buka profil');
+                }
+                if (baru.length) {
+                    const notice = latest.parentElement;
+                    const medal = notice.querySelector('.medali-baru');
+                    const icon = data.baru[0]?.ikon;
+                    medal.querySelector('ion-icon').setAttribute('name', /^[a-z-]+$/.test(icon) ? icon : 'trophy-outline');
+                    medal.hidden = false;
+                    notice.setAttribute('data-badge-baru', '');
+                    window.saatTerlihat(notice, () => notice.classList.add('sudah-terlihat'), {minimum: 0.5});
                 }
                 latest.textContent = baru.length ? 'Selamat! Pencapaian baru: ' + baru.join(', ')
                     : terbaru ? 'Badge terbaru: ' + terbaru : 'Mulai dengan presensi masuk dan pulang lengkap.';
                 content.hidden = false;
-                status.textContent = baru.length ? 'Pencapaian baru telah tercatat.' : '';
+                status.textContent = '';
+                const flame = achievement.querySelector('.api-streak');
+                window.saatTerlihat(flame, visible => flame.classList.toggle('menyala', visible), {repeat: true});
             } catch {
                 status.textContent = 'Pencapaian belum dapat dimuat. Silakan coba lagi.';
                 retry.hidden = false;
@@ -213,6 +233,6 @@
         }
 
         retry.addEventListener('click', loadAchievement);
-        loadAchievement();
+        window.saatTerlihat(achievement, loadAchievement);
     }
 })();

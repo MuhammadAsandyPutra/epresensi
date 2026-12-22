@@ -60,6 +60,7 @@ class DashboardController extends Controller
 
         return view('karyawan.dashboard', [
             'karyawan' => $karyawan,
+            'lencana' => $achievement->lencanaProfil($karyawan),
             'pengumumanAktif' => Pengumuman::untukDashboard(),
             'tombol' => $presensi->tombolPresensi($karyawan), // tombol presensi: QR (karyawan biasa) atau selfie (lapangan)
             'hariIni' => $baris->last(),

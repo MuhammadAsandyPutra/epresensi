@@ -9,14 +9,17 @@
     const compact = window.matchMedia('(prefers-reduced-motion: reduce)');
     const periods = ['pagi', 'siang', 'sore', 'malam'];
     let phase = -1, angle = .5, drag = null, frame = null;
-    let visible = true, lights = false, timer;
+    let visible = !('IntersectionObserver' in window), lights = false, timer;
 
     // Titik awal dari server. Jam ini hanya untuk tampilan, bukan waktu pencatatan presensi.
     const offset = Number(visual.dataset.waktu) * 1000 - Date.now();
     function update(force = false) {
         clearTimeout(timer);
         visual.classList.toggle('jeda', !visible || document.hidden);
-        if (document.hidden) return;
+        if (!visible || document.hidden) {
+            cancelAnimationFrame(frame);
+            return;
+        }
         const wita = new Date(Date.now() + offset + 8 * 3600000);
         const hour = wita.getUTCHours();
         const next = hour < 5 || hour >= 19 ? 3 : hour < 11 ? 0 : hour < 15 ? 1 : 2;
@@ -53,6 +56,7 @@
     // Kanvas memakai koordinat prototipe 440 × 274. Layar lebar memperluas koridor,
     // sedangkan nama panjang menambah ruang langit tanpa meregangkan fasad.
     function resize() {
+        if (!visible || document.hidden) return;
         const ratio = Math.min(2, window.devicePixelRatio || 1);
         const w = Math.round(visual.clientWidth * ratio);
         const h = Math.round(visual.clientHeight * ratio);

@@ -23,10 +23,10 @@
     <header class="kepala-beranda dashboard-header" data-time="{{ ['pagi' => 0, 'siang' => 1, 'sore' => 2, 'malam' => 3][$salam] }}">
         @include('karyawan.partials.kantor-sungai')
         <div class="dashboard-profile">
-            <a class="avatar-link" href="{{ route('profil.edit') }}" aria-label="Buka profil">
+            <a class="avatar-link" href="{{ route('profil.edit') }}" aria-label="{{ $lencana ? 'Buka profil. Lencana terbaru '.$lencana['nama'] : 'Buka profil' }}">
                 <img src="{{ $karyawan->foto ? route('berkas.profil', $karyawan) : asset('assets/img/no_photo.png') }}"
                  alt="Foto profil" class="rounded-circle dashboard-avatar" width="56" height="56">
-                <span class="lencana-avatar" hidden aria-hidden="true"><ion-icon></ion-icon></span>
+                <span class="lencana-avatar" @if (!$lencana) hidden @endif aria-hidden="true"><ion-icon name="{{ $lencana['ikon'] ?? '' }}"></ion-icon></span>
             </a>
             <div class="dashboard-profile-copy">
                 <div class="sapaan">Selamat {{ $salam }},</div>
@@ -159,7 +159,7 @@
                         <h2 id="judul-ayat">Ayat hari ini</h2>
                     </div>
                 </div>
-                <div class="dashboard-feed-area" data-feed-area aria-busy="true">
+                <div class="dashboard-feed-area" data-feed-area aria-busy="false">
                     <div class="dashboard-feed-skeleton dashboard-verse-skeleton" data-feed-skeleton aria-hidden="true">
                         <span></span><span></span><span></span><span></span>
                     </div>
@@ -188,7 +188,7 @@
                     <button type="button" data-kategori="ekonomi" aria-pressed="true">Ekonomi</button>
                     <button type="button" data-kategori="syariah" aria-pressed="false">Syariah</button>
                 </div>
-                <div class="dashboard-feed-area" data-feed-area aria-busy="true">
+                <div class="dashboard-feed-area" data-feed-area aria-busy="false">
                     <div class="dashboard-feed-skeleton dashboard-news-skeleton" data-feed-skeleton aria-hidden="true">
                         <div><span></span><span></span></div>
                         <div><span></span><span></span></div>
@@ -232,6 +232,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('assets/js/konten-terlihat.js') }}?v={{ @filemtime(public_path('assets/js/konten-terlihat.js')) }}" defer></script>
 <script src="{{ asset('assets/js/kantor-3d.js') }}?v={{ @filemtime(public_path('assets/js/kantor-3d.js')) }}" defer></script>
 <script src="{{ asset('assets/js/dashboard.js') }}?v={{ @filemtime(public_path('assets/js/dashboard.js')) }}" defer></script>
 @endpush

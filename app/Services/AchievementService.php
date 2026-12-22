@@ -20,6 +20,19 @@ class AchievementService
 
     public function __construct(private readonly StreakService $streak) {}
 
+    /** Tampilkan lencana tersimpan tanpa menghitung ulang riwayat saat beranda dibuka. */
+    public function lencanaProfil(Karyawan $karyawan): ?array
+    {
+        $aktif = BadgeKaryawan::query()->where('nik', $karyawan->nik)
+            ->whereNull('dicabut_pada')->pluck('tanggal_diraih', 'kode')->all();
+
+        // Urutan katalog memecahkan seri tanggal dengan cara yang sama seperti koleksi().
+        $kode = collect(self::KATALOG)->only(array_keys($aktif))
+            ->sortByDesc(fn ($item, $key) => $aktif[$key])->keys()->first();
+
+        return $kode === null ? null : self::KATALOG[$kode];
+    }
+
     /** Pemberian otomatis, idempoten; koreksi historis dapat mengaktifkan/mencabut badge. */
     public function koleksi(Karyawan $karyawan): array
     {

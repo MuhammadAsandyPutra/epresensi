@@ -31,8 +31,8 @@
         .histori-record[open] .histori-detail, .leave-record[open] .leave-detail, .leave-notice) {
         animation: gerak-muncul .23s ease-out;
     }
-    html:not(.kurangi-gerak) :is(.saldo-gerak, .leave-balance progress) { animation: gerak-isi .55s ease-out; }
-    html:not(.kurangi-gerak) .rekap-cincin circle[pathLength] { animation: gerak-cincin .65s cubic-bezier(.22,.7,.2,1); }
+    html:not(.kurangi-gerak) :is(.saldo-gerak.sudah-terlihat, .leave-balance progress) { animation: gerak-isi .55s ease-out; }
+    html:not(.kurangi-gerak) .rekap-cincin.sudah-terlihat circle[pathLength] { animation: gerak-cincin .65s cubic-bezier(.22,.7,.2,1); }
     html:not(.kurangi-gerak) .histori-chevron { transition: transform .18s ease-out; }
     html:not(.kurangi-gerak) .appBottomMenu .item.active .nav-ikon.geser-menu {
         isolation: isolate; background: transparent;
@@ -54,4 +54,70 @@ html.kurangi-gerak :is(.kantor-visual *, .dashboard-feed-skeleton span, [data-sk
 }
 @media (prefers-reduced-motion: reduce) {
     .kantor-visual * { animation: none !important; transition: none !important; }
+}
+
+/* Tunda tata letak bagian panjang yang berada jauh di luar layar. */
+.histori-evidence img[hidden] { display: none; }
+.histori-record:not([open]) { content-visibility: auto; contain-intrinsic-block-size: auto 68px; }
+.dashboard-history { content-visibility: auto; contain-intrinsic-block-size: auto 330px; }
+
+/* Sisakan ruang saat data belum tersedia. Jangan jalankan kilau di luar layar. */
+.dashboard-feed-skeleton:not(.terlihat) span { animation: none; }
+.dashboard-achievement [data-achievement-loading] { min-height: 134px; }
+.dashboard-achievement-stats .api-streak { width: 20px; height: 20px; }
+.api-streak { display: block; overflow: visible; transform-origin: 50% 94%; }
+.api-streak path { transform-box: fill-box; transform-origin: 50% 100%; }
+.api-bara { opacity: 0; }
+.dashboard-achievement-latest[data-badge-baru] {
+    display: flex; gap: 12px; align-items: center; line-height: 1.5; font-weight: 600;
+}
+.medali-baru {
+    display: grid; place-items: center; position: relative; flex: none;
+    height: 40px; width: 40px; border: 2px solid #fff1c3; border-radius: 50%;
+    color: #63400b; background: linear-gradient(145deg,#fff4be,#ecb445);
+    box-shadow: 0 0 0 1px #cd943b, 0 3px 5px #79500624;
+}
+.medali-baru ion-icon { font-size: 24px; }
+@keyframes api-nyala {
+    from { opacity: .35; transform: scale(.6,.35); }
+    65% { opacity: 1; transform: scale(.94,1.1); }
+    to { transform: scale(1); }
+}
+@keyframes api-liuk {
+    0%,100% { transform: skewX(-2deg) scale(1,.96); }
+    32% { transform: skewX(4deg) scale(.94,1.04); }
+    65% { transform: skewX(-4deg) scale(1.03,.9); }
+    82% { transform: skewX(1deg) scale(.98,1); }
+}
+@keyframes api-bara {
+    0%,65%,100% { opacity: 0; }
+    10% { opacity: .9; }
+    0% { transform: translate(-4px,9px); }
+    65%,100% { transform: translate(1px,-10px); }
+}
+@keyframes medali-muncul {
+    0% { transform: scale(.55) rotate(-16deg); }
+    45% { transform: scale(1.15) rotate(6deg); }
+    72% { transform: scale(.96) rotate(-3deg); }
+    100% { transform: scale(1) rotate(0); }
+}
+@keyframes medali-percikan {
+    0% { opacity: 0; transform: scale(.55) rotate(-20deg); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.55) rotate(12deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.kurangi-gerak) .api-streak.menyala { animation: api-nyala .44s ease-out; }
+    html:not(.kurangi-gerak) .menyala .api-luar { animation: api-liuk 1.45s ease-in-out infinite; }
+    html:not(.kurangi-gerak) .menyala .api-dalam { animation: api-liuk .98s ease-in-out infinite reverse; }
+    html:not(.kurangi-gerak) .menyala .api-bara { animation: api-bara 2.1s .3s ease-out infinite; }
+    html:not(.kurangi-gerak) :is([data-badge-baru].sudah-terlihat .medali-baru, .achievement-emblem[data-badge-baru].sudah-terlihat) {
+        animation: medali-muncul .72s ease-out;
+    }
+    html:not(.kurangi-gerak) [data-badge-baru].sudah-terlihat .medali-baru::after {
+        content: ""; position: absolute; pointer-events: none; width: 4px; height: 4px; border-radius: 50%;
+        opacity: 0; animation: medali-percikan .78s .16s ease-out;
+        box-shadow: 0 -24px #e19b1b, 17px -17px #168259, 24px 0 #dc8122, 17px 17px #c89930,
+                    0 24px #168259, -17px 17px #ee9827, -24px 0 #168259, -17px -17px #e19b1b;
+    }
 }
