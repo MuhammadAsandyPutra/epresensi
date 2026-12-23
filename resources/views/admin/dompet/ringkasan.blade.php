@@ -15,12 +15,17 @@
     <section>
         <span>Transport</span>
         <strong>{{ $rp($total['transport']) }}</strong>
-        <small>{{ $total['jumlah'] }} hari × Rp20.000</small>
+        <small>{{ $total['hari_transport'] }} hari × Rp20.000</small>
+    </section>
+    <section>
+        <span>Nominal bulanan</span>
+        <strong>{{ $rp($total['tetap']) }}</strong>
+        <small>{{ $total['orang_tetap'] }} karyawan · tambahan dan tetap</small>
     </section>
     <section>
         <span>Terlambat di kantor</span>
         <strong>{{ $total['telat'] }} hari</strong>
-        <small>Hanya memperoleh transport</small>
+        <small>Uang harian hanya transport</small>
     </section>
 </div>
 <div class="rt-box rt-flex rt-handoff">
@@ -46,6 +51,7 @@
 <p class="rt-note rt-flag">
     <strong>Dasar rekap</strong> · Tunjangan dihitung setelah presensi masuk pada hari kerja.
     Tugas luar mendapat kedua tunjangan. Izin, sakit, cuti, alpa, dan libur bernilai Rp0.
+    Nominal bulanan dihitung penuh sejak awal bulan dan tidak bergantung pada kehadiran.
     @if ($total['tanpa'])
         {{ $total['tanpa'] }} hari kerja tanpa presensi masuk tidak dihitung.
     @endif

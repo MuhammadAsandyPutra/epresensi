@@ -124,9 +124,15 @@
                 </div>
             @endif
 
+            <a href="{{ route('kehadiran') }}" class="dashboard-card dashboard-kehadiran">
+                <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+                <span><strong>Kehadiran hari ini</strong><span>Lihat rekan yang sudah atau belum hadir</span></span>
+                <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+            </a>
+
             <a href="{{ route('dompet') }}" class="dashboard-card dashboard-dompet">
                 <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>
-                <span><strong>Uang Harian <small>Beta</small></strong><span>Saldo dan riwayat makan &amp; transport</span></span>
+                <span><strong>Uang Harian <small>Beta</small></strong><span>Saldo dan riwayat bulan ini</span></span>
                 <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
             </a>
 

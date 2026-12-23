@@ -5,8 +5,12 @@
     <div class="rt-flex mb-3">
         <div><h2>{{ $karyawan->nama_lengkap }} @unless ($karyawan->aktif) · Nonaktif @endunless</h2>
         <span class="rt-note">{{ $karyawan->nik }} · {{ $karyawan->cabang?->nama_cabang }} · {{ $karyawan->departemen?->nama_dept }}</span></div>
-        <a class="btn" href="{{ route('panel.dompet.index',$filter) }}">← Kembali ke rekap</a>
+        <div class="rt-actions">
+            <a class="btn" href="{{ route('panel.dompet.skema.edit', $karyawan) }}">{{ $hr ? 'Atur skema' : 'Lihat skema' }}</a>
+            <a class="btn" href="{{ route('panel.dompet.index',$filter) }}">← Kembali ke rekap</a>
+        </div>
     </div>
+    <p class="rt-note">Skema {{ $awal->translatedFormat('F Y') }}: <strong>{{ $saldo['skema']->ringkas() }}</strong></p>
     @include('admin.dompet.ringkasan')
     <div class="rt-box rt-list">
         <div class="rt-flex"><h2>Riwayat · {{ $awal->translatedFormat('F Y') }}</h2><span class="rt-note">Jam masuk dalam WITA</span></div>
@@ -23,7 +27,11 @@
                         </tr>
                     @endforeach
                 </tbody>
-                <tfoot><tr><td colspan="3">Total bulan ini</td><td>{{ $rp($saldo['makan']) }}</td><td>{{ $rp($saldo['transport']) }}</td><td>{{ $rp($saldo['total']) }}</td></tr></tfoot>
+                <tfoot>
+                @if ($saldo['tetap'])
+                    <tr><td colspan="5">{{ $saldo['skema']->harian() ? 'Tambahan tetap per bulan' : 'Tetap bulanan' }}</td><td>{{ $rp($saldo['tetap']) }}</td></tr>
+                @endif
+                <tr><td colspan="3">Total bulan ini</td><td>{{ $rp($saldo['makan']) }}</td><td>{{ $rp($saldo['transport']) }}</td><td>{{ $rp($saldo['total']) }}</td></tr></tfoot>
             </table>
         </div>
     </div>

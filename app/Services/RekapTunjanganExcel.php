@@ -11,36 +11,40 @@ final class RekapTunjanganExcel
     public function tabel(array $data): array
     {
         $grup = $data['grup'];
-        $angka = static fn ($r) => [$r['jumlah'], $r['telat'], $r['penuh'], $r['makan'], $r['transport'], $r['total']];
-        $kolom = ['Hari hadir', 'Terlambat', 'Hari makan', 'Makan (Rp)', 'Transport (Rp)', 'Total (Rp)'];
+        $angka = static fn ($r) => [$r['jumlah'], $r['telat'], $r['penuh'], $r['makan'], $r['transport'], $r['tetap'], $r['total']];
+        $kolom = ['Hari hadir', 'Terlambat', 'Hari makan', 'Makan (Rp)', 'Transport (Rp)', 'Bulanan (Rp)', 'Total (Rp)'];
         $total = $data['total'];
         $lembar = [];
         if ($grup !== 'karyawan') {
             $lembar[ucfirst($grup)] = [
                 'judul' => ['Kode', ucfirst($grup), 'Karyawan', ...$kolom],
-                'lebar' => [14, 34, 14, 14, 15, 15, 20, 20, 21],
+                'lebar' => [14, 34, 14, 14, 15, 15, 20, 20, 20, 21],
                 'isi' => $data['baris']->map(fn ($r) => [$r['kode'] ?? '—', $r['nama'], $r['pegawai'], ...$angka($r)])->all(),
                 'jumlah' => ['', 'Total', $total['pegawai'], ...$angka($total)],
             ];
         }
         $lembar['Karyawan'] = [
-            'judul' => ['NIK', 'Nama karyawan', 'Cabang', 'Departemen', ...$kolom],
-            'lebar' => [18, 32, 22, 24, 14, 15, 15, 19, 19, 20],
-            'isi' => $data['orang']->map(fn ($r) => [$r['nik'], $r['nama'].($r['aktif'] ? '' : ' (nonaktif)'), $r['cabang'], $r['departemen'], ...$angka($r)])->all(),
-            'jumlah' => ['', 'Total · '.$total['pegawai'].' orang', '', '', ...$angka($total)],
+            'judul' => ['NIK', 'Nama karyawan', 'Cabang', 'Departemen', 'Skema', ...$kolom],
+            'lebar' => [18, 32, 22, 24, 25, 14, 15, 15, 19, 19, 19, 20],
+            'isi' => $data['orang']->map(fn ($r) => [$r['nik'], $r['nama'].($r['aktif'] ? '' : ' (nonaktif)'), $r['cabang'], $r['departemen'], $r['skema']->jenis->label(), ...$angka($r)])->all(),
+            'jumlah' => ['', 'Total · '.$total['pegawai'].' orang', '', '', '', ...$angka($total)],
         ];
 
         // Akuntansi hanya memerlukan jenis perhitungan, tanpa keterangan sakit/izin.
         if (isset($data['filter']['nik'])) {
-            $hari = array_reverse($data['orang']->first()['harian']);
-            $jenis = ['penuh' => 'Penuh', 'telat' => 'Terlambat · hanya transport', 'libur' => 'Libur / tanpa jadwal', 'kosong' => 'Tidak dihitung'];
+            $orang = $data['orang']->first();
+            $hari = array_reverse($orang['harian']);
+            $jenis = ['penuh' => 'Penuh', 'telat' => 'Terlambat · hanya transport', 'libur' => 'Libur / tanpa jadwal', 'kosong' => 'Tidak dihitung', 'hadir' => 'Hadir · tanpa uang harian'];
             $lembar['Harian'] = [
                 'judul' => ['Tanggal', 'Hari', 'Perhitungan', 'Makan (Rp)', 'Transport (Rp)', 'Total (Rp)'],
                 'lebar' => [20, 18, 36, 20, 20, 22],
-                'isi' => array_map(fn ($r) => [
-                    $r['tanggal']->format('d/m/Y'), $r['tanggal']->translatedFormat('l'), $jenis[$r['jenis']],
-                    $r['makan'], $r['transport'], $r['total'],
-                ], $hari),
+                'isi' => [
+                    ...array_map(fn ($r) => [
+                        $r['tanggal']->format('d/m/Y'), $r['tanggal']->translatedFormat('l'), $jenis[$r['jenis']],
+                        $r['makan'], $r['transport'], $r['total'],
+                    ], $hari),
+                    ...($orang['tetap'] ? [['Bulanan', '', $orang['skema']->harian() ? 'Tambahan tetap per bulan' : 'Tetap bulanan pengganti uang harian', 0, 0, $orang['tetap']]] : []),
+                ],
                 'jumlah' => ['Total', '', '', $total['makan'], $total['transport'], $total['total']],
             ];
         }
@@ -101,8 +105,8 @@ final class RekapTunjanganExcel
         $xml .= '</cols><sheetData>';
         $xml .= $this->baris(1, ['BPRS Barkah Gemadana   /   Rekap tunjangan per '.strtolower($nom).'   /   '.$data['awal']->translatedFormat('F Y')], 1);
         $xml .= $this->baris(2, [$data['cakupan'].'   ·   HR '.$data['petugas'].'   ·   '.$data['waktu']], 0);
-        $xml .= $this->baris(3, ['Hadir tepat waktu atau tugas luar mendapat makan Rp30.000 + transport Rp20.000. Terlambat di kantor hanya mendapat transport.'], 0);
-        $xml .= $this->baris(4, ['Beta   ·   Tanpa presensi masuk, izin, sakit, cuti, alpa dan libur tidak mendapat tunjangan. Periksa koreksi sebelum pembayaran.'], 0);
+        $xml .= $this->baris(3, ['Hadir tepat waktu atau tugas luar mendapat makan Rp30.000 + transport Rp20.000. Terlambat di kantor hanya mendapat transport. Bulanan berisi tambahan tetap atau pengganti uang harian.'], 0);
+        $xml .= $this->baris(4, ['Beta   ·   Tanpa presensi masuk, izin, sakit, cuti, alpa dan libur tidak mendapat uang harian. Fasilitas mobil kantor tanpa uang harian. Periksa koreksi sebelum pembayaran.'], 0);
         $xml .= $this->baris(5, $t['judul'], 1);
         $i = 5;
         foreach ($t['isi'] as $line) {
@@ -123,7 +127,7 @@ final class RekapTunjanganExcel
         foreach ($cells as $i => $val) {
             $addr = chr(65 + $i).$n;
             if (is_int($val)) {
-                $s = $i >= count($cells) - 3 ? ($style === 3 ? 4 : 2) : $style;
+                $s = $i >= count($cells) - 4 ? ($style === 3 ? 4 : 2) : $style;
                 $xml .= '<c r="'.$addr.'" s="'.$s.'"><v>'.$val.'</v></c>';
             } else {
                 $txt = htmlspecialchars((string) $val, ENT_XML1 | ENT_SUBSTITUTE | ENT_DISALLOWED, 'UTF-8');

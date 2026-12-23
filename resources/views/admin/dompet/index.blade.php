@@ -39,6 +39,11 @@
         </div>
     </form>
 
+    <div class="rt-flex mt-3">
+        <span class="rt-note">Atur karyawan dengan fasilitas mobil, tambahan bulanan, atau nominal tetap.</span>
+        <a class="btn" href="{{ route('panel.dompet.skema.index') }}">Skema uang harian</a>
+    </div>
+
     @include('admin.dompet.ringkasan')
 
     <div class="rt-box rt-list">
@@ -58,14 +63,15 @@
                 <thead><tr>
                     <th>{{ ucfirst($grup) }}</th>
                     <th>{{ $grup==='karyawan' ? 'Unit kerja' : 'Karyawan' }}</th>
-                    <th>Hari hadir</th><th>Terlambat</th><th>Hari makan</th><th>Makan</th><th>Transport</th><th>Total</th>
+                    <th>Hari hadir</th><th>Terlambat</th><th>Hari makan</th><th>Makan</th><th>Transport</th><th>Bulanan</th><th>Total</th>
                 </tr></thead>
                 <tbody>
                 @forelse ($daftar as $r)
                     <tr>
                         @if ($grup==='karyawan')
                             <td><a href="{{ route('panel.dompet.show',['karyawan'=>$r['nik']]+$filter) }}">{{ $r['nama'] }}</a>
-                                <small>{{ $r['nik'] }} @unless ($r['aktif']) · Nonaktif @endunless</small></td>
+                                <small>{{ $r['nik'] }} @unless ($r['aktif']) · Nonaktif @endunless
+                                @unless ($r['skema']->harian()) · {{ $r['skema']->jenis->label() }} @endunless</small></td>
                             <td class="rt-unit">{{ $r['cabang'] }}<small>{{ $r['departemen'] }}</small></td>
                         @else
                             <td>
@@ -81,18 +87,18 @@
                         <td>{{ $r['jumlah'] }}</td>
                         <td>@if ($r['telat'])<span class="rt-late">{{ $r['telat'] }}</span>@else 0 @endif</td>
                         <td>{{ $r['penuh'] }}</td>
-                        <td>{{ $rp($r['makan']) }}</td><td>{{ $rp($r['transport']) }}</td>
+                        <td>{{ $rp($r['makan']) }}</td><td>{{ $rp($r['transport']) }}</td><td>{{ $rp($r['tetap']) }}</td>
                         <td><strong>{{ $rp($r['total']) }}</strong></td>
                     </tr>
                 @empty
-                    <tr><td colspan="8">Tidak ada karyawan yang sesuai dengan filter ini.</td></tr>
+                    <tr><td colspan="9">Tidak ada karyawan yang sesuai dengan filter ini.</td></tr>
                 @endforelse
                 </tbody>
                 @if ($daftar->total())
                 <tfoot><tr>
                     <td colspan="2">Total · {{ $total['pegawai'] }} karyawan</td>
                     <td>{{ $total['jumlah'] }}</td><td>{{ $total['telat'] }}</td><td>{{ $total['penuh'] }}</td>
-                    <td>{{ $rp($total['makan']) }}</td><td>{{ $rp($total['transport']) }}</td><td>{{ $rp($total['total']) }}</td>
+                    <td>{{ $rp($total['makan']) }}</td><td>{{ $rp($total['transport']) }}</td><td>{{ $rp($total['tetap']) }}</td><td>{{ $rp($total['total']) }}</td>
                 </tr></tfoot>
                 @endif
             </table>

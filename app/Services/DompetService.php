@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\StatusHarian;
 use App\Models\Karyawan;
+use App\Models\SkemaTunjangan;
 use App\Support\Waktu;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -20,12 +21,22 @@ final class DompetService
     {
         $ctx = $this->rekap->muat(collect([$karyawan]), $awal, $akhir);
 
-        return $this->hitung($this->rekap->baris($karyawan, $ctx, $awal, $akhir), $ctx['dikecualikan'][$karyawan->nik] ?? [], true);
+        $skema = SkemaTunjangan::berlakuPada($awal->format('Y-m'), [$karyawan->nik])->get($karyawan->nik);
+
+        return $this->hitung($this->rekap->baris($karyawan, $ctx, $awal, $akhir), $ctx['dikecualikan'][$karyawan->nik] ?? [], true,
+            $skema ?? new SkemaTunjangan(), $this->berhakBulanan($karyawan, $awal));
+    }
+
+    /** Nominal bulanan tidak bergantung pada kehadiran, tetapi berhenti setelah bulan akun dinonaktifkan. */
+    private function berhakBulanan(Karyawan $karyawan, CarbonInterface $awal): bool
+    {
+        return $karyawan->aktif || ($karyawan->nonaktif_bulan !== null && $awal->format('Y-m') <= $karyawan->nonaktif_bulan);
     }
 
     /** Gunakan status dari rekap agar jam kerja, toleransi dan koreksi sama dengan laporan presensi. */
-    private function hitung(Collection $hari, array $izin, bool $detail): array
+    private function hitung(Collection $hari, array $izin, bool $detail, SkemaTunjangan $skema, bool $berhakBulanan): array
     {
+        $dapatHarian = $skema->harian();
         $harian = [];
         $jumlah = $telat = $tanpa = 0;
         foreach ($hari as $r) {
@@ -44,11 +55,12 @@ final class DompetService
             if (! $detail) {
                 continue;
             }
-            $makan = $berhak && ! $terlambat ? self::MAKAN : 0;
-            $transport = $berhak ? self::TRANSPORT : 0;
+            $makan = $dapatHarian && $berhak && ! $terlambat ? self::MAKAN : 0;
+            $transport = $dapatHarian && $berhak ? self::TRANSPORT : 0;
             $jenis = match (true) {
                 $libur => 'libur',
                 ! $berhak => 'kosong',
+                ! $dapatHarian => 'hadir',
                 $terlambat => 'telat',
                 default => 'penuh',
             };
@@ -72,12 +84,15 @@ final class DompetService
                 'makan' => $makan, 'transport' => $transport, 'total' => $makan + $transport,
             ];
         }
-        $penuh = $jumlah - $telat;
+        // jumlah dan telat adalah catatan kehadiran. penuh dan hari_transport adalah hari yang dibayar.
+        $hari_transport = $dapatHarian ? $jumlah : 0;
+        $penuh = $dapatHarian ? $jumlah - $telat : 0;
         $makan = $penuh * self::MAKAN;
-        $transport = $jumlah * self::TRANSPORT;
+        $transport = $hari_transport * self::TRANSPORT;
+        $tetap = $berhakBulanan ? $skema->nominal : 0;
 
-        return compact('jumlah', 'penuh', 'telat', 'tanpa', 'makan', 'transport') + [
-            'total' => $makan + $transport, 'harian' => array_reverse($harian),
+        return compact('jumlah', 'penuh', 'telat', 'tanpa', 'hari_transport', 'makan', 'transport', 'tetap', 'skema') + [
+            'total' => $makan + $transport + $tetap, 'harian' => array_reverse($harian),
         ];
     }
 
@@ -105,8 +120,10 @@ final class DompetService
         $detail = isset($filter['nik']);
         $query->orderBy('nama_lengkap')->orderBy('nik')->chunk(50, function ($batch) use ($orang, $awal, $akhir, $detail) {
             $ctx = $this->rekap->muat($batch, $awal, $akhir);
+            $skema = SkemaTunjangan::berlakuPada($awal->format('Y-m'), $batch->modelKeys());
             foreach ($batch as $k) {
-                $angka = $this->hitung($this->rekap->baris($k, $ctx, $awal, $akhir), $ctx['dikecualikan'][$k->nik] ?? [], $detail);
+                $angka = $this->hitung($this->rekap->baris($k, $ctx, $awal, $akhir), $ctx['dikecualikan'][$k->nik] ?? [], $detail,
+                    $skema->get($k->nik) ?? new SkemaTunjangan(), $this->berhakBulanan($k, $awal));
                 $orang->push([
                     'nik' => (string) $k->nik, 'nama' => $k->nama_lengkap, 'aktif' => $k->aktif,
                     'cabang' => $k->cabang?->nama_cabang ?? 'Tanpa cabang', 'kode_cabang' => $k->kode_cabang,
@@ -128,8 +145,8 @@ final class DompetService
 
     private function total(Collection $orang): array
     {
-        $angka = ['pegawai' => $orang->count()];
-        foreach (['jumlah', 'penuh', 'telat', 'tanpa', 'makan', 'transport', 'total'] as $kolom) {
+        $angka = ['pegawai' => $orang->count(), 'orang_tetap' => $orang->where('tetap', '>', 0)->count()];
+        foreach (['jumlah', 'penuh', 'telat', 'tanpa', 'hari_transport', 'makan', 'transport', 'tetap', 'total'] as $kolom) {
             $angka[$kolom] = $orang->sum($kolom);
         }
 

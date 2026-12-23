@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="{{ asset('assets/css/dompet.css') }}?v={{ filemtime(public_path('assets/css/dompet.css')) }}">
 @endpush
 @section('content')
+@php $skema = $saldo['skema']; @endphp
 <main id="dompet">
     <div class="uh-head">
         <h1>Saldo saya</h1>
@@ -65,43 +66,64 @@
             </section>
             <section class="uh-card">
                 <h2>Rincian tunjangan</h2>
-                <div class="uh-bar" @if (!$saldo['total']) style="background:#e3ece7" @endif aria-hidden="true"><i style="width:{{ round($saldo['makan']*100/max(1,$saldo['total'])) }}%"></i></div>
-                @foreach (['makan'=>'Uang makan','transport'=>'Transport'] as $key=>$label)
+                @if ($skema->harian())
+                <div class="uh-bar" aria-hidden="true">
+                    @foreach (['makan','transport','tetap'] as $key)<i class="{{ $key }}" style="width:{{ $saldo[$key]*100/max(1,$saldo['total']) }}%"></i>@endforeach
+                </div>
+                @endif
+                @foreach ($skema->harian() ? ['makan'=>'Uang makan','transport'=>'Transport'] : [] as $key=>$label)
                     <div class="uh-line">
                         <span class="uh-symbol {{ $key }}">
                             <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-linecap="round" fill="none" stroke-width="1.8" aria-hidden="true">
                                 <path d="{{ $key==='makan'?'M3 4v5a3 3 0 0 0 6 0V4M6 4v17M18 3q-5 3-5 11h5M18 3v18':'M4 10l2-5h12l2 5m-16 0h16l2 3v5H2v-5l2-3m1 4h2m10 0h2M4 18v2m16-2v2M3 10H2m19 0h1' }}"/>
                             </svg>
                         </span>
-                        <div><b>{{ $label }}</b><small>{{ $key==='makan' ? $saldo['penuh'] : $saldo['jumlah'] }} hari × <span class="uh-amount">{{ $key==='makan' ? 'Rp30.000' : 'Rp20.000' }}</span></small></div>
+                        <div><b>{{ $label }}</b><small>{{ $key==='makan' ? $saldo['penuh'] : $saldo['hari_transport'] }} hari × <span class="uh-amount">{{ $key==='makan' ? 'Rp30.000' : 'Rp20.000' }}</span></small></div>
                         <strong class="uh-amount">{{ $rp($saldo[$key]) }}</strong>
                     </div>
                 @endforeach
+                @if ($saldo['tetap'])
+                    <div class="uh-line">
+                        <span class="uh-symbol tetap">
+                            <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4m8-4v4M9 15h6"/></svg>
+                        </span>
+                        <div><b>{{ $skema->harian() ? 'Tambahan bulanan' : 'Tetap bulanan' }}</b><small>{{ $skema->harian() ? 'Nominal tetap, di luar hari hadir' : 'Pengganti uang harian' }}</small></div>
+                        <strong class="uh-amount">{{ $rp($saldo['tetap']) }}</strong>
+                    </div>
+                @elseif (! $skema->harian())
+                    <p class="uh-info">Anda memakai fasilitas mobil kantor, sehingga tidak menerima uang harian. Presensi tetap dicatat seperti biasa.</p>
+                @endif
+                @if ($skema->harian())
                 <details class="uh-rules">
                     <summary>{{ $saldo['telat'] }} hari terlambat di kantor · Aturan</summary>
                     Presensi masuk pada hari kerja langsung menambah saldo. Hadir tepat waktu dan tugas luar mendapat uang makan serta transport. Jika terlambat di kantor melewati toleransi, hanya transport yang dihitung. Tanpa presensi masuk, izin, sakit, cuti, alpa, dan libur bernilai Rp0.
                 </details>
+                @endif
             </section>
             <aside>@include('partials.dompet-beta')</aside>
         </div>
         <section class="uh-card uh-history">
             <div class="uh-head"><h2>Riwayat harian</h2><span id="uh-count" aria-live="polite">{{ count($saldo['harian']) }} hari</span></div>
+            @if ($skema->harian())
             <div class="uh-filters" role="group" aria-label="Filter riwayat">
                 @foreach (['semua'=>'Semua','penuh'=>'Penuh','telat'=>'Terlambat','nol'=>'Rp0'] as $key=>$label)
                     <button data-filter="{{ $key }}" aria-pressed="{{ $key==='semua'?'true':'false' }}">{{ $label }}</button>
                 @endforeach
             </div>
+            @endif
             @foreach ($saldo['harian'] as $r)
                 <details data-jenis="{{ $r['jenis'] }}">
                     <summary>
                         <span class="uh-date">{{ $r['tanggal']->format('d') }}<small>{{ $r['tanggal']->translatedFormat('M') }}</small></span>
                         <span><b>{{ $r['tanggal']->translatedFormat('l') }}</b><small>{{ $r['status'] }}</small></span>
-                        <b class="uh-amount">{{ $rp($r['total']) }}</b>
+                        @if ($skema->harian())<b class="uh-amount">{{ $rp($r['total']) }}</b>@else<b>{{ $r['masuk'] }}</b>@endif
                     </summary>
                     <div class="uh-detail">
                         <div>Jam masuk <b>{{ $r['masuk'] }} WITA</b></div>
+                        @if ($skema->harian())
                         <div>Uang makan <b class="uh-amount">{{ $rp($r['makan']) }}</b></div>
                         <div>Transport <b class="uh-amount">{{ $rp($r['transport']) }}</b></div>
+                        @endif
                         @if ($r['jenis']==='telat')<small>Terlambat melewati toleransi jam masuk. Hanya transport yang dihitung.</small>@endif
                     </div>
                 </details>

@@ -42,7 +42,7 @@
     <div class="scroll"><table>
         <thead><tr>
             @foreach ($halaman['judul'] as $kolom)
-                <th @class(['num'=>$loop->index >= ($grup==='karyawan'?4:2)])>{{ $kolom }}</th>
+                <th @class(['num'=>$loop->index >= ($grup==='karyawan'?5:2)])>{{ $kolom }}</th>
             @endforeach
         </tr></thead>
         <tbody>
@@ -71,7 +71,8 @@
     @endif
     <aside>
         <strong>Dasar perhitungan</strong> · Hadir tepat waktu dan tugas luar mendapat uang makan Rp30.000 dan transport Rp20.000. Terlambat di kantor hanya mendapat transport.
-        Tanpa presensi masuk, izin, sakit, cuti, alpa, dan libur bernilai Rp0.
+        Bulanan berisi tambahan tetap per bulan atau nominal tetap pengganti uang harian. Karyawan dengan fasilitas mobil kantor tidak mendapat uang harian.
+        Tanpa presensi masuk, izin, sakit, cuti, alpa, dan libur tidak mendapat uang harian.
         <br><strong>Verifikasi HR</strong> · {{ $total['tanpa'] }} hari kerja tanpa presensi masuk tidak dihitung. Periksa jadwal dan koreksi.
         <br>@include('partials.dompet-beta')
     </aside>

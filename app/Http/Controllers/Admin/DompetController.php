@@ -54,7 +54,7 @@ class DompetController extends Controller
         $saldo = $this->dompet->satu($karyawan, $data['awal'], $data['akhir']);
 
         return $this->halaman('show', $data + compact('karyawan', 'saldo') + [
-            'total' => $saldo + ['pegawai' => 1],
+            'total' => $saldo + ['pegawai' => 1, 'orang_tetap' => (int) ($saldo['tetap'] > 0)],
             'ekspor' => ['nik' => $karyawan->nik, 'bulan' => $data['filter']['bulan']],
         ]);
     }

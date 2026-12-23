@@ -35,6 +35,7 @@ Route::middleware(['auth:karyawan', 'sandi.diganti'])->group(function () {
     Route::get('/dashboard', [Karyawan\DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/dompet', Karyawan\DompetController::class)->name('dompet');
+    Route::get('/kehadiran', Karyawan\KehadiranController::class)->name('kehadiran');
 
     Route::get('/presensi/create', [Karyawan\PresensiController::class, 'create'])->name('presensi.create');
     Route::post('/presensi/gps', [Karyawan\PresensiController::class, 'gps'])->middleware('throttle:30,1')->name('presensi.gps');
@@ -123,6 +124,12 @@ Route::prefix('panel')->name('panel.')->group(function () {
         Route::get('/dompet', [Admin\DompetController::class, 'index'])->name('dompet.index');
         Route::get('/dompet/rekap/{format}', [Admin\DompetController::class, 'ekspor'])
             ->whereIn('format', ['cetak', 'excel'])->middleware('role:hr')->name('dompet.ekspor');
+        // Skema uang harian: HR mengubah, Admin hanya melihat.
+        Route::get('/dompet/skema', [Admin\SkemaTunjanganController::class, 'index'])->name('dompet.skema.index');
+        Route::get('/dompet/skema/{karyawan}', [Admin\SkemaTunjanganController::class, 'edit'])->name('dompet.skema.edit');
+        Route::put('/dompet/skema/{karyawan}', [Admin\SkemaTunjanganController::class, 'update'])->middleware('role:hr')->name('dompet.skema.update');
+        Route::delete('/dompet/skema/{karyawan}/{skema}', [Admin\SkemaTunjanganController::class, 'destroy'])
+            ->whereNumber('skema')->middleware('role:hr')->name('dompet.skema.destroy');
         Route::get('/dompet/{karyawan}', [Admin\DompetController::class, 'show'])->name('dompet.show');
 
         Route::resource('pengumuman', Admin\PengumumanController::class)

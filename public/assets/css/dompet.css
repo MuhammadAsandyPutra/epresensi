@@ -21,12 +21,16 @@
 #dompet .uh-hero>strong{display:block;color:white;font-size:clamp(26px,8vw,38px);letter-spacing:-1.1px;line-height:1.25;margin:4px 0}
 #dompet .uh-hero>span{font-size:13px;color:#ddf7ec}
 #dompet .uh-foot{position:relative;margin-top:24px;padding:13px 0;border-top:1px solid #ffffff38;font-size:13px}
-#dompet .uh-bar{border-radius:6px;overflow:hidden;margin:18px 0 8px;height:8px;background:#eaa742}
+#dompet .uh-bar{border-radius:6px;overflow:hidden;margin:18px 0 8px;height:8px;display:flex;background:#e3ece7}
 #dompet .uh-bar i{display:block;background:#15976d;height:100%}
+#dompet .uh-bar .transport{background:#eaa742}
+#dompet .uh-bar .tetap{background:#4c7fc4}
 #dompet .uh-line,#dompet .uh-history summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0}
 #dompet .uh-line+.uh-line,#dompet details+details{border-top:1px solid var(--line)}
 #dompet .uh-symbol,#dompet .uh-date{display:grid;place-items:center;background:#e6f7ec;color:#08694b;width:39px;height:41px;border-radius:13px}
 #dompet .transport{background:#fff2d9;color:#a65d00}
+#dompet .uh-symbol.tetap{background:#e4eefb;color:#1f5a9e}
+#dompet .uh-info{font-size:13px;line-height:1.6;color:#46675c;margin:12px 0 0}
 #dompet .uh-rules{font-size:13px;line-height:1.6;color:#46675c;background:#eff8f3;padding:12px;border-radius:12px}
 #dompet summary{cursor:pointer}
 #dompet .uh-rules summary{color:#0b654d;font-weight:700}

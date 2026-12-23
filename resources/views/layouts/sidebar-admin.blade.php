@@ -17,7 +17,7 @@
     ];
     if ($panelUser->penerimaInfo()) {
         $groups['Menu utama'][] = ['Pengumuman', 'speakerphone', 'pengumuman.index'];
-        $groups['Laporan'][] = ['Rekap Tunjangan', 'wallet', 'dompet.index', 0, 'Uang makan dan transport per karyawan, cabang, atau departemen'];
+        $groups['Laporan'][] = ['Rekap Tunjangan', 'wallet', 'dompet.index', 0, 'Uang harian dan nominal bulanan per karyawan, cabang, atau departemen'];
         $groups['Presensi'] = [
             ['QR Kantor', 'qrcode', 'qr-kantor'],
             ['Koreksi Presensi', 'edit-circle', 'koreksi.index'],

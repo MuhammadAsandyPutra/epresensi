@@ -28,6 +28,16 @@ class Karyawan extends Authenticatable
 
     protected $hidden = ['password', 'remember_token', 'ulang_tahun'];
 
+    /** Catat bulan nonaktif dari jalur mana pun agar nominal bulanan tidak terus dihitung. */
+    protected static function booted(): void
+    {
+        static::updating(function (self $karyawan) {
+            if ($karyawan->isDirty('aktif')) {
+                $karyawan->nonaktif_bulan = $karyawan->aktif ? null : now()->format('Y-m');
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -94,6 +104,11 @@ class Karyawan extends Authenticatable
     public function jadwal(): HasMany
     {
         return $this->hasMany(JadwalKaryawan::class, 'nik', 'nik');
+    }
+
+    public function skemaTunjangan(): HasMany
+    {
+        return $this->hasMany(SkemaTunjangan::class, 'nik', 'nik')->orderByDesc('berlaku_mulai');
     }
 
     public function scopeAktif(Builder $query): Builder

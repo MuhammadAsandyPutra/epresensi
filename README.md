@@ -10,7 +10,7 @@ Karyawan mencatat jam masuk dan pulang, mengajukan izin, serta memantau sisa cut
 
 | Portal | Cara masuk | Fungsi utama |
 | --- | --- | --- |
-| **Karyawan** `/` | NIK atau nama pengguna beserta kata sandi. Bisa juga dengan passkey terdaftar. | Presensi, riwayat, pengajuan, pengumuman, dan profil |
+| **Karyawan** `/` | NIK atau nama pengguna beserta kata sandi. Bisa juga dengan passkey terdaftar. | Presensi, riwayat, kehadiran rekan secabang, uang harian, pengajuan, pengumuman, dan profil |
 | **Panel** `/panel` | Email dan kata sandi | Pemantauan, persetujuan, laporan, dan pengaturan sesuai peran |
 
 Ketiga peran panel dapat melihat daftar pengajuan, memantau presensi, serta mengunduh laporan dan KPI dalam format CSV.
@@ -116,6 +116,25 @@ Bagian ini berlaku jika pembaruan terkait sudah terpasang. Periksa daftar jenis 
 **Koreksi tanggal cuti tahunan** hanya tersedia bagi Admin untuk pengajuan yang menunggu atau telah disetujui. Masukkan rentang baru dan alasan minimal 5 karakter. Setelah koreksi, Direksi perlu memutuskan kembali dan HR perlu menandai ulang. Periksa rekap periode yang terdampak.
 
 </details>
+
+## Uang harian
+
+HR mengatur skema per karyawan di **Rekap Tunjangan → Skema uang harian**. Admin dapat melihatnya. Karyawan yang belum diatur memakai uang harian biasa.
+
+| Skema | Perhitungan |
+| --- | --- |
+| **Uang harian** | Makan Rp30.000 dan transport Rp20.000 per hari hadir. Terlambat di kantor hanya mendapat transport. Dapat diberi tambahan tetap per bulan, misalnya Rp100.000 untuk keliling pasar. |
+| **Fasilitas mobil kantor** | Rp0. Presensi dan KPI tetap dicatat. |
+| **Tetap bulanan** | Nominal tetap menggantikan uang harian, misalnya Rp3.750.000 untuk Direktur Utama. |
+
+- Skema berlaku mulai bulan yang dipilih dan tidak mengubah rekap bulan sebelumnya.
+- Nominal bulanan dihitung penuh sejak awal bulan, tanpa melihat jumlah kehadiran. Periksa karyawan yang masuk atau berhenti di tengah bulan.
+- Nominal bulanan berhenti setelah bulan akun dinonaktifkan.
+- Penerima harus terdaftar di menu **Karyawan**. Akun panel Direksi saja tidak masuk rekap.
+
+## Kehadiran rekan
+
+Kartu **Kehadiran hari ini** di dasbor karyawan menampilkan rekan satu cabang utama yang sudah atau belum hadir. Jam masuk, keterlambatan, foto, dan lokasi tidak ditampilkan. Izin, sakit, cuti, dan libur perorangan digabung sebagai **Tidak bertugas**.
 
 ## KPI disiplin
 
