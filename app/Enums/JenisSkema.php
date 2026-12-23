@@ -22,8 +22,8 @@ enum JenisSkema: string
     {
         return match ($this) {
             self::Harian => 'Makan dan transport per hari hadir. Dapat diberi tambahan tetap per bulan, misalnya untuk keliling pasar.',
-            self::MobilKantor => 'Tidak mendapat uang harian karena memakai mobil kantor.',
-            self::Bulanan => 'Nominal tetap per bulan sebagai pengganti uang harian, misalnya Direktur Utama dengan mobil pribadi.',
+            self::MobilKantor => 'Tetap mendapat uang makan per hari hadir, tanpa uang transport karena memakai mobil kantor.',
+            self::Bulanan => 'Nominal tetap per bulan ditambah uang makan per hari hadir, tanpa uang transport harian. Misalnya Direktur Utama dengan mobil pribadi.',
         };
     }
 }

@@ -43,26 +43,27 @@ class SkemaTunjanganTest extends TestCase
         return $this->actingAs($this->hr, 'user')->get("/panel/dompet/{$nik}?bulan={$bulan}")->assertOk()->viewData('saldo');
     }
 
-    public function test_mobil_kantor_tidak_mendapat_uang_harian_tetapi_kehadiran_tetap_tercatat(): void
+    public function test_mobil_kantor_mendapat_uang_makan_tanpa_transport(): void
     {
         $this->atur('mobil_kantor');
         $s = $this->saldo();
-        $this->assertSame([2, 1, 0, 0, 0, 0, 0, 0], [$s['jumlah'], $s['telat'], $s['penuh'], $s['hari_transport'], $s['makan'], $s['transport'], $s['tetap'], $s['total']]);
-        $this->assertSame(0, collect($s['harian'])->sum('total'));
+        $this->assertSame([2, 1, 1, 0, 30000, 0, 0, 30000], [$s['jumlah'], $s['telat'], $s['penuh'], $s['hari_transport'], $s['makan'], $s['transport'], $s['tetap'], $s['total']]);
+        $this->assertSame(30000, collect($s['harian'])->sum('total'));
         $this->actingAs($this->orang, 'karyawan')->get('/dompet')->assertOk()
-            ->assertSee('fasilitas mobil kantor')->assertSee('2 hari hadir')->assertDontSee('Rp30.000');
+            ->assertSee('fasilitas mobil kantor')->assertSee('2 hari hadir')->assertSee('Rp30.000')
+            ->assertSee('Uang makan tidak dihitung.')->assertDontSee('Rp20.000');
     }
 
-    public function test_tetap_bulanan_menggantikan_uang_harian_dan_tidak_bergantung_kehadiran(): void
+    public function test_tetap_bulanan_ditambah_uang_makan_tanpa_transport(): void
     {
         $this->atur('bulanan', 3750000);
         $s = $this->saldo();
-        $this->assertSame([0, 0, 3750000, 3750000], [$s['makan'], $s['transport'], $s['tetap'], $s['total']]);
+        $this->assertSame([30000, 0, 3750000, 3780000], [$s['makan'], $s['transport'], $s['tetap'], $s['total']]);
         $this->buatKaryawan('00002');
         $this->atur('bulanan', 3750000, nik: '00002');
         $this->assertSame(3750000, $this->saldo(nik: '00002')['total']);
         $this->actingAs($this->orang, 'karyawan')->get('/dompet')->assertOk()
-            ->assertSee('Rp3.750.000')->assertSee('Pengganti uang harian')->assertDontSee('Rp30.000');
+            ->assertSee('Rp3.780.000')->assertSee('Rp3.750.000')->assertSee('Rp30.000')->assertDontSee('Rp20.000');
     }
 
     public function test_tambahan_ditambahkan_sekali_per_bulan_di_atas_uang_harian(): void
@@ -82,7 +83,7 @@ class SkemaTunjanganTest extends TestCase
         $this->assertSame(300000, $this->saldo('2026-11')['total']);
         $this->assertSame(250000, $this->saldo('2026-10')['total']);
         $this->assertSame(0, $this->saldo('2026-09')['total']);
-        $this->assertSame(0, $this->saldo('2026-12')['total']);
+        $this->assertSame(30000, $this->saldo('2026-12')['total']);
         $this->travelTo(Carbon::parse('2027-01-01 08:00'));
         $this->assertSame(9000000, $this->saldo('2027-01')['total']);
     }
@@ -93,7 +94,7 @@ class SkemaTunjanganTest extends TestCase
         $this->actingAs($this->hr, 'user')->delete('/panel/karyawan/00001')->assertRedirect();
         $this->travelTo(Carbon::parse('2027-01-05 08:00'));
         $this->assertSame(3750000, $this->saldo('2026-11')['total']);
-        $this->assertSame(3750000, $this->saldo('2026-12')['total']);
+        $this->assertSame(3780000, $this->saldo('2026-12')['total']);
         $this->assertSame(0, $this->saldo('2027-01')['total']);
         $this->assertSame(0, $this->get('/panel/dompet?status=semua')->viewData('total')['total']);
         $this->orang->refresh()->update(['aktif' => true]);
@@ -112,12 +113,12 @@ class SkemaTunjanganTest extends TestCase
         $this->actingAs($this->hr, 'user');
         foreach (['karyawan', 'cabang', 'departemen'] as $grup) {
             $t = $this->get('/panel/dompet?grup='.$grup)->assertOk()->viewData('total');
-            $this->assertSame([3, 2, 3, 2, 30000, 40000, 3850000, 3920000],
+            $this->assertSame([3, 2, 3, 2, 60000, 40000, 3850000, 3950000],
                 [$t['pegawai'], $t['orang_tetap'], $t['jumlah'], $t['hari_transport'], $t['makan'], $t['transport'], $t['tetap'], $t['total']]);
-            $this->get('/panel/dompet/rekap/cetak?grup='.$grup)->assertOk()->assertSee('3.920.000')->assertSee('3.850.000');
+            $this->get('/panel/dompet/rekap/cetak?grup='.$grup)->assertOk()->assertSee('3.950.000')->assertSee('3.850.000');
         }
         $this->get('/panel/dompet/rekap/cetak?nik=00001')->assertSee('Tambahan tetap per bulan')->assertSee('170.000');
-        $this->get('/panel/dompet/rekap/cetak?nik=00003')->assertSee('Hadir · tanpa uang harian');
+        $this->get('/panel/dompet/rekap/cetak?nik=00003')->assertDontSee('Terlambat · hanya transport')->assertSee('30.000');
 
         $path = sys_get_temp_dir().'/uji-'.bin2hex(random_bytes(10)).'.zip';
         file_put_contents($path, $this->get('/panel/dompet/rekap/excel?nik=00001')->assertOk()->getContent());

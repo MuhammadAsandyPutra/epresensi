@@ -34,7 +34,11 @@ final class RekapTunjanganExcel
         if (isset($data['filter']['nik'])) {
             $orang = $data['orang']->first();
             $hari = array_reverse($orang['harian']);
-            $jenis = ['penuh' => 'Penuh', 'telat' => 'Terlambat · hanya transport', 'libur' => 'Libur / tanpa jadwal', 'kosong' => 'Tidak dihitung', 'hadir' => 'Hadir · tanpa uang harian'];
+            $transport = $orang['skema']->harian();
+            $jenis = [
+                'penuh' => $transport ? 'Penuh' : 'Uang makan', 'telat' => $transport ? 'Terlambat · hanya transport' : 'Terlambat · tanpa uang makan',
+                'libur' => 'Libur / tanpa jadwal', 'kosong' => 'Tidak dihitung',
+            ];
             $lembar['Harian'] = [
                 'judul' => ['Tanggal', 'Hari', 'Perhitungan', 'Makan (Rp)', 'Transport (Rp)', 'Total (Rp)'],
                 'lebar' => [20, 18, 36, 20, 20, 22],
@@ -43,7 +47,7 @@ final class RekapTunjanganExcel
                         $r['tanggal']->format('d/m/Y'), $r['tanggal']->translatedFormat('l'), $jenis[$r['jenis']],
                         $r['makan'], $r['transport'], $r['total'],
                     ], $hari),
-                    ...($orang['tetap'] ? [['Bulanan', '', $orang['skema']->harian() ? 'Tambahan tetap per bulan' : 'Tetap bulanan pengganti uang harian', 0, 0, $orang['tetap']]] : []),
+                    ...($orang['tetap'] ? [['Bulanan', '', $orang['skema']->harian() ? 'Tambahan tetap per bulan' : 'Tetap bulanan', 0, 0, $orang['tetap']]] : []),
                 ],
                 'jumlah' => ['Total', '', '', $total['makan'], $total['transport'], $total['total']],
             ];
@@ -105,8 +109,8 @@ final class RekapTunjanganExcel
         $xml .= '</cols><sheetData>';
         $xml .= $this->baris(1, ['BPRS Barkah Gemadana   /   Rekap tunjangan per '.strtolower($nom).'   /   '.$data['awal']->translatedFormat('F Y')], 1);
         $xml .= $this->baris(2, [$data['cakupan'].'   ·   HR '.$data['petugas'].'   ·   '.$data['waktu']], 0);
-        $xml .= $this->baris(3, ['Hadir tepat waktu atau tugas luar mendapat makan Rp30.000 + transport Rp20.000. Terlambat di kantor hanya mendapat transport. Bulanan berisi tambahan tetap atau pengganti uang harian.'], 0);
-        $xml .= $this->baris(4, ['Beta   ·   Tanpa presensi masuk, izin, sakit, cuti, alpa dan libur tidak mendapat uang harian. Fasilitas mobil kantor tanpa uang harian. Periksa koreksi sebelum pembayaran.'], 0);
+        $xml .= $this->baris(3, ['Hadir tepat waktu atau tugas luar mendapat makan Rp30.000 + transport Rp20.000. Terlambat di kantor hanya mendapat transport. Bulanan berisi tambahan atau nominal tetap.'], 0);
+        $xml .= $this->baris(4, ['Beta   ·   Tanpa presensi masuk, izin, sakit, cuti, alpa dan libur tidak mendapat uang harian. Skema mobil kantor dan tetap bulanan mendapat uang makan tanpa transport. Periksa koreksi sebelum pembayaran.'], 0);
         $xml .= $this->baris(5, $t['judul'], 1);
         $i = 5;
         foreach ($t['isi'] as $line) {

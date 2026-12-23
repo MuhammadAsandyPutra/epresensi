@@ -47,14 +47,15 @@ class SkemaTunjangan extends Model
         return $this->jenis === JenisSkema::Harian;
     }
 
-    /** Contoh: "Uang harian + Rp100.000/bulan". */
+    /** Contoh: "Uang harian + Rp100.000/bulan". Skema selain uang harian hanya mendapat uang makan, tanpa transport. */
     public function ringkas(): string
     {
         $rp = 'Rp'.number_format($this->nominal, 0, ',', '.').'/bulan';
 
         return match (true) {
-            $this->jenis === JenisSkema::Bulanan => $this->jenis->label().' '.$rp,
+            $this->jenis === JenisSkema::Bulanan => $this->jenis->label().' '.$rp.' + uang makan',
             $this->harian() && $this->nominal > 0 => $this->jenis->label().' + '.$rp,
+            $this->jenis === JenisSkema::MobilKantor => $this->jenis->label().' + uang makan',
             default => $this->jenis->label(),
         };
     }

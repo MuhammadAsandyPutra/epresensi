@@ -5,7 +5,7 @@
 Cadangkan kode, .env dan database dahulu. Coba di staging sebelum produksi. Jalankan dari folder yang memuat artisan. Tidak ada paket Composer atau pengaturan .env baru.
 
 ```sh
-unzip -o ~/Downloads/epresensi-patch-skema-tunjangan.zip
+unzip -o ~/Downloads/epresensi-patch-skema-tunjangan-v2.zip
 php artisan migrate --force
 php artisan optimize:clear
 ```
@@ -15,8 +15,8 @@ Jalankan migrasi segera setelah berkas disalin. Rekap tunjangan memerlukan tabel
 ## Pengaturan awal oleh HR
 
 1. Masuk sebagai HR, lalu buka Rekap Tunjangan → Skema uang harian.
-2. Pilih Atur pada karyawan yang memakai mobil kantor, lalu pilih Fasilitas mobil kantor.
-3. Untuk Direktur Utama pilih Tetap bulanan dengan nominal 3.750.000. Direktur Utama harus terdaftar di menu Karyawan.
+2. Pilih Atur pada karyawan yang memakai mobil kantor, lalu pilih Fasilitas mobil kantor. Uang makan tetap dihitung per hari hadir.
+3. Untuk Direktur Utama pilih Tetap bulanan dengan nominal 3.750.000. Uang makan per hari hadir ditambahkan otomatis. Direktur Utama harus terdaftar di menu Karyawan.
 4. Untuk karyawan keliling pasar pilih Uang harian dan isi tambahan per bulan, misalnya 100.000.
 5. Tentukan bulan mulai berlaku. Bulan sebelumnya tidak berubah.
 

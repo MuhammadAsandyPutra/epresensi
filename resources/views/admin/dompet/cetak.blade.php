@@ -71,7 +71,7 @@
     @endif
     <aside>
         <strong>Dasar perhitungan</strong> · Hadir tepat waktu dan tugas luar mendapat uang makan Rp30.000 dan transport Rp20.000. Terlambat di kantor hanya mendapat transport.
-        Bulanan berisi tambahan tetap per bulan atau nominal tetap pengganti uang harian. Karyawan dengan fasilitas mobil kantor tidak mendapat uang harian.
+        Skema fasilitas mobil kantor dan tetap bulanan mendapat uang makan tanpa transport. Bulanan berisi tambahan atau nominal tetap per bulan.
         Tanpa presensi masuk, izin, sakit, cuti, alpa, dan libur tidak mendapat uang harian.
         <br><strong>Verifikasi HR</strong> · {{ $total['tanpa'] }} hari kerja tanpa presensi masuk tidak dihitung. Periksa jadwal dan koreksi.
         <br>@include('partials.dompet-beta')

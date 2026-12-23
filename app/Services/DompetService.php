@@ -36,7 +36,7 @@ final class DompetService
     /** Gunakan status dari rekap agar jam kerja, toleransi dan koreksi sama dengan laporan presensi. */
     private function hitung(Collection $hari, array $izin, bool $detail, SkemaTunjangan $skema, bool $berhakBulanan): array
     {
-        $dapatHarian = $skema->harian();
+        $dapatTransport = $skema->harian(); // uang makan berlaku untuk semua skema
         $harian = [];
         $jumlah = $telat = $tanpa = 0;
         foreach ($hari as $r) {
@@ -55,12 +55,11 @@ final class DompetService
             if (! $detail) {
                 continue;
             }
-            $makan = $dapatHarian && $berhak && ! $terlambat ? self::MAKAN : 0;
-            $transport = $dapatHarian && $berhak ? self::TRANSPORT : 0;
+            $makan = $berhak && ! $terlambat ? self::MAKAN : 0;
+            $transport = $dapatTransport && $berhak ? self::TRANSPORT : 0;
             $jenis = match (true) {
                 $libur => 'libur',
                 ! $berhak => 'kosong',
-                ! $dapatHarian => 'hadir',
                 $terlambat => 'telat',
                 default => 'penuh',
             };
@@ -85,8 +84,8 @@ final class DompetService
             ];
         }
         // jumlah dan telat adalah catatan kehadiran. penuh dan hari_transport adalah hari yang dibayar.
-        $hari_transport = $dapatHarian ? $jumlah : 0;
-        $penuh = $dapatHarian ? $jumlah - $telat : 0;
+        $hari_transport = $dapatTransport ? $jumlah : 0;
+        $penuh = $jumlah - $telat;
         $makan = $penuh * self::MAKAN;
         $transport = $hari_transport * self::TRANSPORT;
         $tetap = $berhakBulanan ? $skema->nominal : 0;

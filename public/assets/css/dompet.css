@@ -30,7 +30,7 @@
 #dompet .uh-symbol,#dompet .uh-date{display:grid;place-items:center;background:#e6f7ec;color:#08694b;width:39px;height:41px;border-radius:13px}
 #dompet .transport{background:#fff2d9;color:#a65d00}
 #dompet .uh-symbol.tetap{background:#e4eefb;color:#1f5a9e}
-#dompet .uh-info{font-size:13px;line-height:1.6;color:#46675c;margin:12px 0 0}
+#dompet .uh-info{font-size:13px;line-height:1.6;color:#46675c;margin:4px 0 14px}
 #dompet .uh-rules{font-size:13px;line-height:1.6;color:#46675c;background:#eff8f3;padding:12px;border-radius:12px}
 #dompet summary{cursor:pointer}
 #dompet .uh-rules summary{color:#0b654d;font-weight:700}

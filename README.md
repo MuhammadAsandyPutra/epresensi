@@ -124,9 +124,10 @@ HR mengatur skema per karyawan di **Rekap Tunjangan → Skema uang harian**. Adm
 | Skema | Perhitungan |
 | --- | --- |
 | **Uang harian** | Makan Rp30.000 dan transport Rp20.000 per hari hadir. Terlambat di kantor hanya mendapat transport. Dapat diberi tambahan tetap per bulan, misalnya Rp100.000 untuk keliling pasar. |
-| **Fasilitas mobil kantor** | Rp0. Presensi dan KPI tetap dicatat. |
-| **Tetap bulanan** | Nominal tetap menggantikan uang harian, misalnya Rp3.750.000 untuk Direktur Utama. |
+| **Fasilitas mobil kantor** | Uang makan Rp30.000 per hari hadir, tanpa transport. |
+| **Tetap bulanan** | Nominal tetap, misalnya Rp3.750.000 untuk Direktur Utama, ditambah uang makan Rp30.000 per hari hadir. Tanpa transport harian. |
 
+- Pada semua skema, uang makan tidak dihitung saat terlambat di kantor.
 - Skema berlaku mulai bulan yang dipilih dan tidak mengubah rekap bulan sebelumnya.
 - Nominal bulanan dihitung penuh sejak awal bulan, tanpa melihat jumlah kehadiran. Periksa karyawan yang masuk atau berhenti di tengah bulan.
 - Nominal bulanan berhenti setelah bulan akun dinonaktifkan.

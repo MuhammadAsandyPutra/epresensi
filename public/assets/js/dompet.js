@@ -18,7 +18,7 @@
         let count = 0;
         days.forEach(item => {
             const type = item.dataset.jenis;
-            item.hidden = key === 'nol' ? !['libur', 'kosong'].includes(type) : key !== 'semua' && key !== type;
+            item.hidden = key === 'nol' ? !('nol' in item.dataset) : key !== 'semua' && key !== type;
             if (!item.hidden) count++;
         });
         root.querySelector('#uh-count').textContent = count + ' hari';

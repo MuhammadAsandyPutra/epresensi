@@ -25,7 +25,7 @@
     <section>
         <span>Terlambat di kantor</span>
         <strong>{{ $total['telat'] }} hari</strong>
-        <small>Uang harian hanya transport</small>
+        <small>Tidak mendapat uang makan</small>
     </section>
 </div>
 <div class="rt-box rt-flex rt-handoff">
@@ -50,7 +50,7 @@
 </div>
 <p class="rt-note rt-flag">
     <strong>Dasar rekap</strong> · Tunjangan dihitung setelah presensi masuk pada hari kerja.
-    Tugas luar mendapat kedua tunjangan. Izin, sakit, cuti, alpa, dan libur bernilai Rp0.
+    Tugas luar tidak dihitung terlambat. Skema mobil kantor dan tetap bulanan mendapat uang makan tanpa transport. Izin, sakit, cuti, alpa, dan libur bernilai Rp0.
     Nominal bulanan dihitung penuh sejak awal bulan dan tidak bergantung pada kehadiran.
     @if ($total['tanpa'])
         {{ $total['tanpa'] }} hari kerja tanpa presensi masuk tidak dihitung.
