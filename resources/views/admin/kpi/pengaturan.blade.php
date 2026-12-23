@@ -76,7 +76,7 @@
     <div class="card-header"><h3 class="card-title">Tema otomatis beranda karyawan</h3></div>
     <div class="card-body">
         <p>Beranda berganti tema setiap 1 Januari, 17 Agustus dan 25 Desember mengikuti WITA.
-            Karyawan bisa menambahkan ulang tahun di profil masing-masing. Tema tidak mengubah jadwal kerja atau hari libur.</p>
+            HR dan Admin mengisi tanggal lahir melalui <a href="{{ route('panel.karyawan.index') }}">Data Karyawan</a>. Tema tidak mengubah jadwal kerja atau hari libur.</p>
         <div class="row g-3">
             @foreach (['milad' => 'Milad BPRS', 'ramadan' => 'Awal Ramadan', 'idulfitri' => 'Hari pertama Idulfitri'] as $key => $label)
                 <div class="col-md-4">

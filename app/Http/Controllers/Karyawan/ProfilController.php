@@ -34,9 +34,6 @@ class ProfilController extends Controller
             $data['foto'] = $request->file('foto')->store('profil', config('presensi.foto.disk'));
         }
 
-        if ($request->has('ulang_tahun')) {
-            $karyawan->ulang_tahun = $request->validated('ulang_tahun');
-        }
         $karyawan->update($data);
 
         return back()->with('sukses', 'Profil berhasil diperbarui.');

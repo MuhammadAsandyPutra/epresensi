@@ -54,7 +54,8 @@ class KaryawanController extends Controller
         $data['jatah_cuti'] = $request->input('jatah_cuti') ?: config('presensi.cuti.jatah_tahunan');
 
         $karyawan = DB::transaction(function () use ($data, $request) {
-            $karyawan = Karyawan::query()->create($data);
+            $karyawan = new Karyawan();
+            $this->simpanData($karyawan, $data);
             $this->simpanCabangTambahan($request, $karyawan);
 
             return $karyawan;
@@ -84,7 +85,7 @@ class KaryawanController extends Controller
 
         DB::transaction(function () use ($data, $request, $karyawan, $sandiDiubahHr) {
             Karyawan::query()->lockForUpdate()->findOrFail($karyawan->nik);
-            $karyawan->update($data);
+            $this->simpanData($karyawan, $data);
             $this->simpanCabangTambahan($request, $karyawan);
             if ($sandiDiubahHr) {
                 $karyawan->passkeys()->delete(); // sandi diganti HR (mis. akun diambil alih/perangkat hilang): biometrik lama dicabut
@@ -112,6 +113,16 @@ class KaryawanController extends Controller
         LogAktivitas::catat('karyawan.reset-password', "{$karyawan->nik} - {$karyawan->nama_lengkap} (biometrik dicabut)");
 
         return back()->with('sukses', "Kata sandi {$karyawan->nama_lengkap} direset menjadi: {$baru} (catat dan sampaikan ke karyawan). Karyawan akan diminta menggantinya saat masuk, dan biometrik lamanya dicabut.");
+    }
+
+    private function simpanData(Karyawan $karyawan, array $data): void
+    {
+        // Tetap di luar $fillable. Form lama yang tidak mengirim kolom ini tidak menghapus nilainya.
+        if (array_key_exists('ulang_tahun', $data)) {
+            $karyawan->ulang_tahun = $data['ulang_tahun'];
+            unset($data['ulang_tahun']);
+        }
+        $karyawan->fill($data)->save();
     }
 
     private function opsiForm(Karyawan $karyawan): array

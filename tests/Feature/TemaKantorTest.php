@@ -50,22 +50,61 @@ class TemaKantorTest extends TestCase
         $this->put($url, array_replace(self::KALENDER, ['idulfitri' => '2027-03-09']))->assertSessionHas('sukses');
     }
 
-    public function test_ulang_tahun_opsional_tersimpan_hanya_untuk_pemilik(): void
+    public function test_hr_mengisi_saat_menambah_dan_admin_dapat_mengoreksi_atau_menghapus(): void
+    {
+        $akun = ['nama_lengkap' => 'Karyawan Uji', 'kode_cabang' => 'PST', 'aktif' => 1];
+        $this->actingAs($this->buatAdmin(User::ROLE_HR), 'user')
+            ->get(route('panel.karyawan.create'))->assertOk()->assertSee('name="ulang_tahun"', false);
+        $this->post(route('panel.karyawan.store'), $akun + [
+            'nik' => '0101', 'password' => 'rahasia123', 'ulang_tahun' => '29-02',
+        ])->assertRedirect(route('panel.karyawan.index'));
+        $this->assertDatabaseHas('karyawan', ['nik' => '0101', 'ulang_tahun' => '29-02']);
+        $this->actingAs($this->buatAdmin(), 'user')
+            ->get(route('panel.karyawan.edit', '0101'))->assertOk()->assertSee('value="29-02"', false);
+        $url = route('panel.karyawan.update', '0101');
+        foreach (['30-02', '31-04', '2000-12-15'] as $salah) {
+            $this->put($url, $akun + ['ulang_tahun' => $salah])->assertSessionHasErrors('ulang_tahun');
+        }
+        $this->assertDatabaseHas('karyawan', ['nik' => '0101', 'ulang_tahun' => '29-02']);
+        $this->put($url, $akun + ['ulang_tahun' => '14-10'])->assertSessionHas('sukses');
+        $this->put($url, $akun)->assertSessionHas('sukses');
+        $this->assertDatabaseHas('karyawan', ['nik' => '0101', 'ulang_tahun' => '14-10']);
+        $this->put($url, $akun + ['ulang_tahun' => ''])->assertSessionHas('sukses');
+        $this->assertDatabaseHas('karyawan', ['nik' => '0101', 'ulang_tahun' => null]);
+    }
+
+    public function test_tanggal_lahir_tidak_dapat_diubah_lewat_profil_dan_hanya_berlaku_untuk_akun_terpilih(): void
     {
         $a = $this->buatKaryawan();
         $b = $this->buatKaryawan('2002');
-        $this->actingAs($a, 'karyawan')->get(route('profil.edit'))->assertOk()->assertSee('Ulang tahun (opsional)');
-        $url = route('profil.update');
         $akun = ['nama_lengkap' => $a->nama_lengkap];
-        $this->put($url, $akun + ['ulang_tahun' => '30-02'])->assertSessionHasErrors('ulang_tahun');
-        $this->put($url, $akun + ['ulang_tahun' => '29-02'])->assertSessionHas('sukses');
-        $this->put($url, $akun)->assertSessionHas('sukses');
-        $this->assertSame('29-02', $a->refresh()->ulang_tahun);
+        $this->actingAs($this->buatAdmin(User::ROLE_HR), 'user')
+            ->put(route('panel.karyawan.update', $a), $akun + [
+                'aktif' => 1, 'kode_cabang' => 'PST', 'ulang_tahun' => '14-10',
+            ])->assertSessionHas('sukses');
+        $this->actingAs($a->refresh(), 'karyawan')->get(route('profil.edit'))
+            ->assertOk()->assertDontSee('name="ulang_tahun"', false);
+        foreach (['25-12', '', null] as $nilai) {
+            $this->put(route('profil.update'), $akun + ['ulang_tahun' => $nilai])->assertSessionHasErrors('ulang_tahun');
+        }
+        $this->put(route('profil.update'), $akun + ['no_hp' => '08123456789'])->assertSessionHas('sukses');
+        $this->assertSame('14-10', $a->refresh()->ulang_tahun);
+        $this->assertSame('08123456789', $a->no_hp);
         $this->assertArrayNotHasKey('ulang_tahun', $a->toArray());
-        $this->get(route('dashboard'))->assertOk()->assertSee('data-ultah="29-02"', false);
+        $this->get(route('dashboard'))->assertOk()->assertSee('data-ultah="14-10"', false);
         $this->actingAs($b, 'karyawan')->get(route('dashboard'))->assertOk()->assertSee('data-ultah=""', false);
-        $this->actingAs($a, 'karyawan')->put($url, $akun + ['ulang_tahun' => ''])->assertSessionHas('sukses');
-        $this->assertNull($a->refresh()->ulang_tahun);
+    }
+
+    public function test_direksi_dan_karyawan_tidak_bisa_mengubah_tanggal_lahir_di_panel(): void
+    {
+        $k = $this->buatKaryawan();
+        $k->ulang_tahun = '12-02';
+        $k->save();
+        $data = ['nama_lengkap' => $k->nama_lengkap, 'kode_cabang' => 'PST', 'aktif' => 1, 'ulang_tahun' => '09-06'];
+        $url = route('panel.karyawan.update', $k);
+        $this->actingAs($k, 'karyawan')->putJson($url, $data)->assertUnauthorized();
+        $this->actingAs($this->buatAdmin(User::ROLE_DIREKSI), 'user')->put($url, $data)->assertForbidden();
+        $this->assertSame('12-02', $k->refresh()->ulang_tahun);
     }
 
     public function test_dekorasi_natal_tidak_meliburkan_karyawan_yang_terjadwal(): void

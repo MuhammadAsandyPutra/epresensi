@@ -25,6 +25,15 @@
             </div>
             <div class="col-md-8"><label class="form-label required">Nama lengkap</label><input type="text" name="nama_lengkap" class="form-control" value="{{ old('nama_lengkap', $karyawan->nama_lengkap) }}" maxlength="100" required></div>
             <div class="col-md-4"><label class="form-label">Jabatan</label><input type="text" name="jabatan" class="form-control" value="{{ old('jabatan', $karyawan->jabatan) }}" maxlength="60"></div>
+            <div class="col-md-4">
+                <label for="ulang_tahun" class="form-label">Tanggal lahir (hari dan bulan)</label>
+                <input type="text" id="ulang_tahun" name="ulang_tahun" placeholder="DD-MM" maxlength="5"
+                       class="form-control @error('ulang_tahun') is-invalid @enderror" autocomplete="off"
+                       value="{{ old('ulang_tahun', $karyawan->ulang_tahun) }}" aria-describedby="info-ulang-tahun"
+                       @error('ulang_tahun') aria-invalid="true" aria-errormessage="galat-ulang-tahun" @enderror>
+                @error('ulang_tahun')<div id="galat-ulang-tahun" class="invalid-feedback" role="alert">{{ $message }}</div>@enderror
+                <div id="info-ulang-tahun" class="form-hint">Contoh 14-10 untuk 14 Oktober. Kosongkan untuk menonaktifkan ucapan ulang tahun.</div>
+            </div>
             <div class="col-md-4"><label class="form-label">No. HP</label><input type="text" name="no_hp" class="form-control" value="{{ old('no_hp', $karyawan->no_hp) }}" maxlength="20"></div>
             <div class="col-md-4"><label class="form-label">Jatah cuti / tahun (hari)</label><input type="number" name="jatah_cuti" class="form-control" min="0" max="60" value="{{ old('jatah_cuti', $karyawan->jatah_cuti ?? \App\Models\Pengaturan::ambil('cuti.jatah_tahunan')) }}"></div>
             <div class="col-md-6"><label class="form-label">Departemen</label>
