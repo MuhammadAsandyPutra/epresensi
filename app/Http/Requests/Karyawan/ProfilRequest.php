@@ -15,6 +15,7 @@ class ProfilRequest extends FormRequest
     {
         return [
             'nama_lengkap' => ['required', 'string', 'max:100'],
+            'ulang_tahun' => ['sometimes', 'nullable', new \App\Rules\HariBulan()],
             'no_hp' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s]+$/'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed', 'different:password_lama', 'required_with:password_lama'],
             'password_lama' => ['nullable', 'required_with:password', 'string', 'current_password:karyawan'],

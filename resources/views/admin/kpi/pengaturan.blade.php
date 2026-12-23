@@ -71,4 +71,26 @@
         <div class="card-footer text-end"><button class="btn btn-primary">Simpan Pengaturan</button></div>
     </div>
 </form>
+<form method="POST" action="{{ route('panel.pengaturan.tema') }}" class="card mb-3" id="tema-beranda">
+    @csrf @method('PUT')
+    <div class="card-header"><h3 class="card-title">Tema otomatis beranda karyawan</h3></div>
+    <div class="card-body">
+        <p>Beranda berganti tema setiap 1 Januari, 17 Agustus dan 25 Desember mengikuti WITA.
+            Karyawan bisa menambahkan ulang tahun di profil masing-masing. Tema tidak mengubah jadwal kerja atau hari libur.</p>
+        <div class="row g-3">
+            @foreach (['milad' => 'Milad BPRS', 'ramadan' => 'Awal Ramadan', 'idulfitri' => 'Hari pertama Idulfitri'] as $key => $label)
+                <div class="col-md-4">
+                    <label class="form-label" for="tema-{{ $key }}">{{ $label }}</label>
+                    <input id="tema-{{ $key }}" name="{{ $key }}" class="form-control" value="{{ old($key, $nilai[$key]) }}"
+                        @if ($key === 'milad') type="text" maxlength="5" placeholder="DD-MM" @else type="date" @endif>
+                    @error($key)<div class="text-danger small" role="alert">{{ $message }}</div>@enderror
+                </div>
+            @endforeach
+        </div>
+        <div class="form-hint mt-3">Milad berulang setiap tahun. Kosongkan bila belum ditetapkan.
+            Ramadan dan dua hari Idulfitri mengikuti perkiraan kalender Hijriah browser jika tersedia.
+            Isi kedua tanggal untuk menyesuaikan satu periode dengan penetapan resmi.</div>
+    </div>
+    <div class="card-footer text-end"><button class="btn btn-primary">Simpan kalender tema</button></div>
+</form>
 @endsection

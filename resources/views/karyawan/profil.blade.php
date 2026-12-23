@@ -44,6 +44,13 @@
         <input type="tel" id="no_hp" name="no_hp" class="form-control" value="{{ old('no_hp', $karyawan->no_hp) }}">
     </div>
     <div class="form-group">
+        <label for="ulang_tahun">Ulang tahun (opsional)</label>
+        <input id="ulang_tahun" class="form-control" name="ulang_tahun" maxlength="5" placeholder="DD-MM"
+               value="{{ old('ulang_tahun', $karyawan->ulang_tahun) }}" aria-describedby="hint-ultah">
+        <small id="hint-ultah">Isi tanggal dan bulan, misalnya 14-10, untuk ucapan di beranda Anda. Kosongkan untuk menonaktifkannya.</small>
+        @error('ulang_tahun')<div class="text-danger" role="alert">{{ $message }}</div>@enderror
+    </div>
+    <div class="form-group">
         <label for="foto">Foto profil (JPG/PNG, maks 2 MB)</label>
         <input type="file" id="foto" name="foto" class="form-control" accept="image/png,image/jpeg" style="padding:6px">
     </div>

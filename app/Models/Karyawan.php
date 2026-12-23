@@ -26,7 +26,7 @@ class Karyawan extends Authenticatable
         'password', 'aktif', 'jatah_cuti', 'boleh_presensi_luar', 'password_diganti_pada',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'ulang_tahun'];
 
     protected function casts(): array
     {

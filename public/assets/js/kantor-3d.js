@@ -16,6 +16,59 @@
     let phase = -1, angle = .5, drag = null, frame = null;
     let visible = !('IntersectionObserver' in window), lights = false, timer;
 
+    // WITA sudah digeser ke UTC oleh update(). Jangan gunakan zona waktu perangkat lagi.
+    const ucapan = {
+        natal: 'Selamat Natal', merdeka: 'Dirgahayu Indonesia', tahunbaru: 'Selamat Tahun Baru',
+        milad: 'Selamat Milad BPRS', ultah: 'Selamat ulang tahun', ramadan: 'Marhaban ya Ramadan', fitri: 'Selamat Idulfitri',
+    };
+    let tanggalTema = '', tema = '', dekorasi = null, modul = null;
+    function hijriah(hari) {
+        const {ramadan, idulfitri} = visual.dataset;
+        const t = Date.parse(hari);
+        const awal = Date.parse(ramadan), akhir = Date.parse(idulfitri);
+        const satuHari = 86400000;
+        // Koreksi lokal juga menonaktifkan selisih tanggal di tepi periode otomatis.
+        if (t >= awal - 7*satuHari && t <= akhir + 7*satuHari) {
+            if (t >= awal && t < akhir) return 'ramadan';
+            return t >= akhir && t < akhir + 2*satuHari ? 'fitri' : '';
+        }
+        try {
+            const fmt = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', {
+                timeZone: 'UTC', month: 'numeric', day: 'numeric',
+            });
+            if (!fmt.resolvedOptions().calendar.startsWith('islamic')) return '';
+            const parts = fmt.formatToParts(t);
+            const month = +parts.find(p => p.type === 'month').value;
+            const day = +parts.find(p => p.type === 'day').value;
+            return month === 9 ? 'ramadan' : month === 10 && day <= 2 ? 'fitri' : '';
+        } catch { return ''; }
+    }
+
+    function kalender(hari) {
+        tanggalTema = hari;
+        const tanggal = hari.slice(8,10) + '-' + hari.slice(5,7);
+        const tetap = {'25-12':'natal', '17-08':'merdeka', '01-01':'tahunbaru'}[tanggal];
+        const ulang = tanggal === visual.dataset.ultah;
+        const milad = tanggal === visual.dataset.milad;
+        const bulan = tetap ? '' : hijriah(hari);
+        tema = tetap || (bulan === 'fitri' ? bulan : milad ? 'milad' : ulang ? 'ultah' : bulan);
+        const salam = header.querySelector('.sapaan');
+        salam.textContent = (ulang ? ucapan.ultah : ucapan[tema] || 'Selamat ' + periods[phase]) + ',';
+        if (header.dataset.tema === tema && (!tema || dekorasi || modul)) return;
+        header.dataset.tema = tema;
+        visual.querySelector('.hiasan-kantor')?.remove();
+        dekorasi = null;
+        if (!tema) return;
+        // Unduh gambar vektor hanya saat beranda tampak pada hari spesial.
+        const pilihan = tema;
+        modul ??= import(visual.dataset.dekorasi);
+        modul.then(({pasang}) => {
+            if (pilihan !== tema || dekorasi) return;
+            dekorasi = pasang(visual, pilihan);
+            if (g) resize();
+        }).catch(() => { modul = null; }); // Gedung dan presensi tetap berfungsi bila aset gagal dimuat.
+    }
+
     // Titik awal dari server. Jam ini hanya untuk tampilan, bukan waktu pencatatan presensi.
     const offset = Number(visual.dataset.waktu) * 1000 - Date.now();
     function update(force = false) {
@@ -36,7 +89,12 @@
             lights = lit;
             phase = next;
             header.dataset.time = String(phase);
-            header.querySelector('.sapaan').textContent = 'Selamat ' + periods[phase] + ',';
+            tanggalTema = '';
+            force = true;
+        }
+        const hari = wita.toISOString().slice(0, 10);
+        if (tanggalTema !== hari) {
+            kalender(hari);
             force = true;
         }
         if (force && g && visible) resize();
@@ -380,7 +438,8 @@
         for(let x=-56;x<38;x+=4) box(x,-36,48,.8,22,.6,...dark);
         box(-24,-27,2,36,8,1.5,...white);
         tree(-75,23,14);
-        tree(-76,-30,12);
+        if (tema !== 'natal' || !dekorasi) tree(-76,-30,12);
+        dekorasi?.(g, P, night);
         // Pada hari tanpa jadwal, kedua daun pagar bertemu di tengah.
         const gates = holiday ? [[-44,37],[-7,42]] : [[-61,37],[10,42]];
         const bars = [];

@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PengaturanRequest;
 use App\Models\LogAktivitas;
 use App\Models\Pengaturan;
+use App\Rules\HariBulan;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /** Pengaturan yang boleh diubah HR tanpa menyentuh kode: bobot KPI, jatah cuti, GPS. */
@@ -30,7 +33,39 @@ class PengaturanController extends Controller
             $nilai[$field] = Pengaturan::ambil($this->kunci($field));
         }
 
+        foreach (['milad', 'ramadan', 'idulfitri'] as $key) {
+            $nilai[$key] = Pengaturan::ambil('tema.'.$key);
+        }
+
         return view('admin.kpi.pengaturan', ['nilai' => $nilai]);
+    }
+
+    public function tema(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'milad' => ['present', 'nullable', new HariBulan()],
+            'ramadan' => ['present', 'nullable', 'required_with:idulfitri', 'date_format:Y-m-d'],
+            'idulfitri' => ['present', 'nullable', 'required_with:ramadan', 'date_format:Y-m-d'],
+        ], [
+            'ramadan.required_with' => 'Isi juga tanggal awal Ramadan.',
+            'idulfitri.required_with' => 'Isi juga tanggal Idulfitri.',
+        ]);
+
+        if ($data['ramadan']) {
+            $awal = \Illuminate\Support\Carbon::parse($data['ramadan']);
+            if (! in_array($data['idulfitri'], [$awal->copy()->addDays(29)->toDateString(), $awal->copy()->addDays(30)->toDateString()], true)) {
+                return back()->withInput()->withErrors(['idulfitri' => 'Idulfitri harus 29 atau 30 hari setelah awal Ramadan.']);
+            }
+        }
+
+        DB::transaction(function () use ($data) {
+            foreach ($data as $key => $value) {
+                Pengaturan::simpan('tema.'.$key, $value);
+            }
+            LogAktivitas::catat('tema.ubah', 'Kalender tema beranda karyawan diperbarui');
+        });
+
+        return back()->with('sukses', 'Kalender tema tersimpan. Perubahan tampil saat beranda dibuka kembali.');
     }
 
     public function update(PengaturanRequest $request): RedirectResponse

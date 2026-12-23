@@ -138,6 +138,7 @@ Route::prefix('panel')->name('panel.')->group(function () {
         Route::post('/qr-kantor/ganti', [Admin\QrKantorController::class, 'ganti'])->name('qr-kantor.ganti');
 
         Route::get('/pengaturan', [Admin\PengaturanController::class, 'edit'])->name('pengaturan');
+        Route::put('/pengaturan/tema', [Admin\PengaturanController::class, 'tema'])->name('pengaturan.tema');
         Route::put('/pengaturan', [Admin\PengaturanController::class, 'update'])->name('pengaturan.update');
 
         Route::get('/rotasi-sabtu', [Admin\RotasiSabtuController::class, 'edit'])->name('rotasi-sabtu.edit');
