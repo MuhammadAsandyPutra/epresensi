@@ -1,5 +1,8 @@
 {{-- Pertahankan nama partial agar pembaruan tidak menimpa penyesuaian pada beranda. --}}
 <div class="kantor-visual koridor-kantor" data-waktu="{{ $waktuKantor->timestamp }}"
+     data-dekorasi="{{ asset('assets/js/dekorasi-kantor.js') }}?v={{ @filemtime(public_path('assets/js/dekorasi-kantor.js')) }}"
+     data-ultah="{{ $karyawan->ulang_tahun }}" data-milad="{{ \App\Models\Pengaturan::ambil('tema.milad') }}"
+     data-ramadan="{{ \App\Models\Pengaturan::ambil('tema.ramadan') }}" data-idulfitri="{{ \App\Models\Pengaturan::ambil('tema.idulfitri') }}"
      data-libur="{{ (int) $kantor['libur'] }}" data-aktivitas="{{ $kantor['gerak'] }}"
      data-awal="{{ $kantor['awal'] }}" data-akhir="{{ $kantor['akhir'] }}" data-pulang="{{ $kantor['pulang'] }}">
     <div class="awan-kantor" aria-hidden="true"></div>

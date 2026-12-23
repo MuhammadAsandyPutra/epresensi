@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Karyawan;
+use App\Rules\HariBulan;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -47,6 +48,7 @@ class KaryawanRequest extends FormRequest
                 },
             ],
             'nama_lengkap' => ['required', 'string', 'max:100'],
+            'ulang_tahun' => ['sometimes', 'nullable', new HariBulan()],
             'jabatan' => ['nullable', 'string', 'max:60'],
             'no_hp' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s]+$/'],
             'kode_dept' => ['nullable', Rule::exists('departemen', 'kode_dept')],
