@@ -1,0 +1,51 @@
+#dompet {--ink:#173c32;--muted:#60736c;--line:#e3ece7;color:var(--ink);font-size:14px;line-height:1.45;width:min(94%,1020px);padding:20px 0 52px;margin:auto;font-variant-numeric:tabular-nums}
+#dompet [hidden]{display:none!important}
+#dompet h1,#dompet h2{margin:0;line-height:1.2;color:var(--ink);font-weight:700;letter-spacing:-.5px}
+#dompet h1{font-size:23px}
+#dompet h2{font-size:18px}
+#dompet small{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-top:3px}
+#dompet button,#dompet select{font:inherit;font-weight:600;cursor:pointer;border:0;color:inherit;background:none}
+#dompet :focus-visible{outline:3px solid #db9d3c;outline-offset:2px}
+#dompet .uh-head,#dompet .uh-foot,#dompet .uh-detail>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#dompet .uh-head{margin-bottom:15px}
+#dompet .uh-head select{font-size:13px;padding:10px 7px;border:1px solid var(--line);background:white;border-radius:12px;max-width:100%}
+#dompet .uh-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:18px;align-items:start}
+#dompet .uh-hero,#dompet .uh-card{position:relative;padding:21px;border-radius:22px;box-shadow:0 3px 12px #0d34200a;background:white;border:1px solid var(--line)}
+#dompet .uh-hero{padding:18px 22px 0;color:white;background:radial-gradient(ellipse at 90% 0,#128063,transparent 72%),linear-gradient(125deg,#033f35,#076854);border:0;overflow:hidden;margin-bottom:16px;box-shadow:0 6px 16px #0e49331c}
+#dompet .uh-hero:before{content:"";position:absolute;inset:50% -30% -55% 20%;background:repeating-radial-gradient(ellipse at bottom,#ffffff14 0 1px,transparent 2px 9px);transform:rotate(-12deg)}
+#dompet .dw-art{position:absolute;width:40%;right:0;top:3%;height:73%;pointer-events:none}
+#dompet .dw-art svg{width:100%;height:100%}
+#dompet .uh-caption{display:flex;align-items:center;gap:3px;font-size:13px}
+#dompet #uh-mask{width:38px;height:38px;display:grid;place-items:center}
+#dompet #uh-mask[aria-pressed=false] #uh-slash{display:none}
+#dompet .uh-hero>strong{display:block;color:white;font-size:clamp(26px,8vw,38px);letter-spacing:-1.1px;line-height:1.25;margin:4px 0}
+#dompet .uh-hero>span{font-size:13px;color:#ddf7ec}
+#dompet .uh-foot{position:relative;margin-top:24px;padding:13px 0;border-top:1px solid #ffffff38;font-size:13px}
+#dompet .uh-bar{border-radius:6px;overflow:hidden;margin:18px 0 8px;height:8px;background:#eaa742}
+#dompet .uh-bar i{display:block;background:#15976d;height:100%}
+#dompet .uh-line,#dompet .uh-history summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0}
+#dompet .uh-line+.uh-line,#dompet details+details{border-top:1px solid var(--line)}
+#dompet .uh-symbol,#dompet .uh-date{display:grid;place-items:center;background:#e6f7ec;color:#08694b;width:39px;height:41px;border-radius:13px}
+#dompet .transport{background:#fff2d9;color:#a65d00}
+#dompet .uh-rules{font-size:13px;line-height:1.6;color:#46675c;background:#eff8f3;padding:12px;border-radius:12px}
+#dompet summary{cursor:pointer}
+#dompet .uh-rules summary{color:#0b654d;font-weight:700}
+#dompet .uh-rules[open] summary{margin-bottom:10px}
+#dompet aside{padding:15px 3px;color:var(--muted);font-size:13px}
+#dompet #uh-count{color:var(--muted);font-size:12px}
+#dompet .uh-filters{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+#dompet .uh-filters button{flex:auto;border:1px solid var(--line);padding:9px 8px;font-size:12px;border-radius:24px}
+#dompet .uh-filters button[aria-pressed=true]{background:#075545;color:white}
+#dompet .uh-history summary{grid-template-columns:auto minmax(0,1fr) auto 9px;list-style:none}
+#dompet .uh-history summary::-webkit-details-marker{display:none}
+#dompet .uh-history summary:after{content:"";width:7px;height:7px;border:solid #638177;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#dompet details[open] summary:after{transform:rotate(225deg)}
+#dompet .uh-date{display:block;background:#f1f6f4;font-weight:700;font-size:17px;line-height:1.15;text-align:center;padding-top:5px;height:45px}
+#dompet .uh-date small{font-size:10px;margin:0;text-transform:uppercase}
+#dompet [data-jenis=telat] summary small{color:#9e5907}
+#dompet [data-jenis=telat] .uh-date{background:#fff1d6;color:#9e5907}
+#dompet [data-jenis=libur] summary,#dompet [data-jenis=kosong] summary{color:#62766f}
+#dompet .uh-detail{padding:12px;background:#f5f8f6;border-radius:12px;margin-bottom:12px;font-size:13px;line-height:1.8}
+@media(prefers-reduced-motion:no-preference){#dompet .coin{animation:uh-coin 3s ease-in-out infinite alternate paused}@keyframes uh-coin{to{transform:translateY(-5px)}}}
+@media(max-width:800px){#dompet{width:min(calc(100% - 28px),540px)}#dompet .uh-grid{display:block}#dompet .uh-card{padding:17px}}
+@media(max-width:380px){#dompet .uh-card{padding:14px}#dompet .uh-hero{padding:12px 14px 0}#dompet .uh-line,#dompet .uh-history summary{gap:7px;font-size:13px}#dompet .uh-filters{display:grid;grid-template-columns:1fr 1fr}#dompet .uh-head select{font-size:12px}#dompet h1{font-size:20px}#dompet .uh-caption{font-size:12px}#dompet small{font-size:11px}}

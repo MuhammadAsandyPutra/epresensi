@@ -124,6 +124,12 @@
                 </div>
             @endif
 
+            <a href="{{ route('dompet') }}" class="dashboard-card dashboard-dompet">
+                <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>
+                <span><strong>Uang Harian <small>Beta</small></strong><span>Saldo dan riwayat makan &amp; transport</span></span>
+                <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+            </a>
+
             <section class="dashboard-card dashboard-summary" aria-labelledby="judul-ringkasan">
                 <div class="dashboard-heading">
                     <div>
