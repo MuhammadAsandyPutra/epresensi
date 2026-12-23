@@ -34,6 +34,8 @@ Route::middleware(['auth:karyawan', 'sandi.diganti'])->group(function () {
     Route::post('/logout', [KaryawanLoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [Karyawan\DashboardController::class, 'index'])->name('dashboard');
 
+    Route::get('/dompet', Karyawan\DompetController::class)->name('dompet');
+
     Route::get('/presensi/create', [Karyawan\PresensiController::class, 'create'])->name('presensi.create');
     Route::post('/presensi/gps', [Karyawan\PresensiController::class, 'gps'])->middleware('throttle:30,1')->name('presensi.gps');
     Route::post('/presensi/store', [Karyawan\PresensiController::class, 'store'])->middleware('throttle:30,1')->name('presensi.store');
@@ -118,6 +120,11 @@ Route::prefix('panel')->name('panel.')->group(function () {
 
     // Data master & pengaturan, plus penanda "diketahui": HR dan Admin.
     Route::middleware(['auth:user', 'role:admin,hr'])->group(function () {
+        Route::get('/dompet', [Admin\DompetController::class, 'index'])->name('dompet.index');
+        Route::get('/dompet/rekap/{format}', [Admin\DompetController::class, 'ekspor'])
+            ->whereIn('format', ['cetak', 'excel'])->middleware('role:hr')->name('dompet.ekspor');
+        Route::get('/dompet/{karyawan}', [Admin\DompetController::class, 'show'])->name('dompet.show');
+
         Route::resource('pengumuman', Admin\PengumumanController::class)
             ->parameters(['pengumuman' => 'pengumuman'])->only(['index', 'create', 'store', 'edit', 'update']);
         Route::patch('/pengumuman/{pengumuman}/tarik', [Admin\PengumumanController::class, 'tarik'])->name('pengumuman.tarik');

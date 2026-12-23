@@ -171,3 +171,13 @@ body.dark-mode-active .dashboard .grid-ringkas .dashboard-absent :is(ion-icon, .
 .dashboard-achievement-status:empty { display:none; }
 .dashboard-achievement .dashboard-retry { margin-top:8px; }
 @media(max-width:350px) { .dashboard-achievement-stats strong { font-size:17px; } }
+
+.dashboard a.dashboard-dompet {
+    display:flex; align-items:center; gap:13px; text-decoration:none;
+    background:linear-gradient(105deg,#073f33,#126551); color:#fff;
+}
+.dashboard-dompet > ion-icon:first-child { font-size:24px; padding:10px; background:#ffffff17; color:#ffe09c; border-radius:14px }
+.dashboard-dompet > span { flex:1; min-width:0 }
+.dashboard-dompet strong { color:white; font-size:16px }
+.dashboard-dompet small { color:#573905; background:#ffdf95; border-radius:7px; font-size:11px; margin-left:4px; padding:2px 6px; font-weight:700 }
+.dashboard-dompet span span { display:block; color:#daf1e6; font-size:13px; line-height:1.45 }
